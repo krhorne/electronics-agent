@@ -18,6 +18,9 @@ Read in this order, before any engineering work:
 4. [docs/engineering-standards.md](docs/engineering-standards.md), and
    [docs/simulation.md](docs/simulation.md) before you write a simulation.
 
+Then follow the Design workflow below. Its three stops come first: ask your questions, wait for
+the approval of the plan before you draw, and leave the order to the user.
+
 ## Projects and ideas
 ```text
 projects/README.md            list of all projects
@@ -94,24 +97,54 @@ The tools were tested on two set-ups:
   complete.
 
 ## Design workflow
-For every new device:
+For every new device, in this order. It is the same for every AI. The bold names are the steps
+of the report. There are **three stops:** end your turn there and wait for the user's answer.
+"Work autonomously" and "design it completely" are not that answer. Only the user can leave a
+step out, by saying so; write that under "Decisions" in the report.
+
 1. Create a project under projects/ and start its report, or an idea inside a project (see
-   Projects and ideas). After every step below, update the report (see Reporting).
-2. Translate the prompt into measurable requirements.
-3. Identify missing specifications and engineering risks.
-4. Propose the architecture and component choices.
-5. Verify parts against datasheets and available libraries.
-6. Generate a native KiCad schematic.
-7. Run schematic ERC and resolve genuine errors.
-8. Create a PCB with appropriate design rules.
-9. Place components and route PCB connections: Freerouting first, our own router if its board does
-   not pass (`python -m tools.routing.auto`; docs/engineering-standards.md, "Routing").
-10. Run PCB DRC and resolve genuine errors.
-11. Generate a BOM, Gerbers and drill files.
-12. Create firmware when required (docs/engineering-standards.md, "Firmware").
-13. Compile firmware, run its tests and report the results.
-14. Generate mechanical CAD when required.
-15. Write a verification and manufacturing report.
+   Projects and ideas). **After every step below, update the report** (see Reporting).
+2. **Requirements:** write down what the user asked for as measurable requirements, in
+   `requirements/`. Find what is missing, contradictory or dangerous.
+
+   **STOP 1: ask the user the open questions.** Give a default for each, and say which ones
+   change the circuit most. Choose no parts and draw nothing until they are answered. If
+   nothing is open, show the requirements and ask whether they are right.
+3. **Parts and calculations:** compare architectures, select parts, get the makers' data sheets
+   (`python -m tools.evidence fetch`), check pinouts, ratings and stock, and calculate as
+   structured records (docs/engineering-standards.md, "Calculations").
+4. **Simulation:** every requirement with a number, over supply, tolerance and temperature, and
+   with broken parts (`python -m tools.simulation`, docs/simulation.md). Hand calculation and
+   simulation agree.
+5. Write the plan into `planning/`: the circuit, the reasons, the results, the first switch-on,
+   the risks, and what it does not prove.
+6. **Plan review:** a second engineer reviews the plan (the `ee-review` skill; see Engineering
+   Decision Ownership). Answer every finding, correct the plan, and have the corrections
+   checked.
+
+   **STOP 2: ask the user to approve the plan.** Name the risks and what was not reviewed.
+   Before the approval there is no schematic and no board, not even as a draft.
+7. **Plan approved:** write down who approved what, and when.
+8. **Schematic:** generate a native KiCad schematic, run ERC, resolve genuine errors, and
+   compare the exported netlist with the plan.
+9. **Board:** create the PCB with appropriate design rules, place the parts and route:
+   Freerouting first, our own router if its board does not pass (`python -m tools.routing.auto`;
+   docs/engineering-standards.md, "Routing").
+10. **Board checks:** DRC, and everything in docs/engineering-standards.md, "Board Layout and
+    Finished Boards", with the heat simulation and the radio noise estimate where they are
+    required.
+11. Create firmware when required (docs/engineering-standards.md, "Firmware"). Compile it, run
+    its tests and report the results. Generate mechanical CAD when required.
+12. **Board review:** by an AI other than the one that designed the board.
+13. **Order files:** BOM, Gerbers, drill and placement files, compared with the reviewed board,
+    and a verification and manufacturing report.
+
+    **STOP 3: the user decides about the order.** Never order, upload or pay for anything.
+14. **Built and measured:** guide the user through the first switch-on, and write the measured
+    values into the report.
+
+For a change to an existing design, start at the first step that it touches, and go through
+all later ones.
 
 ## Reporting
 Every project has a report, from its first day to its last. The user follows the design on
@@ -228,8 +261,8 @@ PCB layout, bill of materials, fabrication exports, firmware if applicable,
 enclosure files if applicable, verification report and outstanding engineering risks.
 
 ## Working style
-Work autonomously within the project workspace. Make changes iteratively and
-validate them. Use Git commits to preserve known-good checkpoints. Explain important
+Work autonomously within the project workspace between the three stops of the Design
+workflow. Make changes iteratively and validate them. Use Git commits to preserve known-good checkpoints. Explain important
 engineering decisions. Ask for approval before irreversible operations.
 
 ## Engineering Decision Ownership

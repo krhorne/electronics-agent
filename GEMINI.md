@@ -58,15 +58,8 @@ ERC or DRC passes.
 
 ## Engineering Process
 
-1. Interpret requirements.
-2. Research and verify technical information.
-3. Develop the architecture.
-4. Select components and calculate values.
-5. Generate an engineering review.
-6. Request approval.
-7. Generate supported native KiCad designs.
-8. Validate and report results.
-9. Escalate unsupported capabilities.
+Follow "Design workflow" in AGENTS.md, step by step, with
+its three stops.
 
 Start the project's report on the first day and update it
 after every step, without being asked (AGENTS.md,

@@ -17,10 +17,13 @@ approval, safety and manufacturing decisions.
 
 ## Engineering Workflow
 
-For each new device:
+For each new device. AGENTS.md, "Design workflow", has the
+same order with the commands and the three stops at which
+you wait for the user.
 
 1. Interpret the user's requirements.
-2. Identify critical missing information.
+2. Identify critical missing information, ask the user,
+   and wait for the answers.
 3. Define electrical and functional specifications.
 4. Propose and compare architectures.
 5. Select candidate components.

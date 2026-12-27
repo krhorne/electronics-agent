@@ -79,6 +79,9 @@ invoking them. Do not invent tool arguments.
 
 ## Working Method
 
+Follow "Design workflow" in AGENTS.md, step by step, with
+its three stops. In short:
+
 Think through the engineering requirements.
 
 Develop and document an architecture.
