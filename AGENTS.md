@@ -108,8 +108,8 @@ For every new device:
    not pass (`python -m tools.routing.auto`; docs/engineering-standards.md, "Routing").
 10. Run PCB DRC and resolve genuine errors.
 11. Generate a BOM, Gerbers and drill files.
-12. Create firmware when required.
-13. Compile firmware and report build results.
+12. Create firmware when required (docs/engineering-standards.md, "Firmware").
+13. Compile firmware, run its tests and report the results.
 14. Generate mechanical CAD when required.
 15. Write a verification and manufacturing report.
 
@@ -244,6 +244,13 @@ fixed by this file:
   same AI may stand in: it gets the files, not the designer's conclusions, and the review
   says who did it. That is enough to go on working. It is not enough to order.
 - Each engineer must treat the other's conclusions as claims to verify, not facts.
+- **Answer every review in writing,** in `answers.md` beside it. For each finding: what it says,
+  how you checked it yourself (data sheet and page, netlist, copper, own simulation), whether it
+  is right, partly right or wrong, and what you did. Check before you change anything: reviewers
+  err too, and a wrong finding can spoil a good board. "Not checked" is an honest answer.
+  "Right" without a check is not.
+- Look for the same mistake in the rest of the design, and ask why the own checks missed it.
+- The review stays unchanged. A correction that the reviewer has not seen is not reviewed: say so.
 
 The lead engineer is responsible for:
 - Interpreting user requirements and identifying missing constraints.

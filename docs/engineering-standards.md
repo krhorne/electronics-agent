@@ -101,7 +101,18 @@ manufacturer's own derating curve where it is stricter.
   overvoltage, ESD and cable transients; record the
   decision either way ("Circuit Protection").
 - State power-up/power-down sequencing and inrush
-  behaviour when there is more than one rail.
+  behaviour when there is more than one rail
+  ("Several Supplies on One Board").
+- **A clock line has a series resistor at its source,**
+  or a calculation that shows it needs none. The resistor
+  and the driver's own output resistance together match
+  the line. Take the output resistance from the data
+  sheet's curves, not from a rule of thumb: a strong
+  driver rings, and a clock that dips on its way up can
+  count twice. A line that branches gets one resistor for
+  each branch. Check that the resistor still leaves enough
+  time at the receiver, with the slowest parts and the
+  real cable.
 
 ## Circuit Protection
 
@@ -160,6 +171,36 @@ A protection part can cost accuracy or speed: leakage,
 capacitance on a fast line, noise of a series resistor.
 State that beside its benefit.
 
+## Several Supplies on One Board
+
+A chip whose supply is missing survives little: often no
+input may be more than 0.3 to 0.6 V above its supply. This
+happens in ordinary use, whenever USB is plugged in before
+the main supply, or another device is switched on first.
+
+1. **List every line that joins two chips with different
+   supplies,** also enable, reset, sleep, data and
+   measuring lines, and pull-up resistors that end at
+   another supply.
+2. **Look at each line in four cases:** either supply
+   missing, either one arriving later, even by a
+   millisecond, one falling faster than the other, and one
+   failed for good. Write down the voltage and the current
+   at the pin, and the data sheet's limit for both.
+3. **A chip's inner diode is not a protection part** unless
+   the data sheet allows a current through it. If it does,
+   a series resistor keeps the current below that limit.
+4. **Regulators too:** what flows back when the input goes
+   away and the output capacitors are still full?
+5. **Coils and motors push energy back** when they are
+   switched off. Calculate how high the supply rises with
+   the largest coil, the highest current and the smallest
+   capacitance, and compare every part on that line.
+6. **Remedies:** a switch that opens only while the chip's
+   own supply is there, a buffer made for inputs above its
+   supply, or a series resistor. Then go through the list
+   again: a remedy brings its own delays.
+
 ## Calculations
 
 Calculations are structured records: id, description,
@@ -168,6 +209,20 @@ expression, the claimed result and unit. Python
 re-evaluates every expression; a wrong result blocks
 the design. Prose-only calculations cannot be verified
 and are not accepted by the coordinator.
+
+**A worst case is made of guaranteed limits.** Take the
+minimum or maximum column of the data sheet, at the
+current, the voltage and the temperature that apply.
+
+- A typical value, or one read from a curve, is an
+  estimate. Say so, and name the test that will measure it.
+- An average is not a limit: a drift in ppm/K, given over
+  the whole temperature range, can be much steeper in part
+  of it. Then the change over the whole range counts.
+- Read the conditions beside the value. A limit given at
+  25 °C, or at another current, does not hold for yours.
+- If the data sheet gives no limit, write that down
+  instead of a number.
 
 ## Simulation Validation
 
@@ -217,8 +272,71 @@ destroy a sensor when one part is not.
   switch-on, with a value and a limit at which to switch
   off. A resistor stands in for the sensor until they
   have passed.
-- Review a test instruction like a circuit. A wrong one
-  destroys the board it was written for.
+
+Review a test instruction like a circuit. A wrong one
+destroys the board it was written for.
+
+1. **Order:** look at the parts and their direction; then
+   measure every supply for shorts, to ground and to each
+   other, without power; then switch on with a current
+   limit and without bought modules or sensors; then
+   measure. Tests that stress the board, such as shorts,
+   plugging in live and heat, come last or on a second
+   board.
+2. **Each test does two things:** a good board passes, with
+   every tolerance and with what else is connected, and the
+   fault it looks for fails. Calculate both values.
+3. **Say where the probe goes, and its ground.** The ground
+   of an oscilloscope and of a PC is usually joined to
+   earth and to each other: with a reversed supply, or
+   across an isolation gap, it is a short circuit. Do not
+   send anyone to a fine pin whose neighbour is at a
+   dangerous voltage; name a test point or a large pad.
+4. **The probe loads the circuit.** Use a 10x probe, and
+   none at the input of an amplifier or a crystal.
+5. **Say when the supply is off,** when it may come back,
+   and how long the capacitors take to empty.
+6. **Name the instruments,** and what to do without them.
+
+## Firmware
+
+For every program that drives a board. It is part of the
+design and gets the same review.
+
+1. **Write down the safe state** of each output, and what
+   the hardware does while the processor starts, restarts
+   or hangs. What can heat, move or destroy something is
+   switched off by hardware when the program stops.
+2. **For each input, list the faults:** missing, stuck low
+   or high, frozen, out of range, out of date. A missing
+   reading is a fault, never a zero and never "all is
+   well". Two readings from the same converter are not
+   independent.
+3. **Nothing starts by itself** after a fault, a restart or
+   a supply that came back. The request must first have
+   been at zero, for long enough to be believed.
+4. **Everything that permits an output runs out by
+   itself** when the task that renews it stops.
+5. **Read the maker's list of errors** (errata) of the
+   processor for every pin and every unit that is used, the
+   whole list.
+6. **Several tasks or processor cores:** for each value that
+   they share, say who writes it, and what happens if it
+   changes between two lines of the reader.
+7. **Measured and stored values:** an interrupted
+   measurement stores nothing. A changed part does not run
+   on the values of the old one.
+8. **Test against a model of the board** that also has the
+   faults of rule 2, supplies that dip, and tasks that
+   interrupt each other. A model that is too kind passes a
+   bad program: write down what it leaves out.
+9. **Test the tests:** put one mistake after the other into
+   a copy of the program; each must be noticed. The test
+   for a corrected fault fails with the old program and
+   passes with the new one.
+10. **Say what was never tried on the real processor.** Find
+    the first things to measure there before a load is
+    connected.
 
 ## Design Generation
 

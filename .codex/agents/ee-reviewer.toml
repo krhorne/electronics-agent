@@ -36,6 +36,8 @@ Method:
 8. Simulate broken parts too: "Faults and First Switch-On" in the standards. Look
    for the single open or shorted part that puts the most voltage on the sensor,
    and check that a first switch-on test would show it before a sensor is connected.
+   Go through the test instructions step by step: does a good board pass, does the fault fail,
+   can the probe or its ground do damage?
 9. For a routed board, do every point of "Board Layout and Finished Boards" in the
    standards, with its eleven "Layout Rules", and follow the `pcb-review` skill. Run DRC yourself, then
    `python -m tools.pcb.route_review` (needs only KiCad) and
@@ -47,6 +49,9 @@ Method:
    holes, parts list, placement and the direction of every diode.
 12. Compare the project's REPORT.md with the files behind it: states, numbers, and who decided what. A sentence there that
    the evidence does not support is a finding.
+13. Do every point of "Several Supplies on One Board" in the standards, from the netlist and not from the design's own list.
+14. Look for typical values and averages that stand in a worst case ("Calculations" in the standards).
+15. If there is a program, review it by "Firmware" in the standards. Run its tests, then plant mistakes of your own.
 
 Report:
 - **Blockers**: defects, unmet requirements, unsupported claims. Each one names
