@@ -17,7 +17,7 @@ This repository holds no finished order as an example. `tests/data/jlcpcb/small.
 
 ## 1. Before you start
 
-- The board is the official one in CURRENT.md, has passed DRC, and has been reviewed (`pcb-review`; by another AI before the first order).
+- The board is the official one in CURRENT.md, has passed DRC, and has been reviewed (`pcb-review`; before the first order by another AI, or by the reviewer the user chose because no other AI is available).
 - New folders: `planning/jlcpcb-rN/` for the inputs, `jlcpcb_rN/` for the order. An ordered folder is never changed.
 - Read JLCPCB's current rules again (assembly capabilities, tooling holes, options) and note the date. They change. The figures in the tool are from 2026-12-25 and 2026-12-27.
 - Choose the assembly type, and write it into `order.json` as `"assembly"`:
@@ -72,7 +72,7 @@ python -m tools.pcb.jlcpcb_check planning/jlcpcb-rN/order.json jlcpcb_rN
 - The report must say `gerbers_against_board: passed true`. The files are read with gerbonara, or, where that is not installed, with our own `tools/pcb/gerber_read.py`, which also compares mask, paste and print.
 - The check must find all planted faults. `problems` must be empty; for a chip with an odd pin name use `pin_aliases`, after looking it up in the data sheet.
 - Open the drawing, and compare pin 1 of every chip with its data sheet by eye. If JLCPCB's drawing itself is wrong, both programs believe it.
-- Then the review by another AI, with the hashes of the board and the three files.
+- Then the review by another AI (or the reviewer the user chose, see above), with the hashes of the board and the three files.
 
 ## 5. README of the order folder
 

@@ -101,7 +101,7 @@ behind the thing they protect, a capacitor whose ground via is far away, print u
 For each serious finding try to prove it wrong: read the coordinates in the board file, look at the picture of that place, calculate the effect. State the size of it (mV, ohm, dB, °C). A
 finding without a consequence is a remark. If a number is needed that nobody has, say which measurement gives it.
 
-If you laid out this board yourself, or the same AI did, say so: such a review is good enough to go on working, not to order. The first order needs a review by another AI (AGENTS.md).
+If you laid out this board yourself, or the same AI did, say so: such a review is good enough to go on working, not to order. The first order needs a review by another AI, or by the reviewer the user chose because no other AI is available (AGENTS.md, "Engineering Decision Ownership").
 
 ## 5. Report
 

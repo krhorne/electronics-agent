@@ -30,7 +30,7 @@ flowchart TD
     Second -->|findings| Lead
 ```
 
-You follow the work in the project's report. Both AIs follow the same rules and run the same tools. Claude, Codex or Gemini can take either part, and nobody reviews their own work.
+You follow the work in the project's report. Both AIs follow the same rules and run the same tools. Claude, Codex or Gemini can take either part, and nobody reviews their own work. If you have only one of them, the agent asks who shall review: another session of the same AI, or somebody you bring in.
 
 ### The steps of a design
 
@@ -59,12 +59,14 @@ The agent never orders, uploads or pays for anything.
 
 There are two ways to work:
 
-- **Everyday route.** You open this folder in your AI tool and ask. [AGENTS.md](AGENTS.md) tells the agent what to do and when to stop and ask you. These are written rules: the agent is told to follow them, but no program enforces them.
+- **Everyday route.** You open this folder in your AI tool and ask. [AGENTS.md](AGENTS.md) tells the agent what to do. It shows you the steps at the start and stops three times: for your answers to its questions, for your approval of the plan, and for your decision about the order. These are written rules: the agent is told to follow them, but no program enforces them.
 - **Strict route.** `tools.coordinator` runs two AIs against each other, one designing and one reviewing. Code enforces your approval before a schematic is generated. It works with Claude and Codex, and ends at the schematic. Its guide was written for Windows. See [docs/coordinator.md](docs/coordinator.md).
 
 ### Following a design
 
 Every project has a report from its first day, and the agent updates it after each step. Open `projects/<name>/REPORT.html` in your browser. It shows what needs your answer, how the circuit works, the design choices with their reasons, the schematic, the board, the simulation results and how much margin is left to each limit.
+
+You can answer the agent's questions there, or in the chat. In the report you click a choice or write your own answer, press **Copy answers**, and paste the text into the chat. The page itself sends nothing, and an approval counts only in the chat.
 
 ![Part of the report of the LED test: the design choices, the schematic, the board and the simulation](docs/report-example.png)
 

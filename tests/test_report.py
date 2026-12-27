@@ -142,8 +142,110 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(report.behind(self.folder), ["good.json"])                                 # both changed: the later one counts
 
 
+    def test_questions(self):
+        got = report.asked("""First a text.
+
+- **How long is the `cable`?** It matters.
+  Much.
+  - below 3 m (Suggested)
+  - [longer](a.md),
+    up to 10 m
+
+- **Approval: plan r2.** The [plan](p.md).
+  - Risk: heat?
+- **Buy an adapter.**
+  - 2 A
+1. Is it red?
+- Nothing else.
+
+And a text after it.
+""")
+        self.assertEqual([i.strip() if isinstance(i, str) else (i["kind"], i["title"]) for i in got],
+                         ["First a text.", ("question", "How long is the cable?"), ("approval", "plan r2"), ("to do", "Buy an adapter."), ("question", "Is it red?"), ("nothing", "Nothing else."), "And a text after it."])
+        self.assertEqual(got[1]["text"], "**How long is the `cable`?** It matters. Much.")
+        self.assertEqual(got[1]["choices"], [("below 3 m", True), ("[longer](a.md), up to 10 m", False)])
+        self.assertEqual((got[2]["choices"], got[2]["below"], got[3]["choices"], got[3]["below"]), ([], ["Risk: heat?"], [], ["2 A"]))
+        self.assertEqual(report.asked("- **Two questions.** How long? How wide?")[0]["title"], "Two questions. How long? How wide?")
+
+    def test_planted_faults_in_questions(self):
+        ask = lambda text, base=self.good: base.replace("- Nothing yet.", text)  # noqa: E731
+        waits = self.with_step("Plan approved", "needs you", "please read the plan")
+        (self.folder / "planning").mkdir()
+        for text, want in ((ask("- **How long?**\n  - 3 m"), "one choice is none"), (ask("- **How long?**\n  - 3 m\n  - 3 m (suggested)"), "same choice twice"),
+                           (ask("- **How long?**\n  - 3 m (suggested)\n  - 4 m (suggested)"), "more than one choice"), (ask("- **Approval: plan r2.** Please."), "must link the files"),
+                           (ask("- **Approval: plan r2.** [All](planning)."), "not a folder"), (ask("- **Is the plan good?**", waits), "begins with **Approval")):
+            with self.subTest(want=want):
+                self.assertIn(want, self.found(text))
+        self.assertIn("complete", self.found(ask("- **Approval: plan r2.** The [plan](good.json).", waits)))
+        self.assertIn("complete", self.found(ask("- **How long?**\n  - 3 m (suggested)\n  - 4 m")))
+
+    def test_the_process_and_where_we_are(self):
+        marked = lambda text: [l.split("  <-")[0].strip() for l in text.splitlines() if "<- we are here" in l]  # noqa: E731
+        (self.folder / "REPORT.md").unlink()
+        out = self.run_it("new")[1]
+        self.assertEqual(marked(out), ["1. Requirements"])
+        self.assertEqual(out.count("STOP:"), 3)
+        self.assertIn((self.folder / "REPORT.html").as_posix(), out)
+        self.assertTrue((self.folder / "REPORT.html").is_file())                                      # the path that the user is given leads somewhere
+        states = {s: "done" for s in report.STEPS}
+        for step, state, want in (("Requirements", "needs you", "STOP: you answer my questions"), ("Simulation", "in work", "2. Parts, calculations, simulation"), ("Plan review", "not started", "3. A second engineer reviews the plan"),
+                                  ("Plan approved", "needs you", "STOP: you approve the plan, or say what to change"), ("Board", "needs you", "4. Schematic, board, checks, board review, order files"),
+                                  ("Order files", "needs you", "STOP: you decide about the order, and place it yourself"), ("Built and measured", "not started", "5. First switch-on, measured together"), (None, None, None)):
+            with self.subTest(step=step):
+                text = self.good
+                for s in report.STEPS:
+                    now = "done" if step is None or report.STEPS.index(s) < report.STEPS.index(step) else state if s == step else "not started"
+                    text = text.replace(f"| {s} | ⬜ not started |", f"| {s} | {now} |")
+                self.page.write_text(text, encoding="utf-8")
+                self.assertEqual(marked(self.run_it("process")[1]), [want] if want else [])
+        self.assertIn("All steps are finished", self.run_it("process")[1])
+        self.assertEqual(report.place(states), (None, False))
+        self.assertEqual([s for _, steps in report.PHASES for s in steps], list(report.STEPS))
+        self.page.unlink()
+        self.assertEqual(self.run_it("process")[0], 1)
+
+
 class PageTests(unittest.TestCase):
     """REPORT.html"""
+
+    def test_answers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "lamp"
+            folder.mkdir()
+            (folder / "CURRENT.md").write_text("x")
+            (folder / "plan.md").write_text("the plan")
+            text = self.make(folder)
+            self.assertNotIn("<form id=", report_html.build(folder, False)[0])                        # nothing to answer
+            text = text.replace("- Nothing yet.", '- **Is "it" <b>red</b>?**\n  - yes" onclick="alert(1) (suggested)\n  - no\n- **Approval: plan r2.** The [plan](plan.md).\n- **Buy a plug.**')
+            text = text.replace("| Plan approved | not started |  |", "| Plan approved | needs you | please read it |")
+            (folder / "REPORT.md").write_text(text, encoding="utf-8")
+            page = report_html.build(folder, False)[0]
+            form = page.split('<form id="answers"')[1].split("</form>")[0]
+            self.assertEqual((form.count('type="radio"'), form.count("<textarea"), form.count('class="ask"')), (4, 4, 3))
+            self.assertNotRegex(form, r"\schecked")                                                   # nothing is chosen for the user
+            self.assertEqual(form.count(" data-suggested"), 1)
+            self.assertIn('data-project="lamp"', form)
+            self.assertIn(f'data-files="plan.md (SHA-256 {report_html.sha(folder / "plan.md")[:12]})"', form)
+            approval = form.split('data-kind="approval"')[1].split('class="ask"')[0]
+            self.assertIn('value="I approve"', approval)
+            self.assertNotIn("data-suggested", approval)
+            self.assertIn('data-title="Is &quot;it&quot; &lt;b&gt;red&lt;/b&gt;?"', form)
+            self.assertIn('value="yes&quot; onclick=&quot;alert(1)"', form)
+            self.assertEqual(page.count("<script"), 1)
+            self.assertIn("form-action 'none'", page)
+            (folder / "plan.md").write_text("another plan")
+            self.assertNotIn(form.split("SHA-256 ")[1][:12], report_html.build(folder, False)[0])      # another plan, another fingerprint
+
+    def test_the_stops_on_the_page(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            text = self.make(folder, [("Requirements", "clear", "[f](REPORT.md)")]).replace("| Plan approved | not started |", "| Plan approved | needs you |")
+            (folder / "REPORT.md").write_text(text, encoding="utf-8")
+            page = report_html.build(folder, False)[0]
+            self.assertEqual(page.count('aria-current="step"'), 1)
+            self.assertIn('aria-current="step" title="Parts and calculations: not started"', page)
+            stops = page.split('<ul class="stops"')[1].split("</ul>")[0]
+            self.assertEqual([stops.count(w) for w in ("passed", "waits for you now", "still to come")], [1, 1, 1])
 
     def test_quantities(self):
         for text, want in (("3 mA", [(3e-3, "A")]), ("2.60 to 3.34 mA", [(2.6e-3, "A"), (3.34e-3, "A")]), ("5 V ± 5 %", [(4.75, "V"), (5.25, "V")]), ("−20 to 70 °C", [(-20, "°C"), (70, "°C")]),

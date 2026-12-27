@@ -20,8 +20,9 @@ When the agent returns, give the user:
 4. What was verified independently, including the simulation results and the
    corners covered.
 5. Disagreements with the original engineer.
-6. Who reviewed. If it was the same AI that designed, say that another AI must
-   review before anything is ordered.
+6. Who reviewed. If it was the same AI that designed, say so, and that another AI must
+   review before anything is ordered, unless none is available and the user chose this
+   reviewer (AGENTS.md, "Engineering Decision Ownership").
 
 If the user wants the review recorded alongside the project, offer to run
 `python -m tools.coordinator review` so that the findings are snapshotted with

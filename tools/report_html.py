@@ -388,6 +388,52 @@ def blocks(body, folder):
     return "\n".join(out)
 
 
+def fingerprints(text, folder):
+    """(name, start of its SHA-256) of every file that a text links: an approval holds for these files only."""
+    found = [l for l in dict.fromkeys(report.links(text)) if (folder / unquote(l)).is_file()]
+    return [f"{unquote(l)} (SHA-256 {sha(folder / unquote(l))[:12]})" for l in found]
+
+
+def asks(body, folder, name, made):
+    """The section "Needs you", with a field for each answer. Nothing is chosen beforehand, and nothing leaves the page but by the user's own copy."""
+    out, n, suggested, approval = [], 0, False, False
+    for i in report.asked(body):
+        if isinstance(i, str):
+            out.append(blocks(i, folder))
+            continue
+        below = "" if i["choices"] or not i["below"] else "<ul>" + "".join(f"<li>{inline(b)}</li>" for b in i["below"]) + "</ul>"
+        if i["kind"] == "nothing":
+            out.append(f"<p>{inline(i['text'])}</p>{below}")
+            continue
+        n += 1
+        files, choices = [], [(c, s, inline(c)) for c, s in i["choices"]]
+        if i["kind"] == "approval":
+            approval, files = True, fingerprints(i["text"], folder)
+            choices = [("I approve", False, "I approve"), ("Change this first", False, "Change this first")]
+        suggested = suggested or any(s for _, s, _ in choices)
+        label = {"approval": "What to change, or a remark", "question": "Your own answer, or a remark" if choices else "Your answer", "to do": "Remark, if you have one"}[i["kind"]]
+        buttons = "".join(f'<label><input type="radio" name="q{n}" value="{e(report.words(c))}"{" data-suggested" if s else ""}><span>{shown}{" <em>suggested</em>" if s else ""}</span></label>' for c, s, shown in choices)
+        out.append(f'<div class="ask" role="group" aria-labelledby="ask{n}" data-kind="{i["kind"].replace(" ", "-")}" data-title="{e(i["title"])}" data-files="{e(chr(10).join(files))}"><p id="ask{n}">{n}. {inline(i["text"])}</p>{below}'
+                   + (f'<div class="choices">{buttons}</div>' if buttons else "") + f'<label class="own"><span>{label}</span><textarea rows="1"></textarea></label></div>')
+    if not n:
+        return "".join(out)
+    return (f'<form id="answers" autocomplete="off" data-project="{e(name)}" data-made="{e(made)}">' + "".join(out) + '<p class="act">' + ('<button type="button" id="rest">Use the suggestions for the rest</button>' if suggested else "")
+            + '<button type="button" id="copy" class="main">Copy answers</button><button type="reset">Clear</button><output id="said"></output></p>'
+            + '<p class="note">Nothing is sent from this page. Copy your answers and paste them into the chat with your AI. ' + ("An approval counts only there. " if approval else "") + "Your entries are lost when you reload the page.</p>"
+            + '<label class="own" id="text" hidden><span>This is the text to paste into the chat</span><textarea rows="10" readonly></textarea></label></form>')
+
+
+def stops(states):
+    """The three places where the user decides."""
+    here, _ = report.place(states)
+    out = []
+    for n, (step, (you, why)) in enumerate(report.STOPS.items(), 1):
+        s = states.get(step)
+        kind, word = ("done", "passed") if s in ("done", "skipped") else ("needs-you", "waits for you now") if s == "needs you" else ("not-started", "comes next" if step == here else "still to come")
+        out.append(f'<li class="s-{kind}"><b>Stop {n}: {e(you)}.</b> {e(why)} <span class="pill">{word}</span></li>')
+    return f'<ul class="stops" aria-label="Where the work stops and waits for you">{"".join(out)}</ul>'
+
+
 def table(head, body, kind=""):
     return (f'<div class="wide"><table class="{kind}"><thead><tr>' + "".join(f'<th scope="col">{e(h)}</th>' for h in head) + "</tr></thead><tbody>"
             + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in body) + "</tbody></table></div>")
@@ -645,6 +691,8 @@ def build(folder, kicad=True, bad=None, when=None):
     title = title[1].strip() if title else folder.resolve().name
     short = re.search(r"\*\*In short:\*\*\s*(.+?)(?=\n\s*\n)", text, re.S)
     states = [(r[0], report.state(r[1])) for r in data["Steps"]]
+    here, _ = report.place(dict(states))
+    made = (when or datetime.now()).strftime("%Y-%m-%d %H:%M")
     done, skipped = (sum(s == w for _, s in states) for w in ("done", "skipped"))
     waiting = not re.fullmatch(r"\s*(-\s*nothing[^\n]*)?\s*", parts["Needs you"], re.I)
 
@@ -673,13 +721,13 @@ def build(folder, kicad=True, bad=None, when=None):
         alerts += '<section class="alert bad"><h2>The check found faults in this report</h2><ul>' + "".join(f"<li>{e(b)}</li>" for b in bad) + "</ul></section>"
     if got["missing"]:
         alerts += '<section class="alert"><h2>Missing on this page</h2><ul>' + "".join(f"<li>{e(m)}</li>" for m in got["missing"]) + "</ul></section>"
-    stepper = "".join(f'<li class="s-{(s or "problem").replace(" ", "-")}" title="{e(n)}: {e(s or "unknown")}"><i aria-hidden="true">{MARKS.get(s, "?")}</i><span>{e(n)}</span><b class="sr">: {e(s or "unknown")}</b></li>' for n, s in states)
+    stepper = "".join(f'<li class="s-{(s or "problem").replace(" ", "-")}"{" aria-current=" + chr(34) + "step" + chr(34) if n == here else ""} title="{e(n)}: {e(s or "unknown")}"><i aria-hidden="true">{MARKS.get(s, "?")}</i><span>{e(n)}</span><b class="sr">: {e(s or "unknown")}</b>{"<em>we are here</em>" if n == here else ""}</li>' for n, s in states)
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
 <title>{e(title)}: design report</title>
 <style>{STYLE}</style>
 </head>
@@ -687,14 +735,15 @@ def build(folder, kicad=True, bad=None, when=None):
 <header>
 <p class="over">Design report</p>
 <h1>{e(title)}</h1>
-<p class="short">{inline(" ".join(short[1].split())) if short else ""}</p>
+<p class="short">{inline(" ".join(short[1].split())) if short and "(what this is" not in short[1] else "This project has just begun."}</p>
 <ol class="stepper">{stepper}</ol>
-<p class="meta"><b>{done} of {len(states)} steps done</b>{f", {skipped} skipped" if skipped else ""} · made {(when or datetime.now()).strftime("%Y-%m-%d %H:%M")} from <a href="REPORT.md">REPORT.md</a>, {e(commit(folder))}{' · official: <a href="CURRENT.md">CURRENT.md</a>' if (folder / "CURRENT.md").is_file() else ""}</p>
+{stops(dict(states))}
+<p class="meta"><b>{done} of {len(states)} steps done</b>{f", {skipped} skipped" if skipped else ""} · made {made} from <a href="REPORT.md">REPORT.md</a>, {e(commit(folder))}{' · official: <a href="CURRENT.md">CURRENT.md</a>' if (folder / "CURRENT.md").is_file() else ""}</p>
 </header>
 <nav>{"".join(f'<a href="#{i}">{e(n)}</a>' for n, i, _ in body)}</nav>
 <main>
 {alerts}
-<section class="{'needs' if waiting else 'quiet'}" id="needs-you"><h2>Needs you</h2>{blocks(parts["Needs you"], folder)}</section>
+<section class="{'needs' if waiting else 'quiet'}" id="needs-you"><h2>Needs you</h2>{asks(parts["Needs you"], folder, folder.resolve().name, made)}</section>
 {"".join(f'<section id="{i}"><h2>{e(n)}</h2>{c}</section>' for n, i, c in body)}
 </main>
 <footer>The words are the lead AI's. States, margins, pictures and “what those files say” are read by a program when the page is made. It cannot see whether a sentence is true.</footer>
@@ -728,6 +777,11 @@ a{color:var(--link)}code{font:0.92em ui-monospace,Menlo,Consolas,monospace;overf
 .stepper li{border-top:4px solid var(--c,var(--line));padding-top:6px;font-size:12px;line-height:1.25}.stepper i{color:var(--c,var(--dim));font-style:normal;font-weight:700;margin-right:4px}
 .s-done{--c:var(--good);--b:var(--goodbg)}.s-in-work{--c:var(--link);--b:var(--off)}.s-needs-you{--c:var(--tight);--b:var(--tightbg)}.s-problem{--c:var(--bad);--b:var(--badbg)}.s-skipped,.s-not-started{--c:var(--dim);--b:var(--off)}
 .stepper .s-skipped,.stepper .s-not-started{border-top-color:var(--line);color:var(--dim)}
+.stepper [aria-current]{font-weight:700;color:var(--ink)}.stepper em{display:block;font-style:normal;color:var(--link)}
+.stops{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px;margin:0 0 12px;padding:0;font-size:13px}.stops li{border-left:4px solid var(--c);padding-left:10px}
+.ask{border-top:1px solid var(--line);padding:12px 0}.ask:first-child{border-top:0;padding-top:0}.choices{display:grid;gap:2px;margin:6px 0}.choices label{display:flex;gap:8px;align-items:baseline;padding:4px 0;max-width:90ch;cursor:pointer}.choices em{font-style:normal;font-size:13px;color:var(--good);background:var(--goodbg);border-radius:4px;padding:1px 7px;margin-left:4px}
+.own{display:block;max-width:90ch;font-size:13px;color:var(--dim)}.own[hidden]{display:none}textarea{display:block;width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--other);border-radius:4px;padding:5px 8px;margin-top:2px;resize:vertical}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.act button{font:inherit;padding:6px 14px;border:1px solid var(--other);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}.act .main{background:var(--link);border-color:var(--link);color:var(--card)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);border-block:1px solid var(--line);margin-top:16px;display:flex;gap:4px 20px;overflow-x:auto;padding:10px max(24px,calc((100vw - 1240px)/2 + 24px))}nav a{white-space:nowrap;text-decoration:none}nav a:hover{text-decoration:underline}
 section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:20px 0}h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:30px 0 4px}
@@ -749,8 +803,8 @@ section p{margin:6px 0;max-width:90ch}section ul{margin:6px 0;padding-left:20px;
 dialog{width:96vw;height:94vh;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000a}
 dialog form{display:flex;gap:8px;padding:8px 12px;align-items:center}dialog form span{flex:1}dialog button{font:inherit;padding:4px 14px}dialog div{flex:1;overflow:auto;background:#fff}dialog img{width:100%;height:100%;object-fit:contain;display:block}dialog img.big{width:300%;height:auto}
 footer{font-size:13px;padding-bottom:40px}
-@media (max-width:900px){.stepper{grid-template-columns:1fr 1fr}}
-@media print{:root{color-scheme:light}nav,dialog{display:none}body{background:#fff}section{break-inside:auto;border-color:#bbb}tr,figure{break-inside:avoid}}
+@media (max-width:900px){.stepper{grid-template-columns:1fr 1fr}.stops{grid-template-columns:1fr}}
+@media print{:root{color-scheme:light}nav,dialog,.act,.own{display:none}body{background:#fff}section{break-inside:auto;border-color:#bbb}tr,figure{break-inside:avoid}}
 """
 SCRIPT = """
 const d=document.querySelector('dialog'),big=d.querySelector('img'),size=document.getElementById('size');
@@ -760,4 +814,18 @@ size.addEventListener('click',()=>set(!big.classList.contains('big')));big.addEv
 document.querySelectorAll('.chart').forEach(f=>{const s=f.querySelector('svg'),p=JSON.parse(s.dataset.spots),l=s.querySelector('line.cross'),c=s.querySelector('circle.cross'),o=f.querySelector('output');
 s.addEventListener('pointermove',ev=>{const r=s.getBoundingClientRect(),x=(ev.clientX-r.left)*616/r.width;const n=p.reduce((a,b)=>Math.abs(b[0]-x)<Math.abs(a[0]-x)?b:a);l.setAttribute('x1',n[0]);l.setAttribute('x2',n[0]);c.setAttribute('cx',n[0]);c.setAttribute('cy',n[1]);o.textContent=n[2];f.classList.add('on')});
 s.addEventListener('pointerleave',()=>{f.classList.remove('on');o.textContent=''})});
+const form=document.getElementById('answers');
+if(form){const asks=[...form.querySelectorAll('.ask')],said=document.getElementById('said'),box=document.getElementById('text'),out=box.querySelector('textarea'),rest=document.getElementById('rest');
+const chosen=a=>a.querySelector('input:checked'),own=a=>a.querySelector('textarea').value.trim(),given=a=>chosen(a)||own(a);
+function answers(){const lines=['Answers from the design report of '+form.dataset.project+' (page made '+form.dataset.made+')'];
+asks.forEach((a,i)=>{const c=chosen(a),w=own(a).replace(/\\n/g,'\\n   '),k=a.dataset.kind;if(k==='to-do'&&!w)return;
+lines.push('',(i+1)+'. '+(k==='approval'?'Approval: ':'')+a.dataset.title);if(a.dataset.files)a.dataset.files.split('\\n').forEach(f=>lines.push('   File: '+f));
+if(c)lines.push('   Answer: '+c.value+('suggested' in c.dataset?' (as suggested)':''));if(w)lines.push((c||k!=='question'?'   Remark: ':'   Answer: ')+w);
+if(k!=='to-do'&&!c&&(k==='approval'||!w))lines.push('   No answer yet.')});return lines.join('\\n')}
+if(rest)rest.addEventListener('click',()=>{let n=0;asks.forEach(a=>{const s=a.querySelector('[data-suggested]');if(s&&!given(a)){s.checked=true;n++}});changed();said.textContent=n?n+(n>1?' suggestions':' suggestion')+' chosen. Look at them, then copy.':'Nothing was open that has a suggestion.'});
+function changed(){said.textContent=box.hidden?'':'Changed since you copied. Copy again.';if(!box.hidden)out.value=answers()}
+form.addEventListener('input',ev=>{if(ev.target!==out)changed()});form.addEventListener('submit',ev=>ev.preventDefault());form.addEventListener('reset',()=>{box.hidden=true;said.textContent=''});
+document.getElementById('copy').addEventListener('click',async()=>{if(!asks.some(given)){said.textContent='Nothing is answered yet.';return}
+out.value=answers();box.hidden=false;out.select();let ok=false;try{await navigator.clipboard.writeText(out.value);ok=true}catch(x){try{ok=document.execCommand('copy')}catch(y){}}
+said.textContent=ok?'Copied. Now paste it into the chat.':'Your browser did not allow copying. Copy the text below yourself.'})}
 """

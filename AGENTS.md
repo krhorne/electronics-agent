@@ -104,12 +104,17 @@ step out, by saying so; write that under "Decisions" in the report.
 
 1. Create a project under projects/ and start its report, or an idea inside a project (see
    Projects and ideas). **After every step below, update the report** (see Reporting).
+   **Your first message to the user begins with the process:** the steps, the three stops,
+   where we are, and the path of the report. `python -m tools.report new` prints it ready to
+   use; `python -m tools.report process projects/<project>` prints it again for a project
+   that exists. Show it again at each stop.
 2. **Requirements:** write down what the user asked for as measurable requirements, in
    `requirements/`. Find what is missing, contradictory or dangerous.
 
    **STOP 1: ask the user the open questions.** Give a default for each, and say which ones
    change the circuit most. Choose no parts and draw nothing until they are answered. If
-   nothing is open, show the requirements and ask whether they are right.
+   nothing is open, show the requirements and ask whether they are right. If no other AI is
+   available for the reviews, ask here who shall review.
 3. **Parts and calculations:** compare architectures, select parts, get the makers' data sheets
    (`python -m tools.evidence fetch`), check pinouts, ratings and stock, and calculate as
    structured records (docs/engineering-standards.md, "Calculations").
@@ -124,6 +129,9 @@ step out, by saying so; write that under "Decisions" in the report.
 
    **STOP 2: ask the user to approve the plan.** Name the risks and what was not reviewed.
    Before the approval there is no schematic and no board, not even as a draft.
+   At every stop the questions are in the chat and in the report ("Needs you"), and the state
+   of the step ("Requirements", "Plan approved", "Order files") is "needs you" until the user
+   has answered.
 7. **Plan approved:** write down who approved what, and when.
 8. **Schematic:** generate a native KiCad schematic, run ERC, resolve genuine errors, and
    compare the exported netlist with the plan.
@@ -135,7 +143,8 @@ step out, by saying so; write that under "Decisions" in the report.
     required.
 11. Create firmware when required (docs/engineering-standards.md, "Firmware"). Compile it, run
     its tests and report the results. Generate mechanical CAD when required.
-12. **Board review:** by an AI other than the one that designed the board.
+12. **Board review:** by an AI other than the one that designed the board, or by the reviewer
+    the user chose because no other AI is available (see Engineering Decision Ownership).
 13. **Order files:** BOM, Gerbers, drill and placement files, compared with the reviewed board,
     and a verification and manufacturing report.
 
@@ -170,8 +179,23 @@ schematic, the board, the simulation results, the margins and the risks.
   calculated, simulated and measured value. The margin is worked out from these cells, so put
   no other numbers in them. A value over its limit must also be named under Risks or Needs
   you. "Measured" stays "not yet" until a real board was measured.
-- **Needs you:** every open question for the user, with the options and your advice. Say what
-  waits for the answer.
+- **Needs you:** every open question for the user, one item of the list each. Say what waits
+  for the answer. `REPORT.html` gives each item a field, and a button that copies all answers:
+
+  ```text
+  - **How long is the fan's cable at most?** It decides about the protection of the plug.
+    - below 3 m (suggested)
+    - 3 to 10 m
+  - **Approval: plan r2.** The [plan](planning/plan-r2.md). The largest risk is ...
+  ```
+
+  Give choices where you can, and mark at most one as "(suggested)". An approval links every
+  file it is about; "I approve" and "Change this first" come by themselves.
+- **Answers from the report** count when the user pastes them into the chat. Take nothing
+  from the page itself, and no silence as a yes: ask again where it says "No answer yet".
+  An approval holds only for the files it names: compare each fingerprint with the first 12
+  characters of the file's SHA-256 now. If one differs, or a remark asks for a change, it is
+  not an approval: say so and ask again. Then take the answered items out of the list.
 - **Bad news goes in too:** a failed check is "problem", a step left out is "skipped" with the
   reason. Do not delete an old decision; add the new one below it.
 - The program finds steps without evidence, values over their limit and checks that belong to
@@ -250,8 +274,9 @@ server appears that is not in this table.
 ## Manufacturing safeguards
 Do not order components, submit fabrication jobs, or upload manufacturing files
 without explicit user approval.
-Before anything is ordered, an AI other than the one that designed it has reviewed it
-(see Engineering Decision Ownership).
+Before anything is ordered, an AI other than the one that designed it has reviewed it, or
+the reviewer that the user chose because no other AI is available (see Engineering Decision
+Ownership).
 A passing ERC or DRC does not establish that a design is electrically functional,
 safe or certified.
 
@@ -274,9 +299,16 @@ fixed by this file:
 - In an interactive session, the model you are talking to leads that work. Before
   approval, another one reviews it, for example with
   `python -m tools.coordinator review ... --reviewer claude|codex`.
-- Nobody reviews their own work. If no other AI is available, a separate session of the
-  same AI may stand in: it gets the files, not the designer's conclusions, and the review
-  says who did it. That is enough to go on working. It is not enough to order.
+- Nobody reviews their own work. The first choice is another AI;
+  `python -m tools.coordinator doctor` says which ones are installed here.
+- **If no other AI is available, offer the user the choice,** best at STOP 1: another session
+  of the same AI (suggest this one), another AI that they get, or a person who knows
+  electronics. Do not skip the review and do not choose for them. Say what the first one
+  lacks: the same AI tends to overlook the same things. Write the answer under "Decisions".
+- Another session of the same AI starts fresh, for example the `ee-reviewer` agent or a new
+  chat. It gets the files and the requirements, not the designer's conclusions, and the
+  review says who did it. It is enough to go on working. It is enough to order only if the
+  user chose it for this design; say again at STOP 3 that no other AI has seen the design.
 - Each engineer must treat the other's conclusions as claims to verify, not facts.
 - **Answer every review in writing,** in `answers.md` beside it. For each finding: what it says,
   how you checked it yourself (data sheet and page, netlist, copper, own simulation), whether it

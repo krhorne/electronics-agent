@@ -36,6 +36,11 @@ class ProcessTests(unittest.TestCase):
         for name in ("CLAUDE.md", "GEMINI.md"):
             self.assertIn('"Design workflow" in AGENTS.md', (ROOT / name).read_text(encoding="utf-8"), name)
 
+    def test_the_user_is_told_the_process_and_asked_who_reviews(self):
+        self.assertIn("tools.report process", section("AGENTS.md", "Design workflow"))
+        self.assertIn("offer the user the choice", section("AGENTS.md", "Engineering Decision Ownership"))
+        self.assertIn("(suggested)", section("AGENTS.md", "Reporting"))
+
     def test_codex_reads_all_of_it(self):
         self.assertLess((ROOT / "AGENTS.md").stat().st_size, 32 * 1024, "Codex stops reading at 32 KiB (developers.openai.com/codex/guides/agents-md, 2026-12-27)")
 
