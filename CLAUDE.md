@@ -20,6 +20,7 @@ Read the following files before engineering work:
 
 1. AGENTS.md
 2. projects/README.md, then the project's CURRENT.md
+   and REPORT.md
 3. docs/engineering-standards.md
 4. Existing Python tool interfaces and schemas
 5. docs/simulation.md before writing simulations
@@ -93,6 +94,10 @@ Obtain an independent second-engineer review before
 requesting approval (`python -m tools.coordinator
 review`, or the /ee-review command for an
 in-session review).
+
+Start the project's report on the first day and update
+it after every step, without being asked (AGENTS.md,
+"Reporting").
 
 Request approval before generating designs.
 

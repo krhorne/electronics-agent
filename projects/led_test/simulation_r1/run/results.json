@@ -1,0 +1,101 @@
+{
+  "corners": {
+    "least_current": {
+      "exit_code": 0,
+      "netlist_sha256": "14fe064de75ba9db962fc656942e635882b7c64db54227d1bc9183ded976b503",
+      "vectors_sha256": "9bb21451567f3603e8cd5c76843b43387b9f2a6c6f447eb51b9a44a519217e9b"
+    },
+    "most_current": {
+      "exit_code": 0,
+      "netlist_sha256": "202be3ef4b8f52a270e07c464a0b86a7a8334bf79fa372711beec729ed720df9",
+      "vectors_sha256": "87505f3ad1bb14af5f865990afb51bde901ed19c75b12a1fa70312852c157d94"
+    },
+    "nominal": {
+      "exit_code": 0,
+      "netlist_sha256": "91c973e7a07988045f0d70ebe97c4c77ffddebcdd436cecba8291b924b723aa1",
+      "vectors_sha256": "35302e3a214d59fc509ba35618f36af631c2b749b145c26e6e2c9b0548a00766"
+    }
+  },
+  "coverage": {
+    "excluded": {
+      "J1": "Connector; the external supply is fixture VSUP"
+    },
+    "modelled": [
+      "D1",
+      "R1"
+    ],
+    "models": {
+      "LEDGEN": {
+        "basis": "authored: fitted to the 2.0 V at 3 mA that README.md assumes, and to a voltage that falls by about 2 mV per degree, as is usual for LEDs (EG). No LED was chosen, so this is not a manufacturer's model.",
+        "origin": "authored",
+        "source_file": null
+      }
+    }
+  },
+  "engine": "ngspice-45.2",
+  "failed_corners": [],
+  "failed_measures": [],
+  "measures": {
+    "LED_current": {
+      "bounds": {
+        "max": 0.005
+      },
+      "errors": {},
+      "passed": true,
+      "requirement": "Not above the 5 mA that README.md gives as the upper bound",
+      "unit": "A",
+      "values": {
+        "least_current": 0.00259867827946,
+        "most_current": 0.00334076592355,
+        "nominal": 0.00297019936818
+      }
+    },
+    "LED_current_peak": {
+      "bounds": {
+        "max": 0.005
+      },
+      "errors": {},
+      "passed": true,
+      "requirement": "No overshoot above 5 mA while the supply rises",
+      "unit": "A",
+      "values": {
+        "least_current": 0.00259869018439,
+        "most_current": 0.00334078878267,
+        "nominal": 0.00297021729513
+      }
+    },
+    "LED_voltage_peak": {
+      "bounds": {
+        "max": 2.2,
+        "min": 1.8
+      },
+      "errors": {},
+      "passed": true,
+      "requirement": "The LED model stays near the assumed 2.0 V",
+      "unit": "V",
+      "values": {
+        "least_current": 2.12532298061,
+        "most_current": 1.94261917447,
+        "nominal": 2.02978277321
+      }
+    },
+    "R1_heat": {
+      "bounds": {
+        "max": 0.0625
+      },
+      "errors": {},
+      "passed": true,
+      "requirement": "At most half of the 0.125 W rating that README.md asks for",
+      "unit": "W",
+      "values": {
+        "least_current": 0.00682066008814,
+        "most_current": 0.0110491097864,
+        "nominal": 0.00882208428672
+      }
+    }
+  },
+  "passed": true,
+  "warnings": [
+    "Results depend on authored (non-vendor) models: LEDGEN"
+  ]
+}

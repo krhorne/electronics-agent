@@ -1,0 +1,24 @@
+{
+  "netlist": "most_current.cir",
+  "analyses": [
+    {
+      "id": "steady",
+      "type": "op",
+      "command": "op",
+      "vectors": [
+        "@rr1[p]",
+        "vsup#branch"
+      ]
+    },
+    {
+      "id": "switch_on",
+      "type": "tran",
+      "command": "tran 1e-05 0.002",
+      "vectors": [
+        "v(n_led_a)",
+        "vsup#branch"
+      ]
+    }
+  ],
+  "compatibility": "spice3"
+}

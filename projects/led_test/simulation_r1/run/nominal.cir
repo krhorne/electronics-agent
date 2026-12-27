@@ -1,0 +1,8 @@
+* led_test corner nominal (generated from circuit.json)
+RR1 n_vcc_5v n_led_a 1000.0
+DD1 n_led_a 0 LEDGEN
+VSUP n_vcc_5v 0 DC 5.0 PWL(0 0 1m 5.0 2m 5.0)
+.model LEDGEN D(IS=4.8e-20 N=2 RS=10 EG=2.6)
+.options temp=27.0 tnom=27
+.save all @rr1[p]
+.end

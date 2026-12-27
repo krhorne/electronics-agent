@@ -14,6 +14,7 @@ Read in this order, before any engineering work:
 2. [projects/README.md](projects/README.md): the list of projects.
 3. The project's `CURRENT.md`: which revision is the official one, its review state and
    the open decisions. It wins over a README, a folder with a higher number and your memory.
+   Then its `REPORT.md`. If it has none, start one now (see Reporting).
 4. [docs/engineering-standards.md](docs/engineering-standards.md), and
    [docs/simulation.md](docs/simulation.md) before you write a simulation.
 
@@ -23,7 +24,8 @@ projects/README.md            list of all projects
 projects/<project>/
   README.md                   what it is, for someone new
   CURRENT.md                  official revision, reviews, open decisions, who leads, next step
-  REPORT.md                   the page on which the user follows the design (see Reporting)
+  REPORT.md                   what the user follows the design on, kept up to date (see Reporting)
+  REPORT.html                 made from it for the user to read; not in Git
   schematic_rN/ pcb_rN/ ...   revisions; a released one is never changed, the next number is
   requirements/               what the user asked for, one file per revision
   planning/                   calculations and reasons
@@ -93,7 +95,8 @@ The tools were tested on two set-ups:
 
 ## Design workflow
 For every new device:
-1. Create a project under projects/, or an idea inside a project (see Projects and ideas).
+1. Create a project under projects/ and start its report, or an idea inside a project (see
+   Projects and ideas). After every step below, update the report (see Reporting).
 2. Translate the prompt into measurable requirements.
 3. Identify missing specifications and engineering risks.
 4. Propose the architecture and component choices.
@@ -111,24 +114,36 @@ For every new device:
 15. Write a verification and manufacturing report.
 
 ## Reporting
-`REPORT.md` is the one page on which the user can follow a design without reading the files
-behind it. The lead keeps it, in plain words; other agents do not change it.
+Every project has a report, from its first day to its last. The user follows the design on
+it and may read nothing else, so write it for a person, in plain words. Do not wait to be
+asked for it. The lead writes `REPORT.md`; other agents do not change it. `REPORT.html` is
+made from it, and is what the user reads: how the circuit works, the design choices, the
+schematic, the board, the simulation results, the margins and the risks.
 
 - **Start it on the first day:** `python -m tools.report new projects/<project>`.
 - **Update it after every step,** before you ask the user for a decision, and when you stop
-  for the day: the state of the step, its result in one sentence, and a link to the evidence.
+  for the day: change `REPORT.md`, then run `python -m tools.report update projects/<project>`.
+  It sets the progress line, makes `REPORT.html` new, and lists what is wrong. Correct that.
+  It also says when files of the project are newer than the report.
+- **Steps:** the state, the result in one sentence, and a link to the evidence. Link the
+  `.kicad_sch` file at "Schematic", the `.kicad_pcb` file at "Board" and the `results.json` of
+  `tools.simulation` at "Simulation": their pictures, curves and values come from these links.
+- **How it works:** the circuit, part by part, from its input to its output.
+- **Pictures** (a block diagram, a photo): `![title](file.png)` on a line of its own. Plots of
+  other simulations (loop, EMI, heat): link the picture at "Simulation".
 - **Decisions:** write each important one down when it is made, with the reason, what else was
   considered and who decided. Never write that the user decided something they did not.
-- **Numbers:** each requirement with its limit, the calculated, simulated and measured value.
-  "Measured" stays "not yet" until a real board was measured.
+- **Numbers:** each requirement with its limit ("at most 5 mA", "4.9 to 5.1 V"), and the
+  calculated, simulated and measured value. The margin is worked out from these cells, so put
+  no other numbers in them. "Measured" stays "not yet" until a real board was measured.
 - **Needs you:** every open question for the user, with the options and your advice. Say what
   waits for the answer.
 - **Bad news goes in too:** a failed check is "problem", a step left out is "skipped" with the
   reason. Do not delete an old decision; add the new one below it.
-- **Then run** `python -m tools.report check projects/<project>`. It sets the progress line and
-  finds steps without evidence. It cannot see whether a sentence is true: that is your part,
-  and the reviewer's.
-- **In the chat,** link the report and say in a few sentences what changed and what you need.
+- The program finds steps without evidence, values over their limit and checks that belong to
+  an older board. It cannot see whether a sentence is true: that is your part, and the reviewer's.
+- **In the chat,** give the path of `REPORT.html` and say in a few sentences what changed and
+  what you need.
 
 ## Engineering rules
 - Never invent datasheet specifications.

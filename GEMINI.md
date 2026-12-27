@@ -13,6 +13,7 @@ Read:
 
 1. AGENTS.md
 2. projects/README.md, then the project's CURRENT.md
+   and REPORT.md
 3. docs/engineering-standards.md
 4. Existing automation interfaces and schemas
 
@@ -66,6 +67,10 @@ ERC or DRC passes.
 7. Generate supported native KiCad designs.
 8. Validate and report results.
 9. Escalate unsupported capabilities.
+
+Start the project's report on the first day and update it
+after every step, without being asked (AGENTS.md,
+"Reporting").
 
 ## Restrictions
 

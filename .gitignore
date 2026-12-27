@@ -14,3 +14,6 @@ cache-*/
 # Secrets never belong here
 .env
 *.pem
+
+# Made from REPORT.md by tools.report
+REPORT.html

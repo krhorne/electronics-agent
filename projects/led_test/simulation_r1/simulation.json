@@ -1,0 +1,25 @@
+{
+  "ground_net": "GND",
+  "parameters": {"VS": 5.0, "R": 1000},
+  "models": [{"name": "LEDGEN", "text": ".model LEDGEN D(IS=4.8e-20 N=2 RS=10 EG=2.6)",
+              "basis": "authored: fitted to the 2.0 V at 3 mA that README.md assumes, and to a voltage that falls by about 2 mV per degree, as is usual for LEDs (EG). No LED was chosen, so this is not a manufacturer's model."}],
+  "elements": {"D1": {"template": "D{ref} {pin:2} {pin:1} LEDGEN"},
+               "R1": {"template": "R{ref} {pin:1} {pin:2} {p:R}"}},
+  "not_simulated": {"J1": "Connector; the external supply is fixture VSUP"},
+  "fixtures": [{"id": "VSUP", "line": "VSUP {net:VCC_5V} {net:GND} DC {p:VS} PWL(0 0 1m {p:VS} 2m {p:VS})",
+                "purpose": "External 5 V supply; for the switch-on it rises from 0 V within 1 ms"}],
+  "corners": [{"name": "nominal"},
+              {"name": "most_current", "parameters": {"VS": 5.25, "R": 990}, "temperature_c": 70, "description": "Assumed: supply +5 %, resistor -1 %, hot"},
+              {"name": "least_current", "parameters": {"VS": 4.75, "R": 1010}, "temperature_c": -20, "description": "Assumed: supply -5 %, resistor +1 %, cold"}],
+  "analyses": [{"id": "steady", "type": "op"},
+               {"id": "switch_on", "type": "tran", "step_s": 1e-5, "stop_s": 0.002}],
+  "measures": [
+    {"id": "LED_current", "analysis": "steady", "kind": "value", "signal": {"current": "VSUP"},
+     "max": 0.005, "unit": "A", "requirement": "Not above the 5 mA that README.md gives as the upper bound"},
+    {"id": "R1_heat", "analysis": "steady", "kind": "value", "signal": {"device": "R1", "parameter": "p"},
+     "max": 0.0625, "unit": "W", "requirement": "At most half of the 0.125 W rating that README.md asks for"},
+    {"id": "LED_current_peak", "analysis": "switch_on", "kind": "max", "signal": {"current": "VSUP"},
+     "max": 0.005, "unit": "A", "requirement": "No overshoot above 5 mA while the supply rises"},
+    {"id": "LED_voltage_peak", "analysis": "switch_on", "kind": "max", "signal": {"voltage": "LED_A"},
+     "min": 1.8, "max": 2.2, "unit": "V", "requirement": "The LED model stays near the assumed 2.0 V"}]
+}

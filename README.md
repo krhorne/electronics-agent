@@ -19,7 +19,7 @@ flowchart TD
     Lead["<b>Lead AI</b><br/>designs"]
     Tools["<b>Tools</b><br/>calculate, simulate,<br/>draw, route, check"]
     Programs["<b>Other programs</b><br/>KiCad, ngspice,<br/>Freerouting (optional)"]
-    Files["<b>Project folder</b><br/>revisions, calculations,<br/>checks, REPORT.md"]
+    Files["<b>Project folder</b><br/>revisions, calculations,<br/>checks, report"]
     Second["<b>Second AI</b><br/>checks independently"]
     You <-->|"request, questions, approval"| Lead
     Rules --> Lead
@@ -30,7 +30,7 @@ flowchart TD
     Second -->|findings| Lead
 ```
 
-You follow the work in `REPORT.md`. Both AIs follow the same rules and run the same tools. Claude, Codex or Gemini can take either part, and nobody reviews their own work.
+You follow the work in the project's report. Both AIs follow the same rules and run the same tools. Claude, Codex or Gemini can take either part, and nobody reviews their own work.
 
 ### The steps of a design
 
@@ -64,9 +64,13 @@ There are two ways to work:
 
 ### Following a design
 
-Every project has one page for you, `REPORT.md`. It shows how far the design is, what needs your answer, each requirement beside its calculated, simulated and measured value, and every important decision with its reason. The agent updates it after each step. See the [report of the LED test](projects/led_test/REPORT.md).
+Every project has a report from its first day, and the agent updates it after each step. Open `projects/<name>/REPORT.html` in your browser. It shows what needs your answer, how the circuit works, the design choices with their reasons, the schematic, the board, the simulation results and how much margin is left to each limit.
 
-`python -m tools.report check` finds steps without evidence, broken links, and order files made without a board review. It checks the form of the report, not whether every sentence is true.
+![Part of the report of the LED test: the design choices, the schematic, the board and the simulation](docs/report-example.png)
+
+The agent writes the words in `REPORT.md`, as in the [LED test](projects/led_test/REPORT.md). The pictures, curves and margins come from the project's own files. To make the page yourself, run `python -m tools.report update projects/led_test`.
+
+The same command finds steps without evidence, values over their limit, checks that belong to an older board, and a report that is older than the project. It cannot tell whether every sentence is true.
 
 ## What you need
 
@@ -118,7 +122,7 @@ Then open the folder in your AI agent and ask for something small, for example w
 
 | Task | Command or folder |
 |---|---|
-| The progress report of a project, and its check | `tools.report` |
+| The report of a project, as a page for you, and its check | `tools.report` |
 | Rule checks and exports with KiCad | `tools.kicad_cli` |
 | Schematic from a circuit description | `tools.schematic`, `tools.synthesis` |
 | Questions and checks for connector protection | `tools.schematic.protection` |

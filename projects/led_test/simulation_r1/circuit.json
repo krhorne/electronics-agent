@@ -1,0 +1,82 @@
+{
+  "schema_version": 2,
+  "name": "led_test",
+  "nets": [
+    {
+      "name": "VCC_5V",
+      "kind": "power"
+    },
+    {
+      "name": "LED_A",
+      "kind": "signal"
+    },
+    {
+      "name": "GND",
+      "kind": "power"
+    }
+  ],
+  "components": [
+    {
+      "reference": "J1",
+      "symbol": "Connector_Generic:Conn_01x02",
+      "value": "5V_IN",
+      "pins": {
+        "1": "VCC_5V",
+        "2": "GND"
+      },
+      "footprint": {
+        "library_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+        "pad_to_pin": {
+          "1": "1",
+          "2": "2"
+        }
+      }
+    },
+    {
+      "reference": "R1",
+      "symbol": "Device:R",
+      "value": "1k",
+      "pins": {
+        "1": "VCC_5V",
+        "2": "LED_A"
+      },
+      "footprint": {
+        "library_id": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+        "pad_to_pin": {
+          "1": "1",
+          "2": "2"
+        }
+      }
+    },
+    {
+      "reference": "D1",
+      "symbol": "Device:LED",
+      "value": "LED",
+      "pins": {
+        "1": "GND",
+        "2": "LED_A"
+      },
+      "footprint": {
+        "library_id": "LED_THT:LED_D5.0mm",
+        "pad_to_pin": {
+          "1": "1",
+          "2": "2"
+        }
+      }
+    }
+  ],
+  "power_sources": [
+    {
+      "net": "VCC_5V",
+      "reference": "J1",
+      "pin": "1",
+      "reason": "External regulated 5 V supply"
+    },
+    {
+      "net": "GND",
+      "reference": "J1",
+      "pin": "2",
+      "reason": "External supply return"
+    }
+  ]
+}

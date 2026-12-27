@@ -1,24 +1,30 @@
-"""REPORT.md, the one page on which a person can follow a design: what is done, on what evidence, what was decided and why, and what needs them.
+"""The report on which a person follows a design: what is done, on what evidence, what was decided and why, and what needs them.
 
-    python -m tools.report new PROJECT_FOLDER       makes PROJECT_FOLDER/REPORT.md with every step still open
-    python -m tools.report check PROJECT_FOLDER     sets the symbols and the progress line, then lists what is wrong; ends with 1 if anything is
+    python -m tools.report new PROJECT_FOLDER       on the project's first day: makes REPORT.md with every step still open
+    python -m tools.report update [PROJECT_FOLDER]  after every step: sets the symbols and the progress line, makes REPORT.html, lists what is wrong
+    python -m tools.report check [PROJECT_FOLDER]   the same without REPORT.html
 
-The agent writes the page, after every step (AGENTS.md, "Reporting"). The check reads only the page and the files it links to. It finds steps without
-evidence, links to nothing, a check that failed behind a step called done, and order files without a board review. It cannot see whether a sentence is true.
+Without a folder, `update` and `check` take every project. Both end with 1 if anything is wrong. The agent writes REPORT.md (AGENTS.md, "Reporting");
+the user reads REPORT.html, which adds the schematic, the board and the simulation results (report_html.py). The check finds a project without a report,
+a report that is older than the project's files, steps without evidence, links to nothing, a check that failed behind a step called done or was made for
+another board file, values that break their limit, and order files without a board review. It cannot see whether a sentence is true.
 """
 import argparse
 from datetime import date
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 
+PROJECTS = Path(__file__).resolve().parents[1] / "projects"
 STEPS = ("Requirements", "Parts and calculations", "Simulation", "Plan review", "Plan approved", "Schematic", "Board", "Board checks", "Board review", "Order files", "Built and measured")
 STATES = {"done": "✅", "in work": "🔧", "needs you": "🙋", "problem": "❌", "not started": "⬜", "skipped": "⏭️"}
 TABLES = {"Steps": ["Step", "State", "Result", "Evidence"],
           "Numbers": ["Requirement", "Needed", "Calculated", "Simulated", "Measured", "Evidence"],
           "Decisions": ["Date", "Decision", "Why", "Also considered", "Decided by"]}
-LISTS = ("Needs you", "Risks", "Changes")
+LISTS = ("Needs you", "How it works", "Risks", "Changes")
+UNWRITTEN = "(how the circuit works, part by part, from its input to its output)"
 START, END = "<!-- progress: written by tools.report -->", "<!-- end of progress -->"
 
 
@@ -36,6 +42,10 @@ What is official is in [CURRENT.md](CURRENT.md).
 ## Needs you
 
 - Nothing yet.
+
+## How it works
+
+{UNWRITTEN}
 
 ## Steps
 
@@ -122,6 +132,8 @@ def problems(text, folder):
             bad.append(f"{step}: done, but no file is linked as evidence")
         if s == "done":
             bad += [f"{step}: done, but {l} says that it did not pass" for l in links(evidence) if (folder / l).is_file() and failed(folder / l)]
+    if UNWRITTEN in parts["How it works"] and states["Schematic"] == "done":
+        bad.append("How it works: not written yet, but the schematic is done")
     waiting = [s for s, v in states.items() if v == "needs you"]
     if waiting and re.fullmatch(r"\s*(-\s*nothing[^\n]*)?\s*", parts["Needs you"], re.I):
         bad.append(f"Needs you: empty, but {', '.join(waiting)} waits for the user")
@@ -134,7 +146,8 @@ def problems(text, folder):
             bad.append(f"Numbers: {r[0]} has a value, but no file is linked as evidence")
     bad += [f"Decisions: {r[1][:50] or 'a row'} has an empty cell" for r in data["Decisions"] if not all(r)]
     bad += [f"link to nothing: {l}" for l in dict.fromkeys(links(text)) if not (folder / l).exists()]
-    return bad
+    from . import report_html
+    return bad + report_html.problems(text, folder)
 
 
 def finished(text):
@@ -155,26 +168,69 @@ def finished(text):
     return text[:text.index(START) + len(START)] + "\n" + line + "\n" + text[text.index(END):]
 
 
+def behind(folder):
+    """Files of the project that changed after REPORT.md did, by Git. Ideas have their own pages; without Git nothing can be said."""
+    def git(*args):
+        done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, encoding="utf-8", timeout=30)
+        return [x for x in done.stdout.split("\0") if x] if done.returncode == 0 else []
+    own = lambda names: [n for n in names if n not in ("REPORT.md", "REPORT.html") and not n.startswith("ideas/")]  # noqa: E731
+    try:
+        changed = git("ls-files", "-z", "--modified", "--others", "--exclude-standard")
+        staged = git("diff", "--cached", "--name-only", "--relative", "-z")
+        last = "".join(git("log", "-1", "--format=%H", "--", "REPORT.md")).strip()
+        page = folder / "REPORT.md"
+        files = own(dict.fromkeys(changed + staged))
+        if not last or "REPORT.md" in changed + staged:                                       # the page is being changed too: which was written last?
+            return [n for n in files if (folder / n).is_file() and (folder / n).stat().st_mtime > page.stat().st_mtime]
+        return list(dict.fromkeys(files + own(git("diff", "--name-only", "--relative", "-z", last, "HEAD", "--", "."))))
+    except (OSError, subprocess.SubprocessError):
+        return []
+
+
+def late(folder):
+    files = behind(folder)
+    return [f"REPORT.md is older than {len(files)} file{'s' * (len(files) > 1)} of the project: {', '.join(files[:4])}{', ...' * (len(files) > 4)}"] if files else []
+
+
 def main(argv=None):
     a = argparse.ArgumentParser(prog="python -m tools.report", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("what", choices=("new", "check"))
-    a.add_argument("project")
+    a.add_argument("what", choices=("new", "update", "check"))
+    a.add_argument("project", nargs="?", help="the project's folder; without it, every project")
+    a.add_argument("--without-kicad", action="store_true", help="update: leave out the schematic, the board and the parts")
     a = a.parse_args(argv)
-    folder = Path(a.project)
-    page = folder / "REPORT.md"
     if a.what == "new":
+        if not a.project:
+            print("new needs the project's folder")
+            return 1
+        page = Path(a.project) / "REPORT.md"
         if page.exists():
             print(f"{page} exists already; nothing was changed")
             return 1
-        page.write_text(finished(template(folder.resolve().name)), encoding="utf-8")
+        page.write_text(finished(template(Path(a.project).resolve().name)), encoding="utf-8")
         print(f"made {page}")
         return 0
+    folders = [Path(a.project)] if a.project else sorted(p for p in PROJECTS.iterdir() if p.is_dir() and not p.name.startswith("."))
+    return max([one(folder, a.what == "update", not a.without_kicad) for folder in folders], default=0)
+
+
+def one(folder, make, kicad):
+    page = folder / "REPORT.md"
+    if not page.is_file():
+        print(f"{folder}: has no report; start it with: python -m tools.report new {folder}")
+        return 1
     text = page.read_text(encoding="utf-8")
-    bad = problems(text, folder)
+    bad = late(folder) + problems(text, folder)
     better = finished(text)
     if better != text:
         page.write_text(better, encoding="utf-8")
     print("\n".join(bad) if bad else f"{page}: complete, and every link leads to a file")
+    if make:
+        from . import report_html
+        try:
+            made, missing = report_html.write(folder, kicad, bad)
+            print("\n".join([f"made {made}", *missing]))
+        except ValueError as exc:
+            print(f"REPORT.html was not made: {exc}")
     return int(bool(bad))
 
 

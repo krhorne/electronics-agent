@@ -1,6 +1,6 @@
 # Projects
 
-The rules are in [AGENTS.md](../AGENTS.md). In each project, `REPORT.md` tells a person how the design is going, and `CURRENT.md` says what is official.
+The rules are in [AGENTS.md](../AGENTS.md). In each project, the report (`REPORT.md`, and `REPORT.html` made from it) tells a person how the design is going, and `CURRENT.md` says what is official.
 
 | Project | What it is | State |
 |---|---|---|
@@ -8,7 +8,7 @@ The rules are in [AGENTS.md](../AGENTS.md). In each project, `REPORT.md` tells a
 
 ## A new project
 
-Make `projects/<name>/` with the two files below, run `python -m tools.report new projects/<name>` for its `REPORT.md`, and add a line above. Choose a name that stays true when a value changes.
+Make `projects/<name>/` with the two files below, run `python -m tools.report new projects/<name>` for its `REPORT.md`, and add a line above. The report is needed from the first day and is updated after every step. Choose a name that stays true when a value changes.
 
 `README.md`: what it is, for whom, the main numbers, and "Read CURRENT.md first".
 
