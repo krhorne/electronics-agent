@@ -130,6 +130,7 @@ Then open the folder in your AI agent and ask for something small, for example w
 | Hand calculations, evaluated again by Python | `tools/calculations.py` |
 | Routing: Freerouting first, then our router | `tools.routing.auto` |
 | Return paths, weak vias, fast pairs | `tools.pcb.route_review` |
+| Length and vias from each supply pin to its capacitor | `tools.pcb.decoupling` |
 | Current, heating and voltage loss in the copper | `tools.pcb.currents` |
 | Temperatures of a board in its case | `tools.thermal` |
 | Estimate of radio noise, about ±10 dB at best | `tools.emi` |

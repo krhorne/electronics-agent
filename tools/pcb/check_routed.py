@@ -6,7 +6,7 @@ Runs real KiCad DRC (schematic parity, all severities; zones are refilled in mem
 saved) and the independent checks of layout_verify in routed mode: schematic identity and pad nets, mounting
 holes, zones and keepouts on every copper layer, and the isolation barrier including track and via copper.
 Acceptance for fabrication review: no DRC violations, no unconnected items, no parity findings, independent
-checks passed. This is a check, not a manufacturing approval.
+checks passed, and the supply-pin check too if the layout spec has "decoupling_check". This is a check, not a manufacturing approval.
 """
 from collections import Counter
 import json
@@ -38,8 +38,17 @@ def check(revision, out, log="logs/pcb-layout.jsonl"):
     result = {"board": before, "drc_violations_by_type": dict(Counter(v["type"] for v in report["violations"])),
               "unconnected_items": len(report["unconnected_items"]), "schematic_parity": len(report["schematic_parity"]),
               "independent": independent}
+    decoupling_ok = True
+    if "decoupling_check" in spec:  # opt-in: supply pin to capacitor along the copper (tools/pcb/decoupling.py)
+        from .decoupling import check as decoupling_check, table
+        dec = decoupling_check(board, revision / "validation" / "netlist.xml", spec)
+        (out / "decoupling.json").write_text(json.dumps(dec, indent=1, default=list), encoding="utf-8")
+        (out / "decoupling.md").write_text(table(dec) + "\n", encoding="utf-8")
+        result["decoupling"] = {k: dec[k] for k in ("passed", "counts", "problems")}
+        decoupling_ok = dec["passed"]
     result["accepted_for_fabrication_review"] = (not report["violations"] and not report["unconnected_items"]
-                                                 and not report["schematic_parity"] and independent["passed"])
+                                                 and not report["schematic_parity"] and independent["passed"]
+                                                 and decoupling_ok)
     (out / "report.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result
 

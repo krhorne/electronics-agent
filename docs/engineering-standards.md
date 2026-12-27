@@ -295,7 +295,9 @@ already released stay as they are.
 2. **Decoupling capacitors stand at the supply pin:**
    within about 2 mm, on the same side, the smallest
    nearest, with their own ground via. The current passes
-   the capacitor first, then the pin.
+   the capacitor first, then the pin
+   (`python -m tools.pcb.decoupling` measures the track
+   from each pin to its capacitor).
 3. **No copper under or beside an antenna,** on any layer.
    The keep-out in the module maker's drawing counts, for
    parts and cables too. A metal case blocks an antenna.
