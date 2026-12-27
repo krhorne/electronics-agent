@@ -10,22 +10,53 @@ This repository holds the rules the agents follow, and the Python and C++ tools 
 
 ## How it works
 
+### The parts of the agent
+
+```mermaid
+flowchart LR
+    You["<b>You</b><br/>describe, answer,<br/>approve, order"]
+    subgraph repo ["This repository"]
+        Rules["<b>Rules and skills</b><br/>AGENTS.md, engineering<br/>standards, step-by-step guides"]
+        Tools["<b>Tools</b><br/>calculations, simulation, schematic,<br/>routing, board checks, heat,<br/>radio noise, order files"]
+        Files["<b>Project folder</b><br/>every revision, calculation<br/>and report"]
+    end
+    Lead["<b>Lead AI</b><br/>designs"]
+    Second["<b>Second AI</b><br/>checks independently"]
+    Programs["<b>Other programs</b><br/>KiCad, ngspice,<br/>Freerouting (optional)"]
+    You <-->|"request, questions,<br/>approval"| Lead
+    Rules --> Lead
+    Rules --> Second
+    Lead -->|runs| Tools
+    Second -->|runs| Tools
+    Tools <--> Programs
+    Tools --> Files
+    Files --> Second
+    Second -->|findings| Lead
+```
+
+Claude, Codex or Gemini can take either part. Nobody reviews their own work.
+
+### The steps of a design
+
 ```mermaid
 flowchart TD
     A["You: what the device must do"] --> B["Requirements as numbers,<br/>open questions back to you"]
     B --> C["Parts and data sheets,<br/>hand calculations"]
     C --> D["Simulation at the limits of supply,<br/>tolerance and temperature"]
-    D --> E["KiCad schematic, rule check,<br/>netlist compared with the plan"]
+    D --> R1["The second AI reviews the plan"]
+    R1 -->|findings| C
+    R1 -->|no open findings| K1{"You approve<br/>the plan"}
+    K1 --> E["KiCad schematic, rule check,<br/>netlist compared with the plan"]
     E --> F["Placement, critical copper by hand"]
     F --> G["Freerouting routes the rest"]
     G -->|passes| I["Checks of the finished board:<br/>return paths, currents, weak vias, heat, radio noise"]
     G -->|does not pass| H["Our own router"]
     H --> I
-    I --> J["Review by a second AI"]
-    J -->|findings| C
-    J -->|no open findings| K{"You approve"}
-    K --> L["Order files, compared<br/>with the reviewed board"]
-    L --> M["You place the order"]
+    I --> J["The second AI reviews the board"]
+    J -->|findings| F
+    J -->|no open findings| L["Order files, compared<br/>with the reviewed board"]
+    L --> K2{"You approve<br/>the order"}
+    K2 --> M["You place the order"]
 ```
 
 The agent never orders, uploads or pays for anything.

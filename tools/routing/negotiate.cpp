@@ -19,7 +19,7 @@ using namespace std;
 typedef pair<double,double> Pt;
 static double G=0.1, X0,Y0,X1,Y1; static int NX,NY,N;
 static const int L=3;                       // 0 F.Cu, 1 In2.Cu, 2 B.Cu
-struct Kind{ double w,clr; int dom; double bar; };      // track width, clearance, domain (0 recorder, 1 island)
+struct Kind{ double w,clr; int dom; double bar; };      // track width, clearance, domain (the two sides of an isolation gap: 0 or 1)
 static vector<Kind> K; static double VD=0.6, VH=0.3, HH=0.25; static vector<int> leaveNets;
 struct Pad{ int net; bool thru,npth; vector<Pt> poly; double x0,y0,x1,y1; string name; };
 static vector<Pad> pads;
@@ -201,7 +201,7 @@ int main(int argc,char**argv){
   for(int net:order)for(auto&p:routed[net]){ o<<(first?"":",\n")<<"{\"net\":\""<<nets[net].name<<"\",\"w\":"<<K[p.kind].w<<",\"plane\":"; first=false; if(p.viaPlane>=0){Pt q=at(p.viaPlane);o<<"["<<q.first<<","<<q.second<<"]";}else o<<"null"; o<<",\"nodes\":["; for(size_t i=0;i<p.nodes.size();i++){Pt q=at(p.nodes[i].second);char b[80];snprintf(b,80,"%s[\"%s\",%.4f,%.4f]",i?",":"",LN[p.nodes[i].first],q.first,q.second);o<<b;} o<<"]}"; }
   o<<"],\n\"stitch\":["; // ground vias that tie the pours together: a legal spot near each point of a 5 mm grid
   { for(auto&v:ocT)fill(v.begin(),v.end(),0); for(auto&v:ocV)fill(v.begin(),v.end(),0); for(int net:order)for(auto&p:routed[net])stampPath(net,p,1);
-    for(size_t ni=0;ni<nets.size();ni++)if(nets[ni].plane&&nets[ni].name.find("ISL")!=string::npos){ int k=nets[ni].kind; ownVias.clear(); for(auto&v:fixedVia)if(v.net==(int)ni)ownVias.push_back(v.p);
+    for(size_t ni=0;ni<nets.size();ni++)if(nets[ni].plane&&nets[ni].name.find("STITCH")!=string::npos){ int k=nets[ni].kind; ownVias.clear(); for(auto&v:fixedVia)if(v.net==(int)ni)ownVias.push_back(v.p);
       vector<Pt> have; for(auto&p:routed[ni])if(p.viaPlane>=0)have.push_back(at(p.viaPlane)); bool f1=true;
       // ground vias must also clear every other net: count copper of other nets only
       for(auto&p:routed[ni])stampPath(ni,p,-1);

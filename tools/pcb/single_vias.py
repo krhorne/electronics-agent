@@ -4,8 +4,8 @@
 
 One bad via can take away a chip's supply, a regulator's feedback or the ground of a protection part, and ERC, DRC and a test of the working
 board all miss it. This tool only lists; the engineer decides which of them need a second via (docs/engineering-standards.md, "Board Layout").
-  --nets   only nets whose whole name matches, with or without the sheet path KiCad puts in front ("/Excitation_Pos/EXP_PGFB"), e.g.
-           "VIN.*|.*_3V3|EX[PN]_PGFB". The nets looked at are printed: read that list. Without --nets all nets are looked at, signals too.
+  --nets   only nets whose whole name matches, with or without the sheet path KiCad puts in front ("/Supply/OUT_FB"), e.g.
+           "VIN.*|.*_3V3|OUT_FB". The nets looked at are printed: read that list. Without --nets all nets are looked at, signals too.
   --pads   only vias whose loss cuts off one of these pads, e.g. U14.9 D1.1. Useful on ground, where most vias carry one pad.
 Tracks, pads and the SAVED zone fills count as copper: fill the zones first. A net that is not in one piece is refused: route it first.
 Of the two sides, the one with fewer pads is listed. Needs shapely. Changes nothing in the board.

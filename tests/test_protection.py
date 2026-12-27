@@ -15,7 +15,7 @@ PARTS = {  # ref: value, library, part, description
     "D2": ("SMBJ12CA", "Device", "D_TVS", "Transient-voltage-suppression diode"), "R1": ("3.3k", "Device", "R", "Resistor"), "R2": ("33R", "Device", "R", "Resistor"), "R3": ("10k", "Device", "R", "Resistor"),
     "C1": ("10u", "Device", "C", "Capacitor"), "U1": ("AMP", "Amplifier", "AMP", "Amplifier"), "U2": ("LDO", "Regulator", "LDO", "Regulator")}
 NETS = {  # net: ref.pin(.function.type)
-    "VIN_12V": "J1.1 F1.1", "FUSED": "F1.2 Q1.3.D D1.1", "VPS": "Q1.2.S C1.1 U2.1.IN.power_in", "GND": "J1.2 J2.4 D1.2 D2.2 C1.2 U1.4.GND.power_in U2.2.GND.power_in Q1.1.G",
+    "PLUG_12V": "J1.1 F1.1", "FUSED": "F1.2 Q1.3.D D1.1", "VPS": "Q1.2.S C1.1 U2.1.IN.power_in", "GND": "J1.2 J2.4 D1.2 D2.2 C1.2 U1.4.GND.power_in U2.2.GND.power_in Q1.1.G",
     "+5V": "U2.3.OUT.power_out U1.5.V+.power_in R3.2 TP1.1 J2.3", "/in/SENSE": "J2.1 D2.1 R1.1", "AMP_IN": "R1.2 U1.1.IN.input R3.1", "/in/BARE": "J2.2 R2.1", "AMP_2": "R2.2 U1.2.IN.input"}
 CLAMPS = {"SMBJ12CA": {"working_v": 12, "clamp_v": 19.9, "source": "test"}, "SMBJ15A": {"working_v": 15, "clamp_v": 24.4, "source": "test"}}
 CHIPS = {"U1": {"max_v": 15, "max_ma": 10, "source": "test"}}
@@ -54,8 +54,8 @@ class ProtectionTests(unittest.TestCase):
 
     def test_follows_each_pin_to_the_first_chip(self):
         rows = {r["net"]: r for ref in ("J1", "J2") for r in p.table(self.circuit())[ref]}
-        self.assertEqual(rows["VIN_12V"]["chips"], [("U2.1", 0, ["F1", "Q1"])])
-        self.assertEqual([(c[0], c[2]) for c in rows["VIN_12V"]["clamps"]], [("D1", ["F1"])])
+        self.assertEqual(rows["PLUG_12V"]["chips"], [("U2.1", 0, ["F1", "Q1"])])
+        self.assertEqual([(c[0], c[2]) for c in rows["PLUG_12V"]["clamps"]], [("D1", ["F1"])])
         self.assertEqual(rows["/in/SENSE"]["chips"], [("U1.1", 3300, ["R1"])])
         self.assertEqual(rows["+5V"]["out"], ["U2.3"])
         self.assertTrue(rows["GND"]["ground"])
@@ -73,7 +73,7 @@ class ProtectionTests(unittest.TestCase):
         self.assertEqual([r["clamps"] for r in p.table(self.circuit(dnp=("D2",)))["J2"] if r["net"] == "/in/SENSE"], [[]])
 
     def test_supply_without_fuse_reverse_or_surge_protection(self):
-        nets = {**NETS, "VIN_12V": "J1.1 U2.1.IN.power_in", "FUSED": "F1.2 Q1.3.D D1.1", "VPS": "Q1.2.S C1.1"}
+        nets = {**NETS, "PLUG_12V": "J1.1 U2.1.IN.power_in", "FUSED": "F1.2 Q1.3.D D1.1", "VPS": "Q1.2.S C1.1"}
         self.assertLessEqual({"J1.1 fuse", "J1.1 reversed", "J1.1 surge"}, set(self.found({}, nets=nets)))
         self.assertFalse({"J1.1 fuse", "J1.1 reversed", "J1.1 surge"} & set(self.found({})))
 
@@ -99,7 +99,7 @@ class ProtectionTests(unittest.TestCase):
     def test_live_short_turned_and_long_cable(self):
         found = self.found({"connectors": {"J1": {"where": "outside", "normal_v": 12, "live": True, "turned": True}, "J2": {"where": "outside", "short": True, "dead": True, "cable_m": 30}}})
         self.assertIn("24 V", found["J1.1 live"][1])
-        self.assertIn("1 VIN_12V on 2 GND", found["J1 turned"][1])
+        self.assertIn("1 PLUG_12V on 2 GND", found["J1 turned"][1])
         self.assertIn("U2.3", found["J2.3 short"][1])
         self.assertLessEqual({"J2.3 backwards", "J2 cable"}, set(found))
 

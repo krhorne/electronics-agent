@@ -251,7 +251,7 @@ class ProjectFileTests(unittest.TestCase):
     def test_netclasses_patterns_and_rules(self):
         spec = {"netclasses": [
             {"name": "Analog", "track_width": 0.2, "clearance": 0.25, "via_diameter": 0.6, "via_drill": 0.3,
-             "nets": ["ADC_P", "/ADC/ADC_N"]},
+             "nets": ["MEAS_P", "/Input/MEAS_N"]},
             {"name": "Default", "track_width": 0.15, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3,
              "nets": []}],
             "rules": {"min_track_width": 0.15, "min_clearance": 0.15, "min_via_diameter": 0.6,
@@ -260,7 +260,7 @@ class ProjectFileTests(unittest.TestCase):
         names = [c["name"] for c in pro["net_settings"]["classes"]]
         self.assertEqual(names, ["Analog", "Default"])
         self.assertEqual(pro["net_settings"]["netclass_patterns"],
-                         [{"netclass": "Analog", "pattern": "ADC_P"}, {"netclass": "Analog", "pattern": "/ADC/ADC_N"}])
+                         [{"netclass": "Analog", "pattern": "MEAS_P"}, {"netclass": "Analog", "pattern": "/Input/MEAS_N"}])
         self.assertEqual(pro["board"]["design_settings"]["rules"]["min_via_diameter"], 0.6)
         self.assertNotIn("rule_severities", pro["board"]["design_settings"])
         self.assertEqual(pro["meta"]["filename"], "board.kicad_pro")

@@ -49,19 +49,19 @@ def stripline(w, s, b, er):
 class NameTests(unittest.TestCase):
     def test_partners(self):
         for both in ("USB_D_P USB_D_N", "USB_D+ USB_D-", "USB_DP USB_DM", "USB_DP USB_DN", "/Host/HOST_DP /Host/HOST_DN", "ETH_TXP ETH_TXN", "ETH_RXP_1 ETH_RXN_1", "MDI0_P MDI0_N", "MDI_P0 MDI_N0",
-                     "TX+ TX-", "TD_P TD_N", "USB_DP_C USB_DN_C", "SIG_P SIG_N", "sig_p sig_n", "BI_DA+ BI_DA-", "Net-(U3-D+) Net-(U3-D-)", "/A/Net-(U3-USB_DP) /A/Net-(U3-USB_DM)", "TRD1P TRD1N"):
+                     "TX+ TX-", "TD_P TD_N", "USB_DP_C USB_DN_C", "LINE_P LINE_N", "line_p line_n", "BI_DA+ BI_DA-", "Net-(U3-D+) Net-(U3-D-)", "/A/Net-(U3-USB_DP) /A/Net-(U3-USB_DM)", "TRD1P TRD1N"):
             a, b = both.split()
             nets = {a, b, "GND"}
             self.assertEqual((partner(a, nets), partner(b, nets), half(a, nets), half(b, nets)), (b, None, False, False), a)
 
     def test_not_a_pair(self):
-        for both in ("PUMP_CP PUMP_CN", "EXP_SET EXN_SET", "VIN_P VOUT_N", "/A/USB_DP /B/USB_DM", "LAMP LAMN"):
+        for both in ("CHG_CP CHG_CN", "REFP_SET REFN_SET", "VIN_P VOUT_N", "/A/USB_DP /B/USB_DM", "LAMP LAMN"):
             a, b = both.split()
             self.assertIsNone(partner(a, {a, b}), a)
 
     def test_kinds(self):
         for name, want in {"USB_D_P": "USB 2.0", "USB_DM": "USB 2.0", "HOST_DM": "USB 2.0", "D+": "USB 2.0", "Net-(J1-D-)": "USB 2.0", "USB_SSTX_P": "USB 3", "SSRX1+": "USB 3", "ETH_TXP": "Ethernet 100 Mbit", "TX+": "Ethernet 100 Mbit",
-                           "MDI2_N": "Ethernet 100 Mbit", "RD_N": "Ethernet 100 Mbit", "SIG_P": None, "AMP_N": None, "RS485_TX+": None, "CAN_TXP": None, "ADC_P": None, "USB_5V": None}.items():
+                           "MDI2_N": "Ethernet 100 Mbit", "RD_N": "Ethernet 100 Mbit", "LINE_P": None, "GAIN_N": None, "RS485_TX+": None, "CAN_TXP": None, "MEAS_P": None, "USB_5V": None}.items():
             self.assertEqual(kind(name), want, name)
         self.assertEqual(kind("MDI0_P", gigabit=True), "Ethernet 1 Gbit")
         self.assertEqual((kind("LINK_P", ethernet="LINK_."), kind("ETH_P", ethernet="LINK_."), kind("USB_DP", ethernet="LINK_."), kind("PORT_P", usb="PORT_.")), ("Ethernet 100 Mbit", None, "USB 2.0", "USB 2.0"))
@@ -69,7 +69,7 @@ class NameTests(unittest.TestCase):
     def test_half_pairs(self):
         for name in ("USB_DP", "USB_DM", "ETH_TXN", "Net-(U3-D+)", "MDI1_P"):
             self.assertTrue(half(name, {name, "GND"}), name)
-        for name in ("PHY_RESET_N", "USB_FAULT_N", "ETH_INT_N", "USB_5V", "SIG_P", "ADC_SDI", "OSC_OUT", "+5V", "VDDP"):
+        for name in ("PHY_RESET_N", "USB_FAULT_N", "ETH_INT_N", "USB_5V", "LINE_P", "DATA_SDI", "XTAL_OUT", "+5V", "VDDP"):
             self.assertFalse(half(name, {name, "GND"}), name)
 
 

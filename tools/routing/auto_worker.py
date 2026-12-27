@@ -128,8 +128,8 @@ def job(board, out, rules, what):
         may = R["layers"].get(cl, list(LAYERS))
         cost = [base if l in may else 60 for l, base in (("F.Cu", 1.2), ("In2.Cu", 2.5), ("B.Cu", 1))]
         via = 60 if may == ["F.Cu"] else 1.5
-        # negotiate.cpp puts its stitching vias on a plane with ISL in its name
-        lines.append(f"net {'ISL_GND' if n == ground else 'n%d' % number[n]} {k} {cats.index(cl)} {cost[0]} {cost[1]} {cost[2]} {via} {int(n == ground)} {round(mm(g), 4)}")
+        # negotiate.cpp puts its stitching vias on a plane with STITCH in its name
+        lines.append(f"net {'STITCH_GND' if n == ground else 'n%d' % number[n]} {k} {cats.index(cl)} {cost[0]} {cost[1]} {cost[2]} {via} {int(n == ground)} {round(mm(g), 4)}")
     box = p.SHAPE_POLY_SET()
     if not b.GetBoardPolygonOutlines(box, False) or box.OutlineCount() != 1:
         raise SystemExit("the board needs one closed outline")
@@ -211,7 +211,7 @@ def job(board, out, rules, what):
     if what == "ground":
         L += [f"leave {number[n]}" for n in nets if n != ground]
     Path(out).write_text("\n".join(L) + "\n")
-    Path(str(out) + ".names.json").write_text(json.dumps({("ISL_GND" if n == ground else f"n{i}"): n for n, i in number.items()}))
+    Path(str(out) + ".names.json").write_text(json.dumps({("STITCH_GND" if n == ground else f"n{i}"): n for n, i in number.items()}))
     print(len(nets), "nets,", len(pads), "pads,", count, "ground vias asked for")
 
 
@@ -244,7 +244,7 @@ def put(board, routed, out, names):
             b.Add(t)
             i = j
     for q in r["stitch"]:
-        via(N["ISL_GND"], q)
+        via(N["STITCH_GND"], q)
     save(b, out)
 
 
