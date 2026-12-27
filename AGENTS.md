@@ -135,7 +135,8 @@ schematic, the board, the simulation results, the margins and the risks.
   considered and who decided. Never write that the user decided something they did not.
 - **Numbers:** each requirement with its limit ("at most 5 mA", "4.9 to 5.1 V"), and the
   calculated, simulated and measured value. The margin is worked out from these cells, so put
-  no other numbers in them. "Measured" stays "not yet" until a real board was measured.
+  no other numbers in them. A value over its limit must also be named under Risks or Needs
+  you. "Measured" stays "not yet" until a real board was measured.
 - **Needs you:** every open question for the user, with the options and your advice. Say what
   waits for the answer.
 - **Bad news goes in too:** a failed check is "problem", a step left out is "skipped" with the

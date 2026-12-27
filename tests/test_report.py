@@ -141,7 +141,8 @@ class PageTests(unittest.TestCase):
 
     def test_quantities(self):
         for text, want in (("3 mA", [(3e-3, "A")]), ("2.60 to 3.34 mA", [(2.6e-3, "A"), (3.34e-3, "A")]), ("5 V ± 5 %", [(4.75, "V"), (5.25, "V")]), ("−20 to 70 °C", [(-20, "°C"), (70, "°C")]),
-                           ("1,500 ohm", [(1500, "Ω")]), ("3,3 V", []), ("R12 is 4k7", []), ("12 V, 1.5 kΩ", [(12, "V"), (1500, "Ω")]), ("4.9–5.1 V", [(4.9, "V"), (5.1, "V")]), ("not yet", [])):
+                           ("1,500 ohm", [(1500, "Ω")]), ("3,3 V", []), ("R12 is 4k7", []), ("12 V, 1.5 kΩ", [(12, "V"), (1500, "Ω")]), ("4.9–5.1 V", [(4.9, "V"), (5.1, "V")]), ("not yet", []),
+                           ("0.21 µV/V", [(0.21e-6, "V/V")]), ("53.9° at worst", [(53.9, "°")])):
             with self.subTest(text=text):
                 got = report_html.quantities(text)
                 self.assertEqual([u for _, u in got], [u for _, u in want])
@@ -190,7 +191,12 @@ class PageTests(unittest.TestCase):
             self.assertIn("made for another board file", page)
             self.assertIn("The check found faults", page)
             check()
-            self.assertIn("the simulated value breaks the limit", " ".join(report.problems(text.replace("| 4 mA |", "| 7 mA |"), folder)))
+            over = text.replace("| 4 mA |", "| 7 mA |")
+            self.assertIn("the simulated value breaks the limit", " ".join(report.problems(over, folder)))
+            told = over.replace("- None written down yet.", "- **Current:** 7 mA is over the limit; it needs a smaller lamp.")
+            self.assertEqual(report.problems(told, folder), [])
+            (folder / "REPORT.md").write_text(told, encoding="utf-8")
+            self.assertIn("2 mA over the limit", report_html.build(folder, False)[0])                # told, but still red
 
     def test_text_cannot_become_code(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -222,6 +228,13 @@ class PageTests(unittest.TestCase):
             self.assertIn('Results: <a href="loop.json">numbers</a>', page)
             self.assertIn("link to nothing: gone.png", report.problems(text.replace("blocks.svg", "gone.png"), folder))
 
+    def test_scales(self):
+        self.assertEqual([round(10 ** t) for t in report_html.ticks(3.0, 4.4, True)], [1000, 2000, 5000, 10000, 20000])
+        self.assertEqual(report_html.ticks(0, 6, True), [0, 1, 2, 3, 4, 5, 6])
+        self.assertEqual([round(t, 3) for t in report_html.ticks(0, 1.1, False)], [0, 0.5, 1])
+        self.assertEqual([report_html.show(*x) for x in ((0.5, "dB"), (-0.5, "dBV"), (2.1e-7, "V/V"), (45, "°"), (7e-7, "V/√Hz"))], ["0.5 dB", "-0.5 dBV", "0.21 µV/V", "45°", "700 nV/√Hz"])
+        self.assertEqual(report_html.signal("Gain [dB]"), ("Gain", "dB", 1))
+
     def test_simulation(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
@@ -239,7 +252,7 @@ class PageTests(unittest.TestCase):
             (folder / "run" / "results.json").write_text(json.dumps(results))
             self.make(folder, [("Simulation", "ran", "[r](run/results.json)")])
             page = report_html.build(folder, False)[0]
-            for want in ("100 mV over (8%)", "no result at hot", "x &lt; y", "Voltage at OUT, over time", "Current from VIN, over time", "Voltage at OUT, over frequency", "authored: by hand", "a plug", "1 of 2 values break a limit"):
+            for want in ("100 mV over (8%)", "no result at hot", "x &lt; y", "Voltage at OUT, over time", "Current from VIN, over time", "Voltage at OUT, over frequency", "Model M1: authored: by hand.", "Not simulated: J1 (a plug).", "1 of 2 values break a limit"):
                 self.assertIn(want, page)
             self.assertIn(": 5 V", page.split('aria-label="Voltage at OUT, over time')[1].split("</svg>")[0])         # the one-point spike is still drawn
             self.assertLess(len(page), 300_000)

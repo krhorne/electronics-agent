@@ -33,9 +33,10 @@ PART_FIELDS = "Reference,QUANTITY,Value,Footprint,MPN,Manufacturer,DNP"
 # ---- numbers and margins -------------------------------------------------------------------------------------------------------------------
 
 PREFIX = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "μ": 1e-6, "m": 1e-3, "k": 1e3, "M": 1e6, "G": 1e9}
-BASE = {"V", "Vrms", "Vpp", "A", "Arms", "App", "W", "Ω", "Hz", "F", "H", "s", "m", "g", "J", "Ah", "Wh", "VA", "bit", "%", "°C", "K", "dB", "ppm", "°C/W", "K/W"}
+BASE = {"V", "Vrms", "Vpp", "A", "Arms", "App", "W", "Ω", "Hz", "F", "H", "s", "m", "g", "J", "Ah", "Wh", "VA", "bit", "%", "°C", "K", "dB", "ppm", "°C/W", "K/W", "V/V", "V/√Hz", "°"}
+PLAIN = {"%", "°C", "K", "dB", "ppm", "bit", "°C/W", "K/W", "°", ""}                          # never written with a prefix such as milli
 NUM = r"(?<![\w.,])([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?![\d]|[.,]\d)"
-UNIT = r"\s*([%°µμΩA-Za-z][\w°µμΩ/]*|%)"
+UNIT = r"\s*([%°µμΩA-Za-z][\w°µμΩ/√]*|%)"
 RANGE = re.compile(NUM + rf"(?:{UNIT})?\s*(?:to|–|…|\.\.\.)\s*([-−+]?\d+(?:\.\d+)?){UNIT}")
 AROUND = re.compile(NUM + rf"(?:{UNIT})?\s*(?:±|\+/-)\s*(\d+(?:\.\d+)?){UNIT}")
 ONE = re.compile(NUM + UNIT)
@@ -54,7 +55,7 @@ def unit(token):
     token = re.sub(r"[Oo]hms?$", "Ω", token or "")
     if token in BASE:
         return 1.0, token
-    if token[:1] in PREFIX and token[1:] in BASE - {"%", "°C", "K", "dB", "ppm", "°C/W", "K/W"}:
+    if token[:1] in PREFIX and token[1:] in BASE - PLAIN:
         return PREFIX[token[0]], token[1:]
     return None
 
@@ -112,13 +113,13 @@ def left(limit, values):
     low, high, base = limit
     room = min([high - v for v in values if high is not None] + [v - low for v in values if low is not None])
     whole = (high - low) / 2 if low is not None and high is not None else abs(high if high is not None else low)
-    return room, room / whole if whole and base not in ("°C", "K", "dB") else None
+    return room, room / whole if whole and base not in ("°C", "K", "dB", "°") else None
 
 
 def show(value, base):
-    if base in ("%", "°C", "K", "dB", "ppm", "bit", "°C/W", "K/W") or value == 0:
-        return f"{value:.3g} {base}"
-    for factor, prefix in ((1e9, "G"), (1e6, "M"), (1e3, "k"), (1, ""), (1e-3, "m"), (1e-6, "µ"), (1e-9, "n"), (1e-12, "p")):
+    if base in PLAIN or base.startswith("dB") or value == 0:
+        return f"{value:.3g}{'' if base == '°' else ' '}{base}".strip()
+    for factor, prefix in ((1, ""), (1e-3, "m"), (1e-6, "µ")) if base == "V/V" else ((1e9, "G"), (1e6, "M"), (1e3, "k"), (1, ""), (1e-3, "m"), (1e-6, "µ"), (1e-9, "n"), (1e-12, "p")):
         if abs(value) >= factor * 0.9999:
             break
     digits = value / factor
@@ -217,15 +218,16 @@ def facts(file, now, about=None):
             out.append(("bad" if set(count) - {"warning", "exclusion"} else "tight" if count else "good",
                         f"{name}: " + (", ".join(f"{n} {s}" + "s" * (n > 1) for s, n in sorted(count.items())) or "0")))
     if isinstance(data.get("measures"), dict):
-        good = sum(bool(m.get("passed")) for m in data["measures"].values())
-        out.append(("good" if good == len(data["measures"]) else "bad", f"{good} of {len(data['measures'])} values within limits at {len(data.get('corners', {}))} corners"))
+        limited = [m for m in data["measures"].values() if m.get("bounds") or m.get("errors")]
+        good = sum(bool(m.get("passed")) for m in limited)
+        out.append(("good" if good == len(limited) else "bad", f"{good} of {len(limited)} values within limits at {len(data.get('corners', {}))} corners") if limited else ("none", "no limit was given"))
     for suffix, name in ((BOARD, "board"), (SCHEMATIC, "schematic")):
         if suffix in now and any(recorded(data, suffix)):
             old = stale(data, suffix, now[suffix])
             if old and suffix != about:
                 continue
             out.append(("bad", f"made for another {name} file") if old else ("good", f"made for the {name} linked here"))
-    if out and not any("made for" in words for _, words in out):
+    if out and about in now and not any("made for" in words for _, words in out):
         out.append(("none", "does not record which file it was made for"))
     return out
 
@@ -233,9 +235,11 @@ def facts(file, now, about=None):
 def problems(text, folder):
     """What `check` can only find by reading the numbers and the evidence. For pages whose form is right."""
     parts = {name: report.rows(body)[1] for name, body in report.sections(text).items()}
-    bad = []
+    bad, known = [], " ".join(report.sections(text)[k] for k in ("Risks", "Needs you")).lower()
     for r in parts["Numbers"]:
-        bad += [f"Numbers: {r[0]}: the {name} value breaks the limit \"{r[1]}\" (the cell must hold values of this requirement only)" for name in over(r)]
+        if r[0].lower() in known:                                                               # shown in red all the same, but the user has been told
+            continue
+        bad += [f"Numbers: {r[0]}: the {name} value breaks the limit \"{r[1]}\" (tell the user by naming \"{r[0]}\" under Risks or Needs you; the cell must hold values of this requirement only)" for name in over(r)]
     now = current(parts["Steps"], folder)
     for step, cell, _, evidence in parts["Steps"]:
         suffix = ABOUT.get(step)
@@ -401,12 +405,12 @@ def steps_section(steps, folder, now):
     out = []
     for name, cell, result, evidence in steps:
         said = []
-        for l in dict.fromkeys(report.links(evidence)):
+        for words, l in dict.fromkeys(re.findall(r"\[([^\]]+)\]\(([^)#\s]+)", evidence)):
             file = folder / unquote(l)
-            if file.suffix == ".json" and file.is_file():
+            if file.suffix == ".json" and not re.match(r"[a-z]+:", l) and file.is_file():
                 got = facts(file, now, ABOUT.get(name))
                 if got:
-                    said.append(f'<div class="says"><a href="{e(l)}">{e(file.name)}</a> ' + " ".join(flag(*f) for f in got) + "</div>")
+                    said.append(f'<div class="says">{e(big(words))}: ' + " ".join(flag(*f) for f in got) + "</div>")
         out.append([f"<b>{e(name)}</b>", pill(report.state(cell)), inline(result), (inline(evidence) + "".join(said)) or '<span class="dim">none</span>'])
     return table(["Step", "State", "Result", "Evidence, and what those files say themselves"], out, "steps")
 
@@ -422,6 +426,10 @@ def numbers_section(rows):
 
 def plain(name):
     return str(name).replace("_", " ")
+
+
+def big(text):
+    return text[:1].upper() + text[1:]
 
 
 def track(bounds, values, say):
@@ -444,6 +452,8 @@ def track(bounds, values, say):
 def ticks(a, b, log):
     if log:
         decades = range(math.ceil(a - 1e-9), math.floor(b + 1e-9) + 1)
+        if len(decades) < 3:                                                                    # too few powers of ten to read a value from
+            return [t for d in range(math.floor(a), math.ceil(b) + 1) for t in (d + math.log10(k) for k in (1, 2, 5)) if a - 1e-9 <= t <= b + 1e-9]
         return [float(d) for d in decades][::max(1, len(decades) // 6)]
     step = 10 ** math.floor(math.log10((b - a) / 4))
     step *= next(k for k in (1, 2, 5, 10) if (b - a) / (step * k) <= 5)
@@ -499,6 +509,8 @@ def signal(name):
         return f"Current from {m[1].upper()}", "A", -1                                       # ngspice counts it into the plus pin
     if m := re.fullmatch(r"@.(.+)\[(.+)\]", name):
         return f"{m[1].upper()}: {m[2]}", {"p": "W", "i": "A", "id": "A", "ic": "A", "vds": "V", "vbe": "V"}.get(m[2], ""), 1
+    if m := re.fullmatch(r"(.+) \[(.+)\]", name):                                               # a script's own name for a curve
+        return m[1], m[2], 1
     return name, "", 1
 
 
@@ -519,11 +531,11 @@ def waves(folder, corners, most=8):
         for corner, (xs, values) in by_corner.items():
             if kind == "ac":
                 size = [abs(complex(*v) if isinstance(v, list) else v) for v in values]
-                values, unit_ = [20 * math.log10(v) if v > 0 else -math.inf for v in size], f"dB{base}"
+                values, unit_ = [20 * math.log10(v) if v > 0 else -math.inf for v in size], "dB" if base == "dB" else f"dB{base}"
             else:
                 values, unit_ = [sign * (abs(complex(*v)) if isinstance(v, list) else v) for v in values], base
             series[corner] = [((abs(complex(*x)) if isinstance(x, list) else x), v) for x, v in zip(xs, values)]
-        words = {"ac": "over frequency", "noise": "over frequency", "tran": "over time"}.get(kind, "")
+        words = {"ac": "in dB over frequency" if not base else "over frequency", "noise": "over frequency", "tran": "over time"}.get(kind, "")
         out.append(chart(f"{title}, {words} ({plain(run)})", "s" if kind == "tran" else "Hz", unit_, series, first, kind != "tran", kind == "noise"))
     out = [c for c in out if c]
     return (f'<div class="gallery">{"".join(out[:most])}</div>' if out else "") + (f"<p>{len(out) - most} more curves are in the files.</p>" if len(out) > most else "")
@@ -531,12 +543,15 @@ def waves(folder, corners, most=8):
 
 def simulation_section(text, folder):
     out = []
-    for l in dict.fromkeys(report.links(text)):
+    named = {}
+    for words, l in re.findall(r"\[([^\]]+)\]\(([^)\s]+)\)", text):
+        named.setdefault(l.split("#")[0], words)
+    found = {l: load(folder / unquote(l)) for l in named if l.endswith(".json") and not re.match(r"[a-z]+:", l) and (folder / unquote(l)).is_file()}
+    found = {l: data for l, data in found.items() if isinstance(data, dict) and isinstance(data.get("measures"), dict)}
+    for l, data in found.items():
         file = folder / unquote(l)
-        data = load(file) if file.suffix == ".json" and file.is_file() else None
-        if not isinstance(data, dict) or not isinstance(data.get("measures"), dict):
-            continue
         body, corners = [], data.get("corners", {})
+        limited = any(m.get("bounds") or m.get("errors") for m in data["measures"].values())
         for name, m in data["measures"].items():
             base, bounds, values = m.get("unit", ""), m.get("bounds", {}), m.get("values", {})
             say = lambda v, base=base: show(v, base) if base in BASE else f"{v:.4g} {base}"  # noqa: E731
@@ -550,16 +565,19 @@ def simulation_section(text, folder):
                 room = flag("bad" if gap < 0 or not m.get("passed") else "tight" if share is not None and share < TIGHT else "good", (f"{say(-gap)} over" if gap < 0 else f"{say(gap)} left") + part)
             else:
                 room = flag("none", "no limit")
-            body.append([f"<b>{e(plain(name))}</b><br><small>{e(str(m.get('requirement', '')))}</small>", e(wanted), *ends, track(bounds, values, say) if values and bounds else "", room])
+            row = [f"<b>{e(big(plain(name)))}</b><br><small>{e(str(m.get('requirement', '')))}</small>", e(wanted), *ends, track(bounds, values, say) if values and bounds else "", room]
+            body.append(row if limited else [row[0], *ends])
         failed = data.get("failed_measures", [])
-        verdict = flag("good", f"all {len(body)} values stay within their limits") if data.get("passed") else flag("bad", f"{len(failed)} of {len(body)} values break a limit or have no result")
+        good = f"all {len(body)} values stay within their limits" if len(body) > 1 else "the value stays within its limit"
+        verdict = flag("none", "no limit was given") if not limited and data.get("passed") else flag("good", good) if data.get("passed") else flag("bad", f"{len(failed)} of {len(body)} values break a limit or have no result")
         known = data.get("coverage") or {}
-        basis = [f"<li>Model {e(k)}: {e(str(v.get('basis') or v.get('source_file') or v.get('origin')))}</li>" for k, v in known.get("models", {}).items()]
-        basis += [f"<li>Not simulated: {e(k)}. {e(str(v))}</li>" for k, v in (known.get("excluded") or {}).items()]
+        basis = [f"Model {e(k)}: {e(str(v.get('basis') or v.get('source_file') or v.get('origin')).rstrip('.'))}." for k, v in known.get("models", {}).items()]
+        basis += [f"Not simulated: {e(k)} ({e(str(v).rstrip('.'))})." for k, v in (known.get("excluded") or {}).items()]
         broken = [plain(c) for c, r in corners.items() if "error" in r]
-        out.append(f'<p>{verdict} Simulated at {len(corners)} corners ({e(", ".join(map(plain, corners)))}). <a href="{e(l)}">All results</a>.</p>' + (f'<p>{flag("bad", "the simulation failed at " + ", ".join(broken))}</p>' if broken else "")
-                   + table(["Value", "Limit", "Lowest", "Highest", "Each corner, and the limit", "Margin"], body, "sim") + waves(file.parent, corners)
-                   + (f"<h3>What the results rest on</h3><ul>{''.join(basis)}</ul>" if basis else ""))
+        title = f"<h3>{e(big(named[l]))}</h3>" if len(found) > 1 else ""
+        out.append(title + f'<p>{verdict} Simulated at {len(corners)} corners ({e(", ".join(map(plain, corners)))}). <a href="{e(l)}">All results</a>.</p>' + (f'<p>{flag("bad", "the simulation failed at " + ", ".join(broken))}</p>' if broken else "")
+                   + table(["Value", "Limit", "Lowest", "Highest", "Each corner, and the limit", "Margin"] if limited else ["Value", "Lowest", "Highest"], body, "sim") + waves(file.parent, corners)
+                   + (f"<p class='note'><b>What this rests on.</b> {' '.join(basis)}</p>" if basis else ""))
     return "".join(out)
 
 
@@ -642,9 +660,8 @@ def build(folder, kicad=True, bad=None, when=None):
     add("Board", board_section(got, now) if BOARD in now else later)
     why, evidence = next(((r[2], r[3]) for r in data["Steps"] if r[0] == "Simulation"), ("", ""))
     plots, results = drawn(evidence, folder), simulation_section(text, folder)
-    if not results:                                                                             # none, or of another tool: then its words, links and pictures
-        results = f"<p>{inline(why) or 'Not run yet.'}</p>" + (f"<p>Results: {inline(evidence)}</p>" if evidence else "")
-    add("Simulation", results + (gallery(plots, "own") if plots else ""))
+    words = f"<p>{inline(why) or 'Not run yet.'}</p>" + (f"<p>Results: {inline(evidence)}</p>" if evidence else "")
+    add("Simulation", words + results + (gallery(plots, "own") if plots else ""))
     add("Requirements and margins", numbers_section(data["Numbers"]))
     add("Risks", blocks(parts["Risks"], folder))
     add("Steps and evidence", steps_section(data["Steps"], folder, now))
@@ -713,7 +730,7 @@ a{color:var(--link)}code{font:0.92em ui-monospace,Menlo,Consolas,monospace;overf
 .stepper .s-skipped,.stepper .s-not-started{border-top-color:var(--line);color:var(--dim)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);border-block:1px solid var(--line);margin-top:16px;display:flex;gap:4px 20px;overflow-x:auto;padding:10px max(24px,calc((100vw - 1240px)/2 + 24px))}nav a{white-space:nowrap;text-decoration:none}nav a:hover{text-decoration:underline}
-section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:20px 0}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 4px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:20px 0}h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:30px 0 4px}
 section p{margin:6px 0;max-width:90ch}section ul{margin:6px 0;padding-left:20px;max-width:90ch}
 .needs{border:2px solid var(--tight);background:var(--tightbg)}.alert{border-color:var(--tight)}.alert.bad{border:2px solid var(--bad);background:var(--badbg)}
 .wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{text-align:left;font-size:13px;color:var(--dim);font-weight:600}th,td{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}tbody tr:last-child td{border-bottom:0}
@@ -725,7 +742,7 @@ section p{margin:6px 0;max-width:90ch}section ul{margin:6px 0;padding-left:20px;
 .gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.gallery.schematic{grid-template-columns:1fr}figure{margin:0;min-width:0}figcaption{font-size:13px;color:var(--dim);margin-top:4px}
 .cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}article{border:1px solid var(--line);border-radius:6px;padding:12px 16px}article h3{margin:0}article dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:10px 0 0;font-size:13px}article dt{color:var(--dim)}article dd{margin:0}
 .parts{font-size:13px}.parts td{overflow-wrap:anywhere;min-width:70px}.sim td{min-width:92px}.sim td:first-child{min-width:230px}.track{display:block;width:240px}.lane{fill:var(--off)}.track .out{fill:var(--bad);opacity:.35}.track line{stroke:var(--bad);stroke-width:2}.track circle{fill:var(--mark);stroke:var(--card);stroke-width:1.5}
-.sim+.gallery,.wide+.gallery{margin-top:20px}.chart svg{display:block;width:100%}.chart text{font-size:12px;fill:var(--dim)}.chart path{fill:none;stroke-linejoin:round}.chart .grid{stroke:var(--line)}.chart .other{stroke:var(--other);stroke-width:1.5}.chart .first{stroke:var(--mark);stroke-width:2}.chart .cross{visibility:hidden;stroke:var(--dim)}.chart circle.cross{fill:var(--mark);stroke:var(--card);stroke-width:2}.chart.on .cross{visibility:visible}
+.sim+.gallery,.wide+.gallery{margin-top:20px}.chart{max-width:620px}.chart svg{display:block;width:100%}.chart text{font-size:12px;fill:var(--dim)}.chart path{fill:none;stroke-linejoin:round}.chart .grid{stroke:var(--line)}.chart .other{stroke:var(--other);stroke-width:1.5}.chart .first{stroke:var(--mark);stroke-width:2}.chart .cross{visibility:hidden;stroke:var(--dim)}.chart circle.cross{fill:var(--mark);stroke:var(--card);stroke-width:2}.chart.on .cross{visibility:visible}
 .chart figcaption{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 6px;min-height:3.2em;align-content:start}.chart figcaption b{color:var(--ink);width:100%;font-size:14px}.chart output{margin-left:auto;color:var(--ink)}.key{display:inline-block;width:16px;height:0;border-top:2px solid var(--mark);vertical-align:middle;margin-right:5px}.key.other{border-color:var(--other);margin-left:10px}
 .zoom{display:block;width:100%;padding:10px;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}.zoom img{display:block;width:100%;max-height:340px;object-fit:contain}.schematic .zoom img{max-height:620px}.zoom.layer{background:#001023}dialog.layer div{background:#001023}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
