@@ -173,15 +173,16 @@ def behind(folder):
     def git(*args):
         done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, encoding="utf-8", timeout=30)
         return [x for x in done.stdout.split("\0") if x] if done.returncode == 0 else []
-    own = lambda names: [n for n in names if n not in ("REPORT.md", "REPORT.html") and not n.startswith("ideas/")]  # noqa: E731
+    own = lambda names: [n for n in names if n not in ("REPORT.md", "REPORT.html") and not n.startswith("ideas/") and not n.endswith(".DS_Store")]  # noqa: E731
     try:
         changed = git("ls-files", "-z", "--modified", "--others", "--exclude-standard")
         staged = git("diff", "--cached", "--name-only", "--relative", "-z")
-        last = "".join(git("log", "-1", "--format=%H", "--", "REPORT.md")).strip()
+        last, when = ("".join(git("log", "-1", "--format=%H %ct", "--", "REPORT.md")).split() + ["", "0"])[:2]
         page = folder / "REPORT.md"
         files = own(dict.fromkeys(changed + staged))
         if not last or "REPORT.md" in changed + staged:                                       # the page is being changed too: which was written last?
             return [n for n in files if (folder / n).is_file() and (folder / n).stat().st_mtime > page.stat().st_mtime]
+        files = [n for n in files if (folder / n).is_file() and (folder / n).stat().st_mtime >= int(when) + 1]      # changed before the report was committed: it could be known
         return list(dict.fromkeys(files + own(git("diff", "--name-only", "--relative", "-z", last, "HEAD", "--", "."))))
     except (OSError, subprocess.SubprocessError):
         return []

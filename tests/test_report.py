@@ -120,7 +120,13 @@ class ReportTests(unittest.TestCase):
         (self.folder / "ideas").mkdir()
         (self.folder / "ideas" / "x.md").write_text("an idea has its own page")
         self.assertEqual(report.behind(self.folder), [])
+        (self.folder / ".DS_Store").write_text("the Finder's")
+        self.assertEqual(report.behind(self.folder), [])
         (self.folder / "good.json").write_text(json.dumps({"passed": True, "new": 1}))
+        before, after = self.page.stat().st_mtime - 60, self.page.stat().st_mtime + 60
+        os.utime(self.folder / "good.json", (before, before))
+        self.assertEqual(report.behind(self.folder), [])                                            # an old change that nobody committed
+        os.utime(self.folder / "good.json", (after, after))
         self.assertEqual(report.behind(self.folder), ["good.json"])                                 # changed, not committed
         self.assertIn("older than 1 file", self.run_it("check")[1])
         git("add", "good.json")
