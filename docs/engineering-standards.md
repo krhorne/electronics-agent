@@ -414,6 +414,16 @@ every routed board, and again on the order files.
   needs a new run. A board in open air needs only the
   calculation above. The simulation does not replace the
   measurement on the first board.
+- **Radio noise estimate:** required for every board with a
+  switching converter, a fast clock or a cable that leaves
+  the case, before the board is ordered. With all its
+  cables, at the lengths the user will have: the `emi-sim`
+  skill. Look at both directions: what the board sends out,
+  and what a radio nearby does to its measurement. A new
+  board that changes a converter, a clock, a cable or the
+  ground needs a new run. It is an estimate, about ±10 dB
+  at best: it compares versions and finds weak places. It
+  never shows that a board passes a test, so do not say so.
 
 ### Layout Rules
 

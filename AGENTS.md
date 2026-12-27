@@ -152,7 +152,8 @@ schematic, the board, the simulation results, the margins and the risks.
 - Verify voltage, current and temperature ratings.
 - Check power consumption and thermal constraints. A board in a closed case needs a 3D heat
   simulation (`thermal-sim`) before it is ordered.
-- Consider signal integrity and EMC.
+- Consider signal integrity and EMC. A board with a switching converter, a fast clock or a cable
+  that leaves the case needs a radio noise estimate (`emi-sim`) before it is ordered.
 - Use proper grounding and decoupling practices.
 - Evaluate connector pinouts and mechanical dimensions.
 - Use real KiCad symbols and footprints.

@@ -48,6 +48,8 @@ Method:
    through its capacitor to the chip's pin.
 10. For a board in a closed case, look for its 3D heat simulation ("3D heat simulation" in the standards): is it there,
    does it belong to this board and case, are the watts and the air temperature right? None is a blocker for an order.
+   The same for the radio noise estimate ("Radio noise estimate" in the standards): this board, all its cables, both directions,
+   and no claim that it passes a test.
 11. For an order package, compare the finished files with the reviewed board: copper,
    holes, parts list, placement and the direction of every diode.
 12. Compare the project's REPORT.md with the files behind it: states, numbers, and who decided what. A sentence there that
