@@ -1,0 +1,39 @@
+{
+  "drc_exit_code": 5,
+  "drc_passed": false,
+  "expected_unconnected_count": 3,
+  "predicted_unconnected_count": 3,
+  "other_findings": [],
+  "ignored_checks": [
+    {
+      "description": "Footprint has no courtyard defined",
+      "key": "missing_courtyard"
+    },
+    {
+      "description": "Track endpoint not centered on via",
+      "key": "track_not_centered_on_via"
+    },
+    {
+      "description": "Tuning profile track geometries",
+      "key": "tuning_profile_track_geometries"
+    },
+    {
+      "description": "Footprint doesn't match symbol's footprint filters",
+      "key": "footprint_filters_mismatch"
+    },
+    {
+      "description": "Footprint component type doesn't match footprint pads",
+      "key": "footprint_type_mismatch"
+    }
+  ],
+  "included_severities": [
+    "error",
+    "warning",
+    "exclusion"
+  ],
+  "severity_counts": {
+    "error": 3,
+    "warning": 0,
+    "exclusion": 0
+  }
+}

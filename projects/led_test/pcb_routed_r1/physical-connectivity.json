@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "physical_net_components": {
+    "/GND": [
+      "D1.1",
+      "J1.2"
+    ],
+    "/LED_A": [
+      "D1.2",
+      "R1.2"
+    ],
+    "/VCC_5V": [
+      "J1.1",
+      "R1.1"
+    ]
+  },
+  "track_count": 9,
+  "pad_count": 6,
+  "shorts": 0,
+  "disconnected_nets": 0,
+  "footprints_unchanged": true,
+  "schematic_uuid_paths_verified": true,
+  "method": "Independent saved-file copper-contact graph, drill-void checks and cross-net clearance tests"
+}

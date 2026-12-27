@@ -1,0 +1,479 @@
+
+# Electronics Engineering Standards
+
+## Engineering Responsibility
+
+The AI agent acts as the lead electrical engineering
+designer for this project.
+
+It is responsible for engineering reasoning,
+architecture, component selection, circuit topology,
+calculations, and interpreting validation results.
+
+Python and KiCad are execution and verification tools.
+
+Human review remains required for final engineering
+approval, safety and manufacturing decisions.
+
+## Engineering Workflow
+
+For each new device:
+
+1. Interpret the user's requirements.
+2. Identify critical missing information.
+3. Define electrical and functional specifications.
+4. Propose and compare architectures.
+5. Select candidate components.
+6. Obtain and review manufacturer datasheets.
+7. Verify component ratings, pinouts and packages.
+8. Calculate voltage, current, power and tolerances
+   as structured calculations (see below).
+9. Simulate the circuit with ngspice across corners
+   and compare the results with the hand calculations.
+10. Create a structured engineering plan.
+11. Explain engineering decisions and uncertainties.
+12. Obtain an independent review by a second engineer.
+13. Obtain approval before native design generation.
+14. Generate a KiCad schematic.
+15. Run ERC and verify the exported netlist.
+16. Generate and place PCB footprints.
+17. Route copper ("Routing" below).
+18. Run DRC and independent connectivity checks.
+19. Request manual inspection of new design revisions.
+20. Prepare manufacturing documentation only
+    after the required reviews.
+
+## Engineering Decision Rules
+
+- Do not invent component specifications.
+- Do not invent datasheet information.
+- Do not assume an ERC pass proves electrical function.
+- Do not assume a DRC pass proves manufacturability.
+- Verify real component pin assignments.
+- Check component voltage and current ratings.
+- Account for operating temperature and tolerances.
+- Consider grounding, noise, EMC and signal integrity.
+- Consider power integrity and thermal constraints.
+- Record assumptions and unresolved risks.
+- Compare alternatives for significant decisions.
+- Never silently simplify user requirements.
+- Ground every decision in a stated principle: circuit
+  laws, device equations, datasheet limits, stability,
+  noise, thermal resistance or the rules below.
+
+## Default Derating Policy
+
+Default policy adopted by the agents until the user
+changes it. Apply at the worst-case corner (maximum
+ambient, supply and tolerance extremes). Use the
+manufacturer's own derating curve where it is stricter.
+
+| Part | Stress | Limit |
+|---|---|---|
+| Resistor | Power | ≤ 50% of rating at max ambient |
+| Resistor | Voltage | ≤ 80% of rated working voltage |
+| Ceramic capacitor, X5R/X7R | DC voltage | ≤ 50% of rating; size with DC-bias-derated capacitance |
+| Ceramic capacitor, C0G/NP0 | DC voltage | ≤ 80% of rating |
+| Aluminium electrolytic / polymer | Voltage | ≤ 80% of rating; check ripple current and life at temperature |
+| Solid tantalum (MnO2) | Voltage | ≤ 50% of rating |
+| Diode, MOSFET, BJT | Voltage | ≤ 80% of absolute maximum |
+| Diode, MOSFET, BJT | Continuous current | ≤ 75% of rating at operating temperature |
+| Any semiconductor | Junction temperature | ≤ Tj(max) − 25 °C, calculated as Ta(max) + P × θJA |
+| Integrated circuit | Supply, inputs, outputs | Within recommended operating conditions at every corner (never design to absolute maximum) |
+| Connector contact | Current | ≤ 70% of rated contact current |
+
+## Design-Practice Rules
+
+- Every IC supply pin has local decoupling to its
+  reference, per the datasheet (default 100 nF close
+  to the pin plus bulk capacitance per rail).
+- Unused inputs are tied to a defined level per the
+  datasheet; they never float. Unused op-amp sections
+  are configured as a follower with a defined input.
+- Open-drain/open-collector nets have a pull-up sized
+  for rise time and sink current.
+- Enable, reset and chip-select pins have a defined
+  default state during power-up and reset.
+- Feedback amplifiers and regulators are stable with
+  their actual load: phase margin ≥ 45° (60° preferred),
+  shown by simulation or vendor stability data.
+- External connectors consider reverse polarity,
+  overvoltage, ESD and cable transients; record the
+  decision either way ("Circuit Protection").
+- State power-up/power-down sequencing and inrush
+  behaviour when there is more than one rail.
+
+## Circuit Protection
+
+For every pin that a cable, a plug or a hand can reach.
+Decide each point while the schematic is drawn, and write
+down the decision. "Nothing, because ..." is a decision;
+silence is not. Numbers marked "own choice" have no
+source but our judgement.
+
+`python -m tools.schematic.protection <netlist>` makes the
+table of the pins and finds the open points. It asks the
+user what the drawing cannot say (`--ask` in a terminal,
+`--questions` for the chat). Keep the answers in
+`planning/protection-rN/protection.json`. Never answer for
+the user: an answer comes from them or from an approved
+requirement, a limit from a data sheet.
+
+1. **A table of the pins:** normal voltage, highest
+   voltage by mistake, protection part, first chip and
+   what that chip survives.
+2. **Surge diode, working voltage:** at least the highest
+   normal voltage with its tolerance. Its leakage at the
+   highest temperature, times the source's resistance,
+   belongs in the error sum. Most data sheets give it only
+   at 25 °C: measure it, or leave a wide margin.
+3. **Surge diode, clamping voltage:** at the surge current,
+   not the working voltage. What is above the chip's limit
+   must drop over a series resistor that keeps the current
+   below the chip's data sheet limit.
+4. **Order in the copper:** connector, surge diode, series
+   resistor, chip. The surge goes to ground at the
+   connector, through two vias.
+5. **A source on a switched-off board:** the chip then
+   survives only the current, not the voltage. Calculate
+   it for each pin, with the chip's supplies at 0 V, and
+   check whether it lifts those supplies, and whether the
+   chip starts properly afterwards.
+6. **Supply input:** turned round, too high, plugged in
+   live. A cable and ceramic capacitors can swing up to
+   twice the supply; compare every part on that line, or
+   simulate it. A fuse or a current limit opens before the
+   wire, the plug or the copper is too hot.
+7. **Supplies that leave the board:** shorted to ground and
+   to each neighbouring pin, for hours, at the highest
+   temperature. Also what happens if voltage comes back in.
+8. **Wrong plug:** turned round, one pin beside, or in the
+   neighbour's socket. Best is a plug that fits one way.
+9. **Long cables** (more than 10 m, own choice), vehicles
+   and outdoors: name the surge standard that counts, or
+   write that none was asked for.
+10. **Tests:** the worst case that is allowed becomes a
+    test, among the last ones, on a second board if there
+    is one.
+
+A protection part can cost accuracy or speed: leakage,
+capacitance on a fast line, noise of a series resistor.
+State that beside its benefit.
+
+## Calculations
+
+Calculations are structured records: id, description,
+principle, numeric inputs (SI units), an arithmetic
+expression, the claimed result and unit. Python
+re-evaluates every expression; a wrong result blocks
+the design. Prose-only calculations cannot be verified
+and are not accepted by the coordinator.
+
+## Simulation Validation
+
+Every numeric requirement (voltage, current, gain,
+bandwidth, noise, timing, power, stress against the
+derating policy) is verified by an ngspice measurement
+with explicit acceptance bounds.
+
+- Corners include nominal, supply minimum and maximum,
+  component tolerance extremes in the worst-case
+  direction, and the minimum and maximum operating
+  temperature. State when a model has no meaningful
+  temperature dependence.
+- Analyses fit the circuit: operating point and part
+  stress for every design; AC response for filters and
+  amplifiers; stability (phase margin or step overshoot)
+  for feedback loops; transient for start-up, steps and
+  switching; noise for measurement chains.
+- Prefer manufacturer SPICE models. Authored models
+  state their basis (fitted datasheet points or a
+  textbook device equation). Results are proven only
+  within what the model represents; never present an
+  authored model's result as manufacturer-validated.
+- Key hand calculations name the matching measurement;
+  hand analysis and simulation must agree within a
+  stated tolerance. A disagreement is resolved, never
+  waived.
+- Every physical component is either modelled or
+  listed as not simulated with a reason.
+- Simulation complements datasheet verification and
+  hardware testing; it does not replace them.
+
+## Faults and First Switch-On
+
+A design that works when every part is good can still
+destroy a sensor when one part is not.
+
+- Simulate each regulator with its feedback open, its
+  set resistor open and shorted, and its output shorted.
+  State the highest voltage that reaches the sensor, the
+  converter and the user's equipment.
+- Simulate supplies that arrive in the wrong order, one
+  supply missing, and a reversed or too high input.
+- Take a diode's or transistor's threshold at its
+  minimum, typical and maximum in each of these cases.
+- Turn the worst cases into tests for the first
+  switch-on, with a value and a limit at which to switch
+  off. A resistor stands in for the sensor until they
+  have passed.
+- Review a test instruction like a circuit. A wrong one
+  destroys the board it was written for.
+
+## Design Generation
+
+Use the existing Python/KiCad automation framework.
+
+Before generating a design:
+- Read the implemented tool capabilities.
+- Check whether the requested topology is supported.
+- Preserve existing validated designs.
+- Never fabricate successful test results.
+- Never bypass engineering approval gates.
+
+When a requested circuit exceeds current tool
+capabilities, propose an extension to the tools
+instead of changing the design requirements.
+
+## Board Layout and Finished Boards
+
+ERC and DRC find none of the faults below. Check them on
+every routed board, and again on the order files.
+
+- **Supplies:** follow the copper from each source to its
+  capacitor and on to the chip's pin. Being on the same
+  net is not enough: the capacitor belongs in the path,
+  close to the pin.
+- **Vias:** open each via in turn and list what is cut off
+  (`python -m tools.pcb.route_review`, which also lists gaps
+  in the return paths). Two vias for
+  supplies, for the feedback and set pins of regulators,
+  for their ground pins and for the ground of protection
+  parts. Where one via stays, write down what happens
+  when it is open.
+- **Direction:** follow diodes, polarised capacitors and
+  pin 1 through the datasheet, the symbol, the footprint,
+  the print on the board, the placement file and the
+  assembly drawing. Each step can turn a part round.
+- **The factory's limits:** KiCad checks the board's own
+  rules, which can be looser than the factory's. For
+  PCBWay, holes stand at least 0.28 mm apart, edge to
+  edge (`python -m tools.pcb.pcbway holes`). Never loosen
+  a board rule to make a check pass.
+- **Order files:** read the finished Gerber and drill
+  files with another program and compare them with the
+  checked board (`python -m tools.pcb.gerber_check`, or
+  without its two libraries `tools/pcb/gerber_compare.py`
+  in KiCad's own Python, which also compares solder mask,
+  paste and print).
+  Compare the parts list and the placement file with the
+  board, including the places that stay empty.
+- **Heat:** calculate each hot part at the highest air
+  temperature with the copper it really has, and name the
+  test that will measure it.
+- **3D heat simulation:** required for every board that
+  works in a closed case, before the board is ordered.
+  With the real case, the highest air
+  temperature of the requirements, and air flow, conduction
+  and radiation: the `thermal-sim` skill. A new board or
+  case that changes the heat, the copper or the openings
+  needs a new run. A board in open air needs only the
+  calculation above. The simulation does not replace the
+  measurement on the first board.
+
+### Layout Rules
+
+For every new board, from placing the first part on.
+**The board's README names
+each rule the board breaks, and why.** Boards that are
+already released stay as they are.
+
+1. **No signal crosses a gap in the ground.** Do not split
+   the ground at all, except for isolation. If a line must
+   cross, put a capacitor of at most 1 µF over the gap
+   beside it (TI SPRAAR7J p7), never over an isolation gap.
+2. **Decoupling capacitors stand at the supply pin:**
+   within about 2 mm, on the same side, the smallest
+   nearest, with their own ground via. The current passes
+   the capacitor first, then the pin.
+3. **No copper under or beside an antenna,** on any layer.
+   The keep-out in the module maker's drawing counts, for
+   parts and cables too. A metal case blocks an antenna.
+4. **Power traces fit their current:** heat, voltage loss,
+   vias, and the way back through ground
+   (`python -m tools.pcb.currents`).
+5. **Differential pairs** run side by side over unbroken
+   ground. USB and Ethernet: the table in the next
+   section. Measuring pairs: same layers, same
+   surroundings; their length hardly matters.
+6. **The loop of a switching converter is as small as
+   possible:** input capacitor, switch and diode close
+   together on one layer, by the maker's recommended
+   layout. The switch node is small, the feedback line
+   far from it. Charge pumps too: their capacitors stand
+   at the pins.
+7. **Stitching vias join the ground layers:** a ground via
+   within 2 mm of each fast line's layer change (TI allows
+   5 mm), and no place farther than 7 mm from one (a
+   twentieth of a wavelength at 1 GHz, our own choice). A
+   row along the edge helps only at very high frequencies.
+   Never across an isolation gap.
+8. **Fast lines stay 2.3 mm inside the edge,** over
+   unbroken ground (TI's figure for fast pairs, SPRAAR7J
+   p9). Fast means a steep edge, not a high clock rate.
+9. **Every hot part has a way for its heat:** copper, vias
+   and air, calculated before the layout. Keep the heat
+   away from precision parts.
+10. **Test points on every supply, on ground and on data
+    lines,** ground close to each. A pin through the board
+    counts. On a data line they sit in the line, not on a
+    branch. None on USB or Ethernet pairs, nor on quiet
+    points such as amplifier inputs, references and
+    crystals.
+11. **No via in a solder pad:** put it beside the pad, with
+    solder mask between, and join it by a short trace.
+    Exceptions: the heat pad under a chip, which needs
+    vias as in the maker's drawing (rule 9), and vias that
+    the factory fills and caps, ordered as such.
+
+`python -m tools.pcb.route_review` measures rules 1, 2, 5,
+7, 8, 10 and 11 and lists heat pads without vias. Rules 3
+and 6 need a look at the board beside the maker's drawing,
+rule 9 a calculation.
+
+### Routing
+
+Freerouting first, our own router
+(`tools/routing/negotiate.cpp`) after it. This holds for new boards and for new routing of a board.
+Released boards keep their copper.
+
+1. **Draw the critical copper first,** by script or by
+   hand: measuring path, power, converter loops, clocks,
+   USB and Ethernet pairs. No router decides these. Both
+   routers get them locked.
+2. **Write the board's rules down** in `rules.json`: the
+   layers a net class may use, the distance between
+   classes, the ground layers. KiCad's export to
+   Freerouting leaves these out.
+3. **Run** `python -m tools.routing.auto BOARD NEW_FOLDER
+   --rules rules.json --check "..."`. Give the board's own
+   check with `--check` if it has one. The tool sets the
+   ground vias, runs Freerouting, and starts our router
+   only if that board does not pass KiCad's check and the
+   board's own.
+4. **Name the router in the board's README,** and keep
+   `report.json` with the board. It lists what each router
+   lacked.
+5. **Widths come from the net classes.** Set each class to
+   the width its remaining lines need, by their current.
+   On one of our boards Freerouting finished with 0.4 mm
+   for the supplies and left one line open with 0.5 mm.
+6. **If neither passes,** give the routers less to decide:
+   draw more by hand, move parts, or write a job for
+   negotiate.cpp made for the board, in the form that
+   `tools/routing/auto_worker.py` writes. Never loosen a rule to get a pass.
+
+Our router needs four layers with the ground on layer 2,
+all surface parts on top and vias of 0.6 mm. It tries to
+keep the distance between classes, Freerouting has to.
+Neither knows isolation gaps unless the board's KiCad
+rules or keep-outs hold them: on an isolated board use a
+job made for it. A board that passes still needs the
+review by `pcb-review`.
+
+### USB and Ethernet Lines
+
+For every board that carries USB or Ethernet data. The
+limits are TI's, read in the originals on 2026-12-26:
+[SPRAAR7J](https://www.ti.com/lit/an/spraar7j/spraar7j.pdf)
+table A-1 for USB,
+[SNLA387](https://www.ti.com/lit/an/snla387/snla387.pdf)
+p2-3 and the DP83826 data sheet (SNLS647) for Ethernet.
+A chip's own data sheet goes before them.
+
+| | USB 2.0 | Ethernet 100 Mbit | Processor to network chip (RMII) |
+|---|---|---|---|
+| Impedance | 90 Ω ±10 % between the two | 100 Ω ±10 % between the two | 50 Ω ±10 % to ground |
+| Length difference | 1 mm in a pair (TI: 1.27) | 1 mm in a pair (TI: 1.27; at 1 Gbit 0.5) | 1.27 mm among the transmit lines, the same among the receive lines |
+| Length | 305 mm | 51 mm from chip to transformer | 152 mm, better under 51 mm |
+| Vias in each line | at most 4, the same in both | none | as few as possible |
+| Other lines | 0.76 mm away, clocks 1.27 mm | 0.76 mm away, also from the other pair | 3 trace widths to ground beside it |
+
+- **The 1 mm is our own choice.** It is easy to keep. A
+  gap in the ground or a wrong width does more harm than
+  a millimetre.
+- **RMII clock:** keep the 50 MHz clock as long as the
+  data lines. This is advice from TI's forum; the data
+  sheets only speak of the data lines.
+- **Ground:** unbroken on the next layer under the whole
+  pair. Only under the transformer there is no metal, on
+  no layer. Beside an Ethernet pair, ground on the same
+  layer stays 3 trace widths away.
+- **No stubs and no test points** on the pair. Protection
+  parts and resistors sit in the line, not on a branch.
+  The two lines run side by side; pieces apart at the
+  pins stay under 5 mm together.
+- **Trace width and gap** are calculated from the layers
+  of the factory that will make the board, never copied
+  from another board. Put those layers into the board
+  file, with thickness and epsilon_r, and order
+  controlled impedance.
+- **Names:** end the two nets in `_P` and `_N` or in `+`
+  and `-`, for example `USB_D_P`, `ETH_TX_P`. KiCad
+  does not see `USB_DP`/`USB_DM`, a suffix such as
+  `USB_DP_C` or its own `Net-(U3-D+)` as a pair and says
+  nothing.
+- **In KiCad:** copy these rules into the board's
+  `.kicad_dru` and set width and gap in the net class.
+  Change the names if the nets are called differently.
+
+```lisp
+(version 1)
+(rule "USB and Ethernet: length in a pair"
+  (constraint skew (max 1mm) (within_diff_pairs))
+  (condition "A.inDiffPair('*USB*') || A.inDiffPair('*ETH*')"))
+(rule "USB and Ethernet: side by side"
+  (constraint diff_pair_uncoupled (max 5mm))
+  (condition "A.inDiffPair('*USB*') || A.inDiffPair('*ETH*')"))
+(rule "USB: vias"
+  (constraint via_count (max 4))
+  (condition "A.inDiffPair('*USB*')"))
+(rule "Ethernet: vias"
+  (constraint via_count (max 0))
+  (condition "A.inDiffPair('*ETH*')"))
+```
+
+- **Afterwards** run `python -m tools.pcb.route_review`.
+  It checks every pair against this table, impedance
+  included, and names lines whose partner is missing. It
+  does not check the RMII lines, nor the larger distance
+  to clocks: compare the RMII lengths in its list `nets`
+  by hand.
+
+## Engineering Documentation
+
+Maintain an engineering-review.md for each project.
+
+Include:
+- Requirements
+- Proposed architecture
+- Component selections and alternatives
+- Datasheet evidence
+- Engineering calculations
+- Electrical connections and pin assignments
+- PCB design constraints
+- Verification results
+- Unresolved engineering risks
+- Human approvals
+
+## Safety and Release
+
+Do not modify approved design revisions silently.
+
+Do not disable or downgrade ERC/DRC checks to
+manufacture a passing result.
+
+Do not order components, submit PCBs, or release
+fabrication files without explicit user approval.
+
+Keep engineering decisions traceable to evidence.

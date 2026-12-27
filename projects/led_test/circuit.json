@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "name": "led_test",
+  "description": "5 V external supply, 1 kohm current-limiting resistor and generic LED",
+  "supply_voltage_v": 5.0,
+  "nets": ["VCC_5V", "LED_A", "GND"],
+  "components": [
+    {"symbol": "Connector_Generic:Conn_01x02", "reference": "J1", "value": "5V_IN", "pins": {"1": "VCC_5V", "2": "GND"}},
+    {"symbol": "Device:R", "reference": "R1", "value": "1k", "pins": {"1": "VCC_5V", "2": "LED_A"}},
+    {"symbol": "Device:LED", "reference": "D1", "value": "LED", "pins": {"1": "GND", "2": "LED_A"}}
+  ],
+  "notes": [
+    "J1 pin 1 is +5 V and pin 2 is return; LED pin 2 is anode and pin 1 cathode, resolved from installed library.",
+    "Assume LED forward voltage 2.0 V for nominal calculation only: (5-2)/1000 = 3 mA. No manufacturer LED rating is asserted.",
+    "At exactly 5 V and nominal 1 kohm, zero LED forward drop bounds current at 5 mA and resistor power at 25 mW. Tolerances and supply faults require later review.",
+    "Choose a physical resistor rated at least 0.125 W and an LED rated for the required current after datasheet review; neither is selected or verified yet.",
+    "GUI compatibility requires manual opening in KiCad 10.0.8 and user confirmation. No PCB layout or routing is attempted."
+  ]
+}

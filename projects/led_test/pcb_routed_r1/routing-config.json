@@ -1,0 +1,7 @@
+{
+  "trace_width_mm": 0.3,
+  "clearance_mm": 0.25,
+  "edge_clearance_mm": 0.5,
+  "bend_penalty_mm": 0.25,
+  "extra_keepouts_mm": []
+}

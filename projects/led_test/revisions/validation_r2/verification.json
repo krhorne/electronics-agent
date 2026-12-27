@@ -1,0 +1,128 @@
+{
+  "passed": true,
+  "schematic": {
+    "path": "projects\\led_test\\revisions\\led_test_r2.kicad_sch",
+    "bytes": 15002,
+    "sha256": "c23b93f0f2f9450b1c315199d29607a914b34fad92748b65cd2702860b08d139"
+  },
+  "specification": {
+    "path": "projects\\led_test\\circuit.json",
+    "bytes": 1265,
+    "sha256": "54afdb8805443c3e8dbf8bc3f76646b1d24160bdd523d80756051b052f1dc146"
+  },
+  "erc": {
+    "type": "validation",
+    "operation": "erc",
+    "passed": true,
+    "source": "C:\\ElectronicsAgent\\projects\\led_test\\revisions\\led_test_r2.kicad_sch",
+    "output": "C:\\ElectronicsAgent\\projects\\led_test\\revisions\\validation_r2\\erc.json",
+    "exit_code": 0,
+    "source_unchanged": true,
+    "findings": {
+      "error": 0,
+      "warning": 0,
+      "exclusion": 0
+    },
+    "ignored_checks": [
+      {
+        "description": "Global label only appears once in the schematic",
+        "key": "single_global_label"
+      },
+      {
+        "description": "Four connection points are joined together",
+        "key": "four_way_junction"
+      },
+      {
+        "description": "SPICE model issue",
+        "key": "simulation_model_issue"
+      },
+      {
+        "description": "Assigned footprint doesn't match footprint filters",
+        "key": "footprint_filter"
+      }
+    ],
+    "included_severities": [
+      "error",
+      "warning"
+    ],
+    "artifacts": [
+      {
+        "path": "C:\\ElectronicsAgent\\projects\\led_test\\revisions\\validation_r2\\erc.json",
+        "bytes": 1020,
+        "sha256": "d40430566bc9ab9802adf7e7bbebb36233282aec1269186142e418383620e2aa"
+      }
+    ]
+  },
+  "netlist": {
+    "type": "validation",
+    "operation": "netlist",
+    "passed": true,
+    "source": "C:\\ElectronicsAgent\\projects\\led_test\\revisions\\led_test_r2.kicad_sch",
+    "output": "C:\\ElectronicsAgent\\projects\\led_test\\revisions\\validation_r2\\netlist.xml",
+    "exit_code": 0,
+    "source_unchanged": true,
+    "component_count": 3,
+    "net_count": 3,
+    "artifacts": [
+      {
+        "path": "C:\\ElectronicsAgent\\projects\\led_test\\revisions\\validation_r2\\netlist.xml",
+        "bytes": 6074,
+        "sha256": "eb116dc95105cd4338023c279978c45ffad3806fb3a92d3fab17916165673dec"
+      }
+    ]
+  },
+  "connectivity": {
+    "type": "validation",
+    "operation": "netlist_connectivity",
+    "passed": true,
+    "netlist": {
+      "path": "projects\\led_test\\revisions\\validation_r2\\netlist.xml",
+      "bytes": 6074,
+      "sha256": "eb116dc95105cd4338023c279978c45ffad3806fb3a92d3fab17916165673dec"
+    },
+    "components": 3,
+    "pins": 6,
+    "pin_electrical_types": {
+      "J1.1": "passive",
+      "J1.2": "passive",
+      "R1.1": "passive",
+      "R1.2": "passive",
+      "D1.1": "passive",
+      "D1.2": "passive"
+    },
+    "nets": {
+      "/GND": [
+        [
+          "D1",
+          "1"
+        ],
+        [
+          "J1",
+          "2"
+        ]
+      ],
+      "/LED_A": [
+        [
+          "D1",
+          "2"
+        ],
+        [
+          "R1",
+          "2"
+        ]
+      ],
+      "/VCC_5V": [
+        [
+          "J1",
+          "1"
+        ],
+        [
+          "R1",
+          "1"
+        ]
+      ]
+    }
+  },
+  "gui_compatibility": "pending_manual_open_confirmation",
+  "gui_confirmation": null
+}

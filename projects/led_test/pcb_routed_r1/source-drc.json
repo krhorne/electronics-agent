@@ -1,0 +1,107 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-10T22:37:34",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "led_test.kicad_pcb",
+    "unconnected_items": [
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 1 [/VCC_5V] of J1",
+                    "pos": {
+                        "x": 55.0,
+                        "y": 60.0
+                    },
+                    "uuid": "458d037e-4675-5575-bd29-78804b8462fb"
+                },
+                {
+                    "description": "PTH pad 1 [/VCC_5V] of R1",
+                    "pos": {
+                        "x": 62.0,
+                        "y": 57.5
+                    },
+                    "uuid": "493230f5-dec3-52c8-9ca6-c7f16498f0ca"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 2 [/GND] of J1",
+                    "pos": {
+                        "x": 55.0,
+                        "y": 62.54
+                    },
+                    "uuid": "73a633ea-105d-556a-be36-0bc82604688e"
+                },
+                {
+                    "description": "PTH pad 1 [/GND] of D1",
+                    "pos": {
+                        "x": 80.0,
+                        "y": 62.0
+                    },
+                    "uuid": "e3229e45-571e-554c-b5e7-a155c3253dd5"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 2 [/LED_A] of R1",
+                    "pos": {
+                        "x": 69.62,
+                        "y": 57.5
+                    },
+                    "uuid": "24872b7e-1843-56b2-abe6-8771e1475c6d"
+                },
+                {
+                    "description": "PTH pad 2 [/LED_A] of D1",
+                    "pos": {
+                        "x": 82.54,
+                        "y": 62.0
+                    },
+                    "uuid": "cce07d44-947e-50af-80ec-e84bacf72ba5"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        }
+    ],
+    "violations": []
+}

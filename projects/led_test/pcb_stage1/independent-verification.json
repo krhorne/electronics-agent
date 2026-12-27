@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "component_count": 3,
+  "pad_count": 6,
+  "identities": {
+    "J1": {
+      "path": "/a82cc6af-f342-48c4-90bb-0ff5cb6d6d9c",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "value": "5V_IN"
+    },
+    "D1": {
+      "path": "/81861b71-cc69-476a-88e6-b7fe26b8ecd2",
+      "footprint": "LED_THT:LED_D5.0mm",
+      "value": "LED"
+    },
+    "R1": {
+      "path": "/5925a424-74ec-4395-bd90-d0295866802b",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+      "value": "1k"
+    }
+  },
+  "net_endpoints": {
+    "/GND": [
+      [
+        "D1",
+        "1"
+      ],
+      [
+        "J1",
+        "2"
+      ]
+    ],
+    "/LED_A": [
+      [
+        "D1",
+        "2"
+      ],
+      [
+        "R1",
+        "2"
+      ]
+    ],
+    "/VCC_5V": [
+      [
+        "J1",
+        "1"
+      ],
+      [
+        "R1",
+        "1"
+      ]
+    ]
+  },
+  "outline_closed": true,
+  "outline_segment_count": 4,
+  "copper_layers": [
+    "F.Cu",
+    "B.Cu"
+  ],
+  "unique_uuid_count": 62,
+  "unrouted": true,
+  "phase2a_netlist_matches": true
+}

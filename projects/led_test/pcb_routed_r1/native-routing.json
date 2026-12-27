@@ -1,0 +1,722 @@
+{
+  "segments": [
+    {
+      "start": [
+        80.0,
+        62.0
+      ],
+      "end": [
+        77.595,
+        62.0
+      ],
+      "net": "/GND",
+      "width": 0.3,
+      "layer": "F.Cu"
+    },
+    {
+      "start": [
+        77.595,
+        62.0
+      ],
+      "end": [
+        77.595,
+        62.54
+      ],
+      "net": "/GND",
+      "width": 0.3,
+      "layer": "F.Cu"
+    },
+    {
+      "start": [
+        77.595,
+        62.54
+      ],
+      "end": [
+        55.0,
+        62.54
+      ],
+      "net": "/GND",
+      "width": 0.3,
+      "layer": "F.Cu"
+    },
+    {
+      "start": [
+        82.54,
+        62.0
+      ],
+      "end": [
+        82.54,
+        57.5
+      ],
+      "net": "/LED_A",
+      "width": 0.3,
+      "layer": "F.Cu"
+    },
+    {
+      "start": [
+        82.54,
+        57.5
+      ],
+      "end": [
+        69.62,
+        57.5
+      ],
+      "net": "/LED_A",
+      "width": 0.3,
+      "layer": "F.Cu"
+    },
+    {
+      "start": [
+        55.0,
+        60.0
+      ],
+      "end": [
+        57.235,
+        60.0
+      ],
+      "net": "/VCC_5V",
+      "width": 0.3,
+      "layer": "F.Cu"
+    },
+    {
+      "start": [
+        57.235,
+        60.0
+      ],
+      "end": [
+        57.235,
+        59.465
+      ],
+      "net": "/VCC_5V",
+      "width": 0.3,
+      "layer": "F.Cu"
+    },
+    {
+      "start": [
+        57.235,
+        59.465
+      ],
+      "end": [
+        62.0,
+        59.465
+      ],
+      "net": "/VCC_5V",
+      "width": 0.3,
+      "layer": "F.Cu"
+    },
+    {
+      "start": [
+        62.0,
+        59.465
+      ],
+      "end": [
+        62.0,
+        57.5
+      ],
+      "net": "/VCC_5V",
+      "width": 0.3,
+      "layer": "F.Cu"
+    }
+  ],
+  "routes": [
+    {
+      "net": "/GND",
+      "from": "D1.1",
+      "to": "J1.2",
+      "points": [
+        [
+          80.0,
+          62.0
+        ],
+        [
+          77.595,
+          62.0
+        ],
+        [
+          77.595,
+          62.54
+        ],
+        [
+          55.0,
+          62.54
+        ]
+      ],
+      "states_examined": 281
+    },
+    {
+      "net": "/LED_A",
+      "from": "D1.2",
+      "to": "R1.2",
+      "points": [
+        [
+          82.54,
+          62.0
+        ],
+        [
+          82.54,
+          57.5
+        ],
+        [
+          69.62,
+          57.5
+        ]
+      ],
+      "states_examined": 260
+    },
+    {
+      "net": "/VCC_5V",
+      "from": "J1.1",
+      "to": "R1.1",
+      "points": [
+        [
+          55.0,
+          60.0
+        ],
+        [
+          57.235,
+          60.0
+        ],
+        [
+          57.235,
+          59.465
+        ],
+        [
+          62.0,
+          59.465
+        ],
+        [
+          62.0,
+          57.5
+        ]
+      ],
+      "states_examined": 183
+    }
+  ],
+  "effective_config": {
+    "trace_width_mm": 0.3,
+    "clearance_mm": 0.25,
+    "edge_clearance_mm": 0.5,
+    "bend_penalty_mm": 0.25,
+    "extra_keepouts_mm": []
+  },
+  "vias": 0,
+  "layers_used": [
+    "F.Cu"
+  ],
+  "source_model": {
+    "outline": [
+      50.0,
+      50.0,
+      90.0,
+      75.0
+    ],
+    "pads": [
+      {
+        "key": "J1.1",
+        "reference": "J1",
+        "number": "1",
+        "uuid": "458d037e-4675-5575-bd29-78804b8462fb",
+        "net": "/VCC_5V",
+        "center": [
+          55.0,
+          60.0
+        ],
+        "box": [
+          54.15,
+          59.15,
+          55.85,
+          60.85
+        ],
+        "shape": "rect",
+        "drill_mm": 1.0,
+        "clearance_mm": 0.2
+      },
+      {
+        "key": "J1.2",
+        "reference": "J1",
+        "number": "2",
+        "uuid": "73a633ea-105d-556a-be36-0bc82604688e",
+        "net": "/GND",
+        "center": [
+          55.0,
+          62.54
+        ],
+        "box": [
+          54.15,
+          61.69,
+          55.85,
+          63.39
+        ],
+        "shape": "circle",
+        "drill_mm": 1.0,
+        "clearance_mm": 0.2
+      },
+      {
+        "key": "D1.1",
+        "reference": "D1",
+        "number": "1",
+        "uuid": "e3229e45-571e-554c-b5e7-a155c3253dd5",
+        "net": "/GND",
+        "center": [
+          80.0,
+          62.0
+        ],
+        "box": [
+          79.1,
+          61.1,
+          80.9,
+          62.9
+        ],
+        "shape": "rect",
+        "drill_mm": 0.9,
+        "clearance_mm": 0.2
+      },
+      {
+        "key": "D1.2",
+        "reference": "D1",
+        "number": "2",
+        "uuid": "cce07d44-947e-50af-80ec-e84bacf72ba5",
+        "net": "/LED_A",
+        "center": [
+          82.54,
+          62.0
+        ],
+        "box": [
+          81.64,
+          61.1,
+          83.44,
+          62.9
+        ],
+        "shape": "circle",
+        "drill_mm": 0.9,
+        "clearance_mm": 0.2
+      },
+      {
+        "key": "R1.1",
+        "reference": "R1",
+        "number": "1",
+        "uuid": "493230f5-dec3-52c8-9ca6-c7f16498f0ca",
+        "net": "/VCC_5V",
+        "center": [
+          62.0,
+          57.5
+        ],
+        "box": [
+          61.2,
+          56.7,
+          62.8,
+          58.3
+        ],
+        "shape": "circle",
+        "drill_mm": 0.8,
+        "clearance_mm": 0.2
+      },
+      {
+        "key": "R1.2",
+        "reference": "R1",
+        "number": "2",
+        "uuid": "24872b7e-1843-56b2-abe6-8771e1475c6d",
+        "net": "/LED_A",
+        "center": [
+          69.62,
+          57.5
+        ],
+        "box": [
+          68.82,
+          56.7,
+          70.42,
+          58.3
+        ],
+        "shape": "circle",
+        "drill_mm": 0.8,
+        "clearance_mm": 0.2
+      }
+    ],
+    "footprints": {
+      "J1": [
+        53.205,
+        58.205,
+        56.795,
+        64.345
+      ],
+      "D1": [
+        78.035,
+        58.765,
+        84.515,
+        65.235
+      ],
+      "R1": [
+        60.925,
+        55.975,
+        70.695,
+        59.025
+      ]
+    },
+    "identities": {
+      "J1": {
+        "uuid": "151e42e8-3229-5944-986a-8b4f280a672b",
+        "path": "/a82cc6af-f342-48c4-90bb-0ff5cb6d6d9c",
+        "value": "5V_IN",
+        "library": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+        "position": [
+          55.0,
+          60.0
+        ],
+        "orientation": 0.0,
+        "native_path_matches": true
+      },
+      "D1": {
+        "uuid": "6a32df19-9033-5c86-90f6-a066e0e5b2ec",
+        "path": "/81861b71-cc69-476a-88e6-b7fe26b8ecd2",
+        "value": "LED",
+        "library": "LED_THT:LED_D5.0mm",
+        "position": [
+          80.0,
+          62.0
+        ],
+        "orientation": 0.0,
+        "native_path_matches": true
+      },
+      "R1": {
+        "uuid": "cb7c2eaf-b075-5f03-83fe-0693d50c2482",
+        "path": "/5925a424-74ec-4395-bd90-d0295866802b",
+        "value": "1k",
+        "library": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+        "position": [
+          62.0,
+          57.5
+        ],
+        "orientation": 0.0,
+        "native_path_matches": true
+      }
+    },
+    "tracks": [],
+    "native_constraints": {
+      "min_track_width_mm": 0.2,
+      "clearance_mm": 0.2,
+      "edge_clearance_mm": 0.5
+    }
+  },
+  "saved_model": {
+    "outline": [
+      50.0,
+      50.0,
+      90.0,
+      75.0
+    ],
+    "pads": [
+      {
+        "key": "J1.1",
+        "reference": "J1",
+        "number": "1",
+        "uuid": "458d037e-4675-5575-bd29-78804b8462fb",
+        "net": "/VCC_5V",
+        "center": [
+          55.0,
+          60.0
+        ],
+        "box": [
+          54.15,
+          59.15,
+          55.85,
+          60.85
+        ],
+        "shape": "rect",
+        "drill_mm": 1.0,
+        "clearance_mm": 0.2
+      },
+      {
+        "key": "J1.2",
+        "reference": "J1",
+        "number": "2",
+        "uuid": "73a633ea-105d-556a-be36-0bc82604688e",
+        "net": "/GND",
+        "center": [
+          55.0,
+          62.54
+        ],
+        "box": [
+          54.15,
+          61.69,
+          55.85,
+          63.39
+        ],
+        "shape": "circle",
+        "drill_mm": 1.0,
+        "clearance_mm": 0.2
+      },
+      {
+        "key": "D1.1",
+        "reference": "D1",
+        "number": "1",
+        "uuid": "e3229e45-571e-554c-b5e7-a155c3253dd5",
+        "net": "/GND",
+        "center": [
+          80.0,
+          62.0
+        ],
+        "box": [
+          79.1,
+          61.1,
+          80.9,
+          62.9
+        ],
+        "shape": "rect",
+        "drill_mm": 0.9,
+        "clearance_mm": 0.2
+      },
+      {
+        "key": "D1.2",
+        "reference": "D1",
+        "number": "2",
+        "uuid": "cce07d44-947e-50af-80ec-e84bacf72ba5",
+        "net": "/LED_A",
+        "center": [
+          82.54,
+          62.0
+        ],
+        "box": [
+          81.64,
+          61.1,
+          83.44,
+          62.9
+        ],
+        "shape": "circle",
+        "drill_mm": 0.9,
+        "clearance_mm": 0.2
+      },
+      {
+        "key": "R1.1",
+        "reference": "R1",
+        "number": "1",
+        "uuid": "493230f5-dec3-52c8-9ca6-c7f16498f0ca",
+        "net": "/VCC_5V",
+        "center": [
+          62.0,
+          57.5
+        ],
+        "box": [
+          61.2,
+          56.7,
+          62.8,
+          58.3
+        ],
+        "shape": "circle",
+        "drill_mm": 0.8,
+        "clearance_mm": 0.2
+      },
+      {
+        "key": "R1.2",
+        "reference": "R1",
+        "number": "2",
+        "uuid": "24872b7e-1843-56b2-abe6-8771e1475c6d",
+        "net": "/LED_A",
+        "center": [
+          69.62,
+          57.5
+        ],
+        "box": [
+          68.82,
+          56.7,
+          70.42,
+          58.3
+        ],
+        "shape": "circle",
+        "drill_mm": 0.8,
+        "clearance_mm": 0.2
+      }
+    ],
+    "footprints": {
+      "J1": [
+        53.205,
+        58.205,
+        56.795,
+        64.345
+      ],
+      "D1": [
+        78.035,
+        58.765,
+        84.515,
+        65.235
+      ],
+      "R1": [
+        60.925,
+        55.975,
+        70.695,
+        59.025
+      ]
+    },
+    "identities": {
+      "J1": {
+        "uuid": "151e42e8-3229-5944-986a-8b4f280a672b",
+        "path": "/a82cc6af-f342-48c4-90bb-0ff5cb6d6d9c",
+        "value": "5V_IN",
+        "library": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+        "position": [
+          55.0,
+          60.0
+        ],
+        "orientation": 0.0,
+        "native_path_matches": true
+      },
+      "D1": {
+        "uuid": "6a32df19-9033-5c86-90f6-a066e0e5b2ec",
+        "path": "/81861b71-cc69-476a-88e6-b7fe26b8ecd2",
+        "value": "LED",
+        "library": "LED_THT:LED_D5.0mm",
+        "position": [
+          80.0,
+          62.0
+        ],
+        "orientation": 0.0,
+        "native_path_matches": true
+      },
+      "R1": {
+        "uuid": "cb7c2eaf-b075-5f03-83fe-0693d50c2482",
+        "path": "/5925a424-74ec-4395-bd90-d0295866802b",
+        "value": "1k",
+        "library": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+        "position": [
+          62.0,
+          57.5
+        ],
+        "orientation": 0.0,
+        "native_path_matches": true
+      }
+    },
+    "tracks": [
+      {
+        "uuid": "0c0fd34d-bace-5598-ad15-a776f61395c4",
+        "start": [
+          57.235,
+          59.465
+        ],
+        "end": [
+          62.0,
+          59.465
+        ],
+        "net": "/VCC_5V",
+        "width": 0.3,
+        "layer": "F.Cu"
+      },
+      {
+        "uuid": "59028ffa-0172-5263-b5d4-c81c741a7322",
+        "start": [
+          57.235,
+          60.0
+        ],
+        "end": [
+          57.235,
+          59.465
+        ],
+        "net": "/VCC_5V",
+        "width": 0.3,
+        "layer": "F.Cu"
+      },
+      {
+        "uuid": "83b0f8f5-5234-557e-a136-40d278857453",
+        "start": [
+          55.0,
+          60.0
+        ],
+        "end": [
+          57.235,
+          60.0
+        ],
+        "net": "/VCC_5V",
+        "width": 0.3,
+        "layer": "F.Cu"
+      },
+      {
+        "uuid": "f020182f-e98a-56cd-a982-6d4583c3d0cd",
+        "start": [
+          62.0,
+          59.465
+        ],
+        "end": [
+          62.0,
+          57.5
+        ],
+        "net": "/VCC_5V",
+        "width": 0.3,
+        "layer": "F.Cu"
+      },
+      {
+        "uuid": "0114ef28-86b8-50c3-8b56-3369749dc6eb",
+        "start": [
+          77.595,
+          62.0
+        ],
+        "end": [
+          77.595,
+          62.54
+        ],
+        "net": "/GND",
+        "width": 0.3,
+        "layer": "F.Cu"
+      },
+      {
+        "uuid": "8a47d9a5-edf7-5ebb-bbda-4f6a8aa06118",
+        "start": [
+          77.595,
+          62.54
+        ],
+        "end": [
+          55.0,
+          62.54
+        ],
+        "net": "/GND",
+        "width": 0.3,
+        "layer": "F.Cu"
+      },
+      {
+        "uuid": "c50e081b-35cb-5e0f-9eb0-cb0d746c24b0",
+        "start": [
+          80.0,
+          62.0
+        ],
+        "end": [
+          77.595,
+          62.0
+        ],
+        "net": "/GND",
+        "width": 0.3,
+        "layer": "F.Cu"
+      },
+      {
+        "uuid": "26789f86-395c-571d-96f7-f2a50b2ecce2",
+        "start": [
+          82.54,
+          57.5
+        ],
+        "end": [
+          69.62,
+          57.5
+        ],
+        "net": "/LED_A",
+        "width": 0.3,
+        "layer": "F.Cu"
+      },
+      {
+        "uuid": "5349d7cb-bcb7-5819-bacd-8cb50d8eaa50",
+        "start": [
+          82.54,
+          62.0
+        ],
+        "end": [
+          82.54,
+          57.5
+        ],
+        "net": "/LED_A",
+        "width": 0.3,
+        "layer": "F.Cu"
+      }
+    ],
+    "native_constraints": {
+      "min_track_width_mm": 0.2,
+      "clearance_mm": 0.2,
+      "edge_clearance_mm": 0.5
+    }
+  },
+  "native_unconnected_count": 0
+}

@@ -1,0 +1,97 @@
+{
+  "name": "led_test",
+  "board": {
+    "origin_mm": [
+      50.0,
+      50.0
+    ],
+    "size_mm": [
+      40.0,
+      25.0
+    ],
+    "thickness_mm": 1.6,
+    "edge_clearance_mm": 0.5,
+    "footprint_gap_mm": 0.5
+  },
+  "footprint_root": "C:\\Program Files\\KiCad\\10.0\\share\\kicad\\footprints",
+  "components": [
+    {
+      "reference": "J1",
+      "value": "5V_IN",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "path": "/a82cc6af-f342-48c4-90bb-0ff5cb6d6d9c",
+      "sheetfile": "projects/led_test/pcb_stage1/led_test.kicad_sch",
+      "sheetname": "/",
+      "filters": "Connector*:*_1x??_*",
+      "placement": [
+        55.0,
+        60.0,
+        0
+      ],
+      "pad_nets": {
+        "1": "/VCC_5V",
+        "2": "/GND"
+      },
+      "pin_types": {
+        "1": "passive",
+        "2": "passive"
+      },
+      "pin_names": {
+        "1": "Pin_1_1",
+        "2": "Pin_2_2"
+      }
+    },
+    {
+      "reference": "R1",
+      "value": "1k",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+      "path": "/5925a424-74ec-4395-bd90-d0295866802b",
+      "sheetfile": "projects/led_test/pcb_stage1/led_test.kicad_sch",
+      "sheetname": "/",
+      "filters": "R_*",
+      "placement": [
+        62.0,
+        57.5,
+        0
+      ],
+      "pad_nets": {
+        "1": "/VCC_5V",
+        "2": "/LED_A"
+      },
+      "pin_types": {
+        "1": "passive",
+        "2": "passive"
+      },
+      "pin_names": {
+        "1": "",
+        "2": ""
+      }
+    },
+    {
+      "reference": "D1",
+      "value": "LED",
+      "footprint": "LED_THT:LED_D5.0mm",
+      "path": "/81861b71-cc69-476a-88e6-b7fe26b8ecd2",
+      "sheetfile": "projects/led_test/pcb_stage1/led_test.kicad_sch",
+      "sheetname": "/",
+      "filters": "LED* LED_SMD:* LED_THT:*",
+      "placement": [
+        80.0,
+        62.0,
+        0
+      ],
+      "pad_nets": {
+        "1": "/GND",
+        "2": "/LED_A"
+      },
+      "pin_types": {
+        "1": "passive",
+        "2": "passive"
+      },
+      "pin_names": {
+        "1": "K_1",
+        "2": "A_2"
+      }
+    }
+  ]
+}

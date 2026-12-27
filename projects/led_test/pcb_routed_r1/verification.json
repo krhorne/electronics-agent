@@ -1,0 +1,166 @@
+{
+  "passed": true,
+  "manufacturing_release": false,
+  "source_board": {
+    "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\led_test.kicad_pcb",
+    "bytes": 16310,
+    "sha256": "a7c2dd7033622aba1f5c0be37a5af0d78a397bdfc4db9b59adc735584e5fe1b9"
+  },
+  "source_hashes": {
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\drc-classification.json": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\drc-classification.json",
+      "bytes": 957,
+      "sha256": "0b2eabfb91d674b47752df109b20873c71cafd08df3cb5d1562babf4a4c41426"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\drc-final-audit.json": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\drc-final-audit.json",
+      "bytes": 3508,
+      "sha256": "8e0e7cf1a816406058a3ae9ae5dc84f18096a125739a7d3ba79632263270d2b5"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\drc-final-command.json": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\drc-final-command.json",
+      "bytes": 688,
+      "sha256": "3734a70258237d25e6ac8e1b9eb07386eddbdc5edab82736f3e2ca210ecfdf26"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\drc.json": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\drc.json",
+      "bytes": 3508,
+      "sha256": "a5870e9176b32505b2f301ba77083fb7fc2dd039599c692e4495d21232383551"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\erc.json": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\erc.json",
+      "bytes": 1017,
+      "sha256": "028e2752005129534aa6b446ebec461dabb244c988a1c1d971a19cc716c098d1"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\fp-lib-table": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\fp-lib-table",
+      "bytes": 571,
+      "sha256": "65264a0649a3764558c7ad4688904a5046db8b159ad45abb580d25bc6244d600"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\gui-confirmation.json": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\gui-confirmation.json",
+      "bytes": 660,
+      "sha256": "3a425e6ea8c65e058fa5735fe6678e1f98a543476778fdf224cb0f61545d3a6c"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\independent-verification.json": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\independent-verification.json",
+      "bytes": 1173,
+      "sha256": "ceb1a81bb6ee49a83ed264bef0ef22413e21129aa0672081bebb8d68d58fe8be"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\led_test.kicad_pcb": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\led_test.kicad_pcb",
+      "bytes": 16310,
+      "sha256": "a7c2dd7033622aba1f5c0be37a5af0d78a397bdfc4db9b59adc735584e5fe1b9"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\led_test.kicad_sch": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\led_test.kicad_sch",
+      "bytes": 15130,
+      "sha256": "65c34e333e96e30f0bc105e25b3dbd748067182fe55bfb142d73b607254fec40"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\native-verification.json": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\native-verification.json",
+      "bytes": 1679,
+      "sha256": "5d7acd8e8562cafd351f084002fce622bcf6a0902cff949887dd21a1ea3b44f6"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\netlist.xml": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\netlist.xml",
+      "bytes": 6448,
+      "sha256": "c01d3c2a2c958478731e3b0425d2ba8224006d36825f03c3d62e335f4dd794fc"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\plan.json": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\plan.json",
+      "bytes": 2223,
+      "sha256": "4f3709d417061d8651bd0facce9c72fd69fb1ac975b6ec7d770991dac5f4c8b3"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\README.md": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\README.md",
+      "bytes": 4567,
+      "sha256": "e825ef468f5e26fe69dd9a279ef3322e7c25320509c2684d40cb887b51d62923"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\source-netlist.xml": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\source-netlist.xml",
+      "bytes": 6074,
+      "sha256": "22aeb68a5fbf7facc5b82fbd8a1ea89056960cc5e5bb6e944c524287dbd74140"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\test-history.json": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\test-history.json",
+      "bytes": 62953,
+      "sha256": "74fe01fecdeb6b61c469f0e2bf662b05f1450a9a863066a0ac32f498507b256a"
+    },
+    "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\verification.json": {
+      "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\verification.json",
+      "bytes": 5944,
+      "sha256": "08c55f46d210bb88bba9aa6fcd52770f5cda1866ce94007336c5636b8fb2fa90"
+    }
+  },
+  "output_board": {
+    "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_routed_r1\\led_test.kicad_pcb",
+    "bytes": 17708,
+    "sha256": "346cbcb877c7de9246f545aa9384965f680f3dbe0e064f8b251f1795e73eda46"
+  },
+  "config": {
+    "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_routed_r1\\routing-config.json",
+    "bytes": 134,
+    "sha256": "9a6d47b625c560348b50572334d9dabe24391959f99cf9a955f8a09c8b3eea96"
+  },
+  "source_drc_exit": 5,
+  "source_unconnected": 3,
+  "drc_exit": 0,
+  "ordinary_violations": 0,
+  "unconnected_items": 0,
+  "schematic_parity": 0,
+  "warnings": 0,
+  "ignored_checks_unchanged": true,
+  "ignored_checks": [
+    {
+      "description": "Footprint has no courtyard defined",
+      "key": "missing_courtyard"
+    },
+    {
+      "description": "Track endpoint not centered on via",
+      "key": "track_not_centered_on_via"
+    },
+    {
+      "description": "Tuning profile track geometries",
+      "key": "tuning_profile_track_geometries"
+    },
+    {
+      "description": "Footprint doesn't match symbol's footprint filters",
+      "key": "footprint_filters_mismatch"
+    },
+    {
+      "description": "Footprint component type doesn't match footprint pads",
+      "key": "footprint_type_mismatch"
+    }
+  ],
+  "physical_connectivity": {
+    "passed": true,
+    "physical_net_components": {
+      "/GND": [
+        "D1.1",
+        "J1.2"
+      ],
+      "/LED_A": [
+        "D1.2",
+        "R1.2"
+      ],
+      "/VCC_5V": [
+        "J1.1",
+        "R1.1"
+      ]
+    },
+    "track_count": 9,
+    "pad_count": 6,
+    "shorts": 0,
+    "disconnected_nets": 0,
+    "footprints_unchanged": true,
+    "schematic_uuid_paths_verified": true,
+    "method": "Independent saved-file copper-contact graph, drill-void checks and cross-net clearance tests"
+  },
+  "segments_added": 9,
+  "vias_added": 0,
+  "zones_added": 0,
+  "native_identity_preserved": true,
+  "originals_unchanged": true,
+  "gui_compatibility": "pending_manual_open_confirmation"
+}

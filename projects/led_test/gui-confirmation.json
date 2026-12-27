@@ -1,0 +1,13 @@
+{
+  "type": "manual_confirmation",
+  "source": "user_reported_manual_open",
+  "recorded_time_utc": "2026-11-11T02:45:08.021125+00:00",
+  "schematic": {
+    "path": "C:\\ElectronicsAgent\\projects\\led_test\\led_test.kicad_sch",
+    "bytes": 14233,
+    "sha256": "ad4c278800b92c3d286bc1936a2b05939b7283d4c580dc66b2e5db218b14775b"
+  },
+  "statement": "Opened successfully \u2014 symbols and labels look correct",
+  "gui_compatibility": "confirmed_by_user",
+  "scope": "Manual GUI open and reported symbol/label appearance for this file hash"
+}

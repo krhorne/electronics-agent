@@ -1,0 +1,215 @@
+{
+  "stage1_checks_passed": true,
+  "manufacturing_ready": false,
+  "routed": false,
+  "native_board": {
+    "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\led_test.kicad_pcb",
+    "bytes": 16310,
+    "sha256": "a7c2dd7033622aba1f5c0be37a5af0d78a397bdfc4db9b59adc735584e5fe1b9"
+  },
+  "source_schematic": {
+    "path": "C:\\ElectronicsAgent\\projects\\led_test\\revisions\\led_test_r2.kicad_sch",
+    "bytes": 15002,
+    "sha256": "c23b93f0f2f9450b1c315199d29607a914b34fad92748b65cd2702860b08d139"
+  },
+  "specification": {
+    "path": "C:\\ElectronicsAgent\\projects\\led_test\\circuit_pcb_stage1.json",
+    "bytes": 1979,
+    "sha256": "c9c133e091003f33c3cbaa84ce863b060d403b74a898ac82cd1c1c099018b8a2"
+  },
+  "footprint_sources": [
+    {
+      "path": "C:\\Program Files\\KiCad\\10.0\\share\\kicad\\footprints\\Connector_PinHeader_2.54mm.pretty\\PinHeader_1x02_P2.54mm_Vertical.kicad_mod",
+      "bytes": 2994,
+      "sha256": "e5c0d699660a4479fa2414cc5be1835c6f52a38630dd85a2d18aab4dcd3ff8e5"
+    },
+    {
+      "path": "C:\\Program Files\\KiCad\\10.0\\share\\kicad\\footprints\\Resistor_THT.pretty\\R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal.kicad_mod",
+      "bytes": 2929,
+      "sha256": "075301a51b09edb0100d1a4efd026817f42db65a17b4e9e8a1c8776e69aa812d"
+    },
+    {
+      "path": "C:\\Program Files\\KiCad\\10.0\\share\\kicad\\footprints\\LED_THT.pretty\\LED_D5.0mm.kicad_mod",
+      "bytes": 2589,
+      "sha256": "d80146b8f18b09afdd0f25858f2881b2215f8e1b0ad87a09570e918ff463cad0"
+    }
+  ],
+  "native": {
+    "pcbnew_version": "10.0.8",
+    "python": "3.11.5 (main, Oct 29 2026, 05:20:44) [MSC v.1951 64 bit (AMD64)]",
+    "native_association": {
+      "J1": {
+        "path": "/a82cc6af-f342-48c4-90bb-0ff5cb6d6d9c",
+        "native_lookup_matches_uuid": true,
+        "footprint_uuid": "151e42e8-3229-5944-986a-8b4f280a672b",
+        "sheetfile": "projects/led_test/pcb_stage1/led_test.kicad_sch",
+        "placement": [
+          55.0,
+          60.0,
+          0.0
+        ],
+        "pads": {
+          "1": "/VCC_5V",
+          "2": "/GND"
+        }
+      },
+      "D1": {
+        "path": "/81861b71-cc69-476a-88e6-b7fe26b8ecd2",
+        "native_lookup_matches_uuid": true,
+        "footprint_uuid": "6a32df19-9033-5c86-90f6-a066e0e5b2ec",
+        "sheetfile": "projects/led_test/pcb_stage1/led_test.kicad_sch",
+        "placement": [
+          80.0,
+          62.0,
+          0.0
+        ],
+        "pads": {
+          "1": "/GND",
+          "2": "/LED_A"
+        }
+      },
+      "R1": {
+        "path": "/5925a424-74ec-4395-bd90-d0295866802b",
+        "native_lookup_matches_uuid": true,
+        "footprint_uuid": "cb7c2eaf-b075-5f03-83fe-0693d50c2482",
+        "sheetfile": "projects/led_test/pcb_stage1/led_test.kicad_sch",
+        "placement": [
+          62.0,
+          57.5,
+          0.0
+        ],
+        "pads": {
+          "1": "/VCC_5V",
+          "2": "/LED_A"
+        }
+      }
+    },
+    "bounds_mm": {
+      "J1": [
+        53.205,
+        58.205,
+        56.795,
+        64.345
+      ],
+      "D1": [
+        78.035,
+        58.765,
+        84.515,
+        65.235
+      ],
+      "R1": [
+        60.925,
+        55.975,
+        70.695,
+        59.025
+      ]
+    },
+    "copper_layers": 2,
+    "tracks_vias": 0,
+    "zones": 0
+  },
+  "independent": {
+    "passed": true,
+    "component_count": 3,
+    "pad_count": 6,
+    "identities": {
+      "J1": {
+        "path": "/a82cc6af-f342-48c4-90bb-0ff5cb6d6d9c",
+        "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+        "value": "5V_IN"
+      },
+      "D1": {
+        "path": "/81861b71-cc69-476a-88e6-b7fe26b8ecd2",
+        "footprint": "LED_THT:LED_D5.0mm",
+        "value": "LED"
+      },
+      "R1": {
+        "path": "/5925a424-74ec-4395-bd90-d0295866802b",
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+        "value": "1k"
+      }
+    },
+    "net_endpoints": {
+      "/GND": [
+        [
+          "D1",
+          "1"
+        ],
+        [
+          "J1",
+          "2"
+        ]
+      ],
+      "/LED_A": [
+        [
+          "D1",
+          "2"
+        ],
+        [
+          "R1",
+          "2"
+        ]
+      ],
+      "/VCC_5V": [
+        [
+          "J1",
+          "1"
+        ],
+        [
+          "R1",
+          "1"
+        ]
+      ]
+    },
+    "outline_closed": true,
+    "outline_segment_count": 4,
+    "copper_layers": [
+      "F.Cu",
+      "B.Cu"
+    ],
+    "unique_uuid_count": 62,
+    "unrouted": true,
+    "phase2a_netlist_matches": true
+  },
+  "drc": {
+    "drc_exit_code": 5,
+    "drc_passed": false,
+    "expected_unconnected_count": 3,
+    "predicted_unconnected_count": 3,
+    "other_findings": [],
+    "ignored_checks": [
+      {
+        "description": "Footprint has no courtyard defined",
+        "key": "missing_courtyard"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "key": "track_not_centered_on_via"
+      },
+      {
+        "description": "Tuning profile track geometries",
+        "key": "tuning_profile_track_geometries"
+      },
+      {
+        "description": "Footprint doesn't match symbol's footprint filters",
+        "key": "footprint_filters_mismatch"
+      },
+      {
+        "description": "Footprint component type doesn't match footprint pads",
+        "key": "footprint_type_mismatch"
+      }
+    ],
+    "included_severities": [
+      "error",
+      "warning",
+      "exclusion"
+    ],
+    "severity_counts": {
+      "error": 3,
+      "warning": 0,
+      "exclusion": 0
+    }
+  },
+  "gui_compatibility": "pending_manual_open_confirmation",
+  "association_scope": "Native UUID-path lookup and exported-path semantics checked; interactive updater not executed"
+}

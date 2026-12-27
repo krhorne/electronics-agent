@@ -1,0 +1,13 @@
+{
+  "type": "manual_confirmation",
+  "source": "user_reported_manual_pcb_open",
+  "recorded_time_utc": "2026-11-11T03:12:11.106773+00:00",
+  "board": {
+    "path": "C:\\ElectronicsAgent\\projects\\led_test\\pcb_stage1\\led_test.kicad_pcb",
+    "bytes": 16310,
+    "sha256": "a7c2dd7033622aba1f5c0be37a5af0d78a397bdfc4db9b59adc735584e5fe1b9"
+  },
+  "statement": "Opened successfully \u2014 outline, footprints and unrouted connections look correct",
+  "gui_compatibility": "confirmed_by_user",
+  "scope": "GUI loads; outline, footprints/pads and unrouted connections visually confirmed; not interactive synchronization or manufacturing approval"
+}

@@ -1,0 +1,17 @@
+{
+ "name": "small",
+ "title": "Small test board, top side, seen from above, 40 x 30 mm",
+ "board": "small/small.kicad_pcb",
+ "schematic": "small/small.kicad_sch",
+ "parts": "parts.csv",
+ "library": "library.json",
+ "by_hand": {
+  "J1": "pin header 1x02, 2.54 mm"
+ },
+ "banded": [
+  "D1"
+ ],
+ "pin_aliases": {
+  "RESET": "RST"
+ }
+}

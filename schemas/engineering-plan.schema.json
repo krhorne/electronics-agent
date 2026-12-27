@@ -1,0 +1,1141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "engineering-plan",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "interpretation": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "enum": [
+            "Codex"
+          ]
+        },
+        "method": {
+          "enum": [
+            "codex_authored"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "author",
+        "method",
+        "rationale"
+      ],
+      "additionalProperties": false
+    },
+    "purpose": {
+      "enum": [
+        "assumed_demo",
+        "verified_product"
+      ]
+    },
+    "requirements": {
+      "type": "object",
+      "properties": {
+        "supply": {
+          "type": "object",
+          "properties": {
+            "nominal_v": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "unit": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "verified",
+                    "assumed",
+                    "unknown"
+                  ]
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "status",
+                "evidence_ids",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            },
+            "minimum_v": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "unit": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "verified",
+                    "assumed",
+                    "unknown"
+                  ]
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "status",
+                "evidence_ids",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            },
+            "maximum_v": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "unit": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "verified",
+                    "assumed",
+                    "unknown"
+                  ]
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "status",
+                "evidence_ids",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "nominal_v",
+            "minimum_v",
+            "maximum_v"
+          ],
+          "additionalProperties": false
+        },
+        "current": {
+          "type": "object",
+          "properties": {
+            "target_a": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "unit": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "verified",
+                    "assumed",
+                    "unknown"
+                  ]
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "status",
+                "evidence_ids",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            },
+            "maximum_operating_a": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "unit": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "verified",
+                    "assumed",
+                    "unknown"
+                  ]
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "status",
+                "evidence_ids",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            },
+            "maximum_fault_a": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "unit": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "verified",
+                    "assumed",
+                    "unknown"
+                  ]
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "status",
+                "evidence_ids",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "target_a",
+            "maximum_operating_a",
+            "maximum_fault_a"
+          ],
+          "additionalProperties": false
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pins": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "claim": {
+                "type": "object",
+                "properties": {
+                  "value": {},
+                  "unit": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "verified",
+                      "assumed",
+                      "unknown"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "uncertainty": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "status",
+                  "evidence_ids",
+                  "uncertainty"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "name",
+              "kind",
+              "pins",
+              "claim"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "safety": {
+          "type": "object",
+          "properties": {
+            "low_voltage_only": {
+              "type": "boolean"
+            },
+            "medical_or_life_safety": {
+              "type": "boolean"
+            },
+            "mains_or_battery_charging": {
+              "type": "boolean"
+            },
+            "temperature_c": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "unit": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "verified",
+                    "assumed",
+                    "unknown"
+                  ]
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "status",
+                "evidence_ids",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            },
+            "limits": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "low_voltage_only",
+            "medical_or_life_safety",
+            "mains_or_battery_charging",
+            "temperature_c",
+            "limits"
+          ],
+          "additionalProperties": false
+        },
+        "manufacturing": {
+          "type": "object",
+          "properties": {
+            "board_size_mm": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "copper_layers": {
+              "type": "integer"
+            },
+            "minimum_clearance_mm": {
+              "type": "number"
+            },
+            "release_requested": {
+              "type": "boolean"
+            },
+            "constraints": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "board_size_mm",
+            "copper_layers",
+            "minimum_clearance_mm",
+            "release_requested",
+            "constraints"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "supply",
+        "current",
+        "interfaces",
+        "safety",
+        "manufacturing"
+      ],
+      "additionalProperties": false
+    },
+    "architecture": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "description",
+        "decisions"
+      ],
+      "additionalProperties": false
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "power_connector",
+              "current_limiting_resistor",
+              "indicator_led",
+              "other"
+            ]
+          },
+          "mpn": {
+            "type": "object",
+            "properties": {
+              "value": {},
+              "unit": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "verified",
+                  "assumed",
+                  "unknown"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "uncertainty": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "value",
+              "unit",
+              "status",
+              "evidence_ids",
+              "uncertainty"
+            ],
+            "additionalProperties": false
+          },
+          "datasheet_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pin_functions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "datasheet_pinout": {
+            "type": "object",
+            "properties": {
+              "value": {},
+              "unit": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "verified",
+                  "assumed",
+                  "unknown"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "uncertainty": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "value",
+              "unit",
+              "status",
+              "evidence_ids",
+              "uncertainty"
+            ],
+            "additionalProperties": false
+          },
+          "ratings": {
+            "type": "object",
+            "properties": {
+              "maximum_voltage_v": {
+                "type": "object",
+                "properties": {
+                  "value": {},
+                  "unit": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "verified",
+                      "assumed",
+                      "unknown"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "uncertainty": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "status",
+                  "evidence_ids",
+                  "uncertainty"
+                ],
+                "additionalProperties": false
+              },
+              "maximum_current_a": {
+                "type": "object",
+                "properties": {
+                  "value": {},
+                  "unit": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "verified",
+                      "assumed",
+                      "unknown"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "uncertainty": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "status",
+                  "evidence_ids",
+                  "uncertainty"
+                ],
+                "additionalProperties": false
+              },
+              "rated_power_w": {
+                "type": "object",
+                "properties": {
+                  "value": {},
+                  "unit": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "verified",
+                      "assumed",
+                      "unknown"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "uncertainty": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "status",
+                  "evidence_ids",
+                  "uncertainty"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "maximum_voltage_v",
+              "maximum_current_a",
+              "rated_power_w"
+            ],
+            "additionalProperties": false
+          },
+          "package_dimensions_mm": {
+            "type": "object",
+            "properties": {
+              "value": {},
+              "unit": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "verified",
+                  "assumed",
+                  "unknown"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "uncertainty": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "value",
+              "unit",
+              "status",
+              "evidence_ids",
+              "uncertainty"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "reference",
+          "role",
+          "mpn",
+          "datasheet_id",
+          "pin_functions",
+          "datasheet_pinout",
+          "ratings",
+          "package_dimensions_mm"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "circuit": {
+      "type": "object"
+    },
+    "pcb": {
+      "type": "object"
+    },
+    "routing": {
+      "type": "object"
+    },
+    "led_calculation": {
+      "type": "object",
+      "properties": {
+        "resistor_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "led_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resistance_ohm": {
+          "type": "object",
+          "properties": {
+            "value": {},
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "assumed",
+                "unknown"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "uncertainty": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "status",
+            "evidence_ids",
+            "uncertainty"
+          ],
+          "additionalProperties": false
+        },
+        "resistor_tolerance_fraction": {
+          "type": "object",
+          "properties": {
+            "value": {},
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "assumed",
+                "unknown"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "uncertainty": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "status",
+            "evidence_ids",
+            "uncertainty"
+          ],
+          "additionalProperties": false
+        },
+        "led_vf_nominal_v": {
+          "type": "object",
+          "properties": {
+            "value": {},
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "assumed",
+                "unknown"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "uncertainty": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "status",
+            "evidence_ids",
+            "uncertainty"
+          ],
+          "additionalProperties": false
+        },
+        "led_vf_minimum_v": {
+          "type": "object",
+          "properties": {
+            "value": {},
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "assumed",
+                "unknown"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "uncertainty": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "status",
+            "evidence_ids",
+            "uncertainty"
+          ],
+          "additionalProperties": false
+        },
+        "led_vf_maximum_v": {
+          "type": "object",
+          "properties": {
+            "value": {},
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "assumed",
+                "unknown"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "uncertainty": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "status",
+            "evidence_ids",
+            "uncertainty"
+          ],
+          "additionalProperties": false
+        },
+        "resistor_power_requirement_w": {
+          "type": "object",
+          "properties": {
+            "value": {},
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "assumed",
+                "unknown"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "uncertainty": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "status",
+            "evidence_ids",
+            "uncertainty"
+          ],
+          "additionalProperties": false
+        },
+        "derating_fraction": {
+          "type": "object",
+          "properties": {
+            "value": {},
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "assumed",
+                "unknown"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "uncertainty": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "status",
+            "evidence_ids",
+            "uncertainty"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "resistor_reference",
+        "led_reference",
+        "resistance_ohm",
+        "resistor_tolerance_fraction",
+        "led_vf_nominal_v",
+        "led_vf_minimum_v",
+        "led_vf_maximum_v",
+        "resistor_power_requirement_w",
+        "derating_fraction"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "engineering_assumption",
+              "user_statement",
+              "manufacturer_datasheet"
+            ]
+          },
+          "uri": {
+            "type": "string",
+            "minLength": 1
+          },
+          "locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewed_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "local_file": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mpn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "uri",
+          "locator",
+          "summary",
+          "reviewed_by",
+          "local_file",
+          "sha256",
+          "mpn"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "issue": {
+            "type": "string",
+            "minLength": 1
+          },
+          "blocks_generation": {
+            "type": "boolean"
+          },
+          "resolution": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "issue",
+          "blocks_generation",
+          "resolution"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "plan_id",
+    "prompt",
+    "interpretation",
+    "purpose",
+    "requirements",
+    "architecture",
+    "components",
+    "circuit",
+    "pcb",
+    "routing",
+    "led_calculation",
+    "evidence",
+    "unresolved"
+  ],
+  "additionalProperties": false
+}

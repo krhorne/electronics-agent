@@ -1,0 +1,103 @@
+{
+  "specification": {
+    "path": "C:\\ElectronicsAgent\\projects\\led_test\\circuit.json",
+    "bytes": 1265,
+    "sha256": "54afdb8805443c3e8dbf8bc3f76646b1d24160bdd523d80756051b052f1dc146"
+  },
+  "schematic": {
+    "path": "C:\\ElectronicsAgent\\projects\\led_test\\revisions\\led_test_r2.kicad_sch",
+    "bytes": 15002,
+    "sha256": "c23b93f0f2f9450b1c315199d29607a914b34fad92748b65cd2702860b08d139"
+  },
+  "kicad_version": "10.0.8",
+  "gui_compatibility": "pending_manual_open_confirmation",
+  "symbols": [
+    {
+      "reference": "J1",
+      "library_id": "Connector_Generic:Conn_01x02",
+      "source": {
+        "path": "C:\\Program Files\\KiCad\\10.0\\share\\kicad\\symbols\\Connector_Generic.kicad_sym",
+        "bytes": 7299661,
+        "sha256": "1ae3b346fe1c4e874fecb72abc7df4e94a253780db183439dbfefc4e2ff3a0be"
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "name": "Pin_1",
+          "electrical_type": "passive",
+          "x": -5.08,
+          "y": 0.0,
+          "angle": 0,
+          "hidden": false
+        },
+        "2": {
+          "number": "2",
+          "name": "Pin_2",
+          "electrical_type": "passive",
+          "x": -5.08,
+          "y": -2.54,
+          "angle": 0,
+          "hidden": false
+        }
+      }
+    },
+    {
+      "reference": "R1",
+      "library_id": "Device:R",
+      "source": {
+        "path": "C:\\Program Files\\KiCad\\10.0\\share\\kicad\\symbols\\Device.kicad_sym",
+        "bytes": 2582444,
+        "sha256": "beff265799f83e87b41fde2d56a384e48c191e66bfbb3b06e404501cfd3fc149"
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "name": "",
+          "electrical_type": "passive",
+          "x": 0.0,
+          "y": 3.81,
+          "angle": 270,
+          "hidden": false
+        },
+        "2": {
+          "number": "2",
+          "name": "",
+          "electrical_type": "passive",
+          "x": 0.0,
+          "y": -3.81,
+          "angle": 90,
+          "hidden": false
+        }
+      }
+    },
+    {
+      "reference": "D1",
+      "library_id": "Device:LED",
+      "source": {
+        "path": "C:\\Program Files\\KiCad\\10.0\\share\\kicad\\symbols\\Device.kicad_sym",
+        "bytes": 2582444,
+        "sha256": "beff265799f83e87b41fde2d56a384e48c191e66bfbb3b06e404501cfd3fc149"
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "name": "K",
+          "electrical_type": "passive",
+          "x": -3.81,
+          "y": 0.0,
+          "angle": 0,
+          "hidden": false
+        },
+        "2": {
+          "number": "2",
+          "name": "A",
+          "electrical_type": "passive",
+          "x": 3.81,
+          "y": 0.0,
+          "angle": 180,
+          "hidden": false
+        }
+      }
+    }
+  ]
+}

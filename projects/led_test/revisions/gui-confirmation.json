@@ -1,0 +1,13 @@
+{
+  "type": "manual_confirmation",
+  "source": "user_reported_manual_open",
+  "recorded_time_utc": "2026-11-11T02:50:20.126424+00:00",
+  "schematic": {
+    "path": "C:\\ElectronicsAgent\\projects\\led_test\\revisions\\led_test_r2.kicad_sch",
+    "bytes": 15002,
+    "sha256": "c23b93f0f2f9450b1c315199d29607a914b34fad92748b65cd2702860b08d139"
+  },
+  "statement": "Checked \u2014 banner gone and R1 text is clear",
+  "gui_compatibility": "confirmed_by_user",
+  "scope": "Manual GUI open and reported symbol/label appearance for this file hash"
+}

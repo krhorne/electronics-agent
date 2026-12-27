@@ -1,0 +1,141 @@
+{
+  "source_log": "C:\\ElectronicsAgent\\logs\\development.jsonl",
+  "test_run_time_utc": "2026-11-11T02:49:07.178990+00:00",
+  "argv": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_schematic.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "test_count": 24,
+  "test_duration_seconds": 20.639,
+  "tests": [
+    {
+      "method": "test_current_format_and_resistor_field_clearance",
+      "class": "test_schematic.GeneratedSchematicTests.test_current_format_and_resistor_field_clearance",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_existing_schematic_never_overwritten",
+      "class": "test_schematic.GeneratedSchematicTests.test_existing_schematic_never_overwritten",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_inherited_symbol_generated_erc_and_netlist",
+      "class": "test_schematic.GeneratedSchematicTests.test_inherited_symbol_generated_erc_and_netlist",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_public_cli_verify",
+      "class": "test_schematic.GeneratedSchematicTests.test_public_cli_verify",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_real_erc_zero_findings",
+      "class": "test_schematic.GeneratedSchematicTests.test_real_erc_zero_findings",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_real_netlist_matches_spec",
+      "class": "test_schematic.GeneratedSchematicTests.test_real_netlist_matches_spec",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_tampered_netlist_missing_swapped_extra_and_duplicate_pins",
+      "class": "test_schematic.GeneratedSchematicTests.test_tampered_netlist_missing_swapped_extra_and_duplicate_pins",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_uuid_library_embedding_and_instance_paths",
+      "class": "test_schematic.GeneratedSchematicTests.test_uuid_library_embedding_and_instance_paths",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_malformed_sexpressions_rejected",
+      "class": "test_schematic.SExpressionTests.test_malformed_sexpressions_rejected",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_roundtrip_quotes_unicode_and_backslashes",
+      "class": "test_schematic.SExpressionTests.test_roundtrip_quotes_unicode_and_backslashes",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_duplicate_references_and_nets",
+      "class": "test_schematic.SpecificationTests.test_duplicate_references_and_nets",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_inherited_installed_symbol_resolution",
+      "class": "test_schematic.SpecificationTests.test_inherited_installed_symbol_resolution",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_installed_symbols_and_pin_electrical_types",
+      "class": "test_schematic.SpecificationTests.test_installed_symbols_and_pin_electrical_types",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_invalid_generation_does_not_create_output",
+      "class": "test_schematic.SpecificationTests.test_invalid_generation_does_not_create_output",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_invalid_pin_number",
+      "class": "test_schematic.SpecificationTests.test_invalid_pin_number",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_invalid_symbol_ids",
+      "class": "test_schematic.SpecificationTests.test_invalid_symbol_ids",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_led_requirement_calculations",
+      "class": "test_schematic.SpecificationTests.test_led_requirement_calculations",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_malformed_component_fields",
+      "class": "test_schematic.SpecificationTests.test_malformed_component_fields",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_malformed_json_duplicate_keys_and_nonfinite_values",
+      "class": "test_schematic.SpecificationTests.test_malformed_json_duplicate_keys_and_nonfinite_values",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_malformed_structures",
+      "class": "test_schematic.SpecificationTests.test_malformed_structures",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_missing_pin_connection",
+      "class": "test_schematic.SpecificationTests.test_missing_pin_connection",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_multiunit_symbol_rejected_explicitly",
+      "class": "test_schematic.SpecificationTests.test_multiunit_symbol_rejected_explicitly",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_single_endpoint_net_rejected",
+      "class": "test_schematic.SpecificationTests.test_single_endpoint_net_rejected",
+      "observed_status": "ok"
+    },
+    {
+      "method": "test_undeclared_and_unused_nets",
+      "class": "test_schematic.SpecificationTests.test_undeclared_and_unused_nets",
+      "observed_status": "ok"
+    }
+  ],
+  "raw_output": "test_current_format_and_resistor_field_clearance (test_schematic.GeneratedSchematicTests.test_current_format_and_resistor_field_clearance) ... ok\ntest_existing_schematic_never_overwritten (test_schematic.GeneratedSchematicTests.test_existing_schematic_never_overwritten) ... ok\ntest_inherited_symbol_generated_erc_and_netlist (test_schematic.GeneratedSchematicTests.test_inherited_symbol_generated_erc_and_netlist) ... ok\ntest_public_cli_verify (test_schematic.GeneratedSchematicTests.test_public_cli_verify) ... ok\ntest_real_erc_zero_findings (test_schematic.GeneratedSchematicTests.test_real_erc_zero_findings) ... ok\ntest_real_netlist_matches_spec (test_schematic.GeneratedSchematicTests.test_real_netlist_matches_spec) ... ok\ntest_tampered_netlist_missing_swapped_extra_and_duplicate_pins (test_schematic.GeneratedSchematicTests.test_tampered_netlist_missing_swapped_extra_and_duplicate_pins) ... ok\ntest_uuid_library_embedding_and_instance_paths (test_schematic.GeneratedSchematicTests.test_uuid_library_embedding_and_instance_paths) ... ok\ntest_malformed_sexpressions_rejected (test_schematic.SExpressionTests.test_malformed_sexpressions_rejected) ... ok\ntest_roundtrip_quotes_unicode_and_backslashes (test_schematic.SExpressionTests.test_roundtrip_quotes_unicode_and_backslashes) ... ok\ntest_duplicate_references_and_nets (test_schematic.SpecificationTests.test_duplicate_references_and_nets) ... ok\ntest_inherited_installed_symbol_resolution (test_schematic.SpecificationTests.test_inherited_installed_symbol_resolution) ... ok\ntest_installed_symbols_and_pin_electrical_types (test_schematic.SpecificationTests.test_installed_symbols_and_pin_electrical_types) ... ok\ntest_invalid_generation_does_not_create_output (test_schematic.SpecificationTests.test_invalid_generation_does_not_create_output) ... ok\ntest_invalid_pin_number (test_schematic.SpecificationTests.test_invalid_pin_number) ... ok\ntest_invalid_symbol_ids (test_schematic.SpecificationTests.test_invalid_symbol_ids) ... ok\ntest_led_requirement_calculations (test_schematic.SpecificationTests.test_led_requirement_calculations) ... ok\ntest_malformed_component_fields (test_schematic.SpecificationTests.test_malformed_component_fields) ... ok\ntest_malformed_json_duplicate_keys_and_nonfinite_values (test_schematic.SpecificationTests.test_malformed_json_duplicate_keys_and_nonfinite_values) ... ok\ntest_malformed_structures (test_schematic.SpecificationTests.test_malformed_structures) ... ok\ntest_missing_pin_connection (test_schematic.SpecificationTests.test_missing_pin_connection) ... ok\ntest_multiunit_symbol_rejected_explicitly (test_schematic.SpecificationTests.test_multiunit_symbol_rejected_explicitly) ... ok\ntest_single_endpoint_net_rejected (test_schematic.SpecificationTests.test_single_endpoint_net_rejected) ... ok\ntest_undeclared_and_unused_nets (test_schematic.SpecificationTests.test_undeclared_and_unused_nets) ... ok\n\n----------------------------------------------------------------------\nRan 24 tests in 20.639s\n\nOK\n"
+}

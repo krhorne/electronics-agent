@@ -1,0 +1,753 @@
+{
+  "runs": [
+    {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 1,
+      "time_utc": "2026-11-11T03:41:33.918965+00:00",
+      "count": 63,
+      "seconds": 74.638,
+      "methods": [
+        {
+          "method": "test_bom_real",
+          "class": "test_kicad.InstalledKiCadTests.test_bom_real",
+          "status": "ok"
+        },
+        {
+          "method": "test_drc_real",
+          "class": "test_kicad.InstalledKiCadTests.test_drc_real",
+          "status": "ok"
+        },
+        {
+          "method": "test_drill_real",
+          "class": "test_kicad.InstalledKiCadTests.test_drill_real",
+          "status": "ok"
+        },
+        {
+          "method": "test_erc_real",
+          "class": "test_kicad.InstalledKiCadTests.test_erc_real",
+          "status": "ok"
+        },
+        {
+          "method": "test_existing_output_refused",
+          "class": "test_kicad.InstalledKiCadTests.test_existing_output_refused",
+          "status": "ok"
+        },
+        {
+          "method": "test_gerbers_real",
+          "class": "test_kicad.InstalledKiCadTests.test_gerbers_real",
+          "status": "ok"
+        },
+        {
+          "method": "test_installed_version_and_help",
+          "class": "test_kicad.InstalledKiCadTests.test_installed_version_and_help",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_native_input_fails_real_cli",
+          "class": "test_kicad.InstalledKiCadTests.test_invalid_native_input_fails_real_cli",
+          "status": "ok"
+        },
+        {
+          "method": "test_missing_input_logs_validation_failure",
+          "class": "test_kicad.InstalledKiCadTests.test_missing_input_logs_validation_failure",
+          "status": "ok"
+        },
+        {
+          "method": "test_actual_failed_command_recorded",
+          "class": "test_kicad.RunnerTests.test_actual_failed_command_recorded",
+          "status": "ok"
+        },
+        {
+          "method": "test_bad_override_does_not_fall_back",
+          "class": "test_kicad.RunnerTests.test_bad_override_does_not_fall_back",
+          "status": "ok"
+        },
+        {
+          "method": "test_missing_executable_recorded",
+          "class": "test_kicad.RunnerTests.test_missing_executable_recorded",
+          "status": "ok"
+        },
+        {
+          "method": "test_timeout_recorded_without_fabricated_exit_code",
+          "class": "test_kicad.RunnerTests.test_timeout_recorded_without_fabricated_exit_code",
+          "status": "ok"
+        },
+        {
+          "method": "test_unsupported_version_rejected_mock",
+          "class": "test_kicad.RunnerTests.test_unsupported_version_rejected_mock",
+          "status": "ok"
+        },
+        {
+          "method": "test_bad_dimensions_layers_and_placement",
+          "class": "test_pcb.PCBStage1Tests.test_bad_dimensions_layers_and_placement",
+          "status": "ok"
+        },
+        {
+          "method": "test_drc_expected_unconnected_classification",
+          "class": "test_pcb.PCBStage1Tests.test_drc_expected_unconnected_classification",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_footprint_and_pad_numbering",
+          "class": "test_pcb.PCBStage1Tests.test_invalid_footprint_and_pad_numbering",
+          "status": "ok"
+        },
+        {
+          "method": "test_missing_outline_segment_rejected",
+          "class": "test_pcb.PCBStage1Tests.test_missing_outline_segment_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_native_parity_alone_does_not_prove_uuid_linkage",
+          "class": "test_pcb.PCBStage1Tests.test_native_parity_alone_does_not_prove_uuid_linkage",
+          "status": "ok"
+        },
+        {
+          "method": "test_native_uuid_lookup_rejects_bad_path_despite_matching_refs_nets",
+          "class": "test_pcb.PCBStage1Tests.test_native_uuid_lookup_rejects_bad_path_despite_matching_refs_nets",
+          "status": "ok"
+        },
+        {
+          "method": "test_originals_preserved_and_output_overwrite_refused",
+          "class": "test_pcb.PCBStage1Tests.test_originals_preserved_and_output_overwrite_refused",
+          "status": "ok"
+        },
+        {
+          "method": "test_overlap_and_board_edge_rejected_before_save",
+          "class": "test_pcb.PCBStage1Tests.test_overlap_and_board_edge_rejected_before_save",
+          "status": "ok"
+        },
+        {
+          "method": "test_real_two_layer_outline_endpoints_and_linkage",
+          "class": "test_pcb.PCBStage1Tests.test_real_two_layer_outline_endpoints_and_linkage",
+          "status": "ok"
+        },
+        {
+          "method": "test_repeat_placement_geometry_and_nets_are_deterministic",
+          "class": "test_pcb.PCBStage1Tests.test_repeat_placement_geometry_and_nets_are_deterministic",
+          "status": "ok"
+        },
+        {
+          "method": "test_staged_schematic_keeps_original_symbol_ids",
+          "class": "test_pcb.PCBStage1Tests.test_staged_schematic_keeps_original_symbol_ids",
+          "status": "ok"
+        },
+        {
+          "method": "test_wrong_pad_map_and_explicit_nets_rejected",
+          "class": "test_pcb.PCBStage1Tests.test_wrong_pad_map_and_explicit_nets_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_wrong_pad_net_number_and_copper_rejected",
+          "class": "test_pcb.PCBStage1Tests.test_wrong_pad_net_number_and_copper_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_deleted_segment_is_physically_disconnected_despite_matching_names",
+          "class": "test_routing.RoutingTests.test_deleted_segment_is_physically_disconnected_despite_matching_names",
+          "status": "ok"
+        },
+        {
+          "method": "test_deterministic_routes_from_actual_pad_geometry",
+          "class": "test_routing.RoutingTests.test_deterministic_routes_from_actual_pad_geometry",
+          "status": "ok"
+        },
+        {
+          "method": "test_existing_foreign_tracks_are_obstacles",
+          "class": "test_routing.RoutingTests.test_existing_foreign_tracks_are_obstacles",
+          "status": "ok"
+        },
+        {
+          "method": "test_existing_output_refused_without_writing_failure_into_it",
+          "class": "test_routing.RoutingTests.test_existing_output_refused_without_writing_failure_into_it",
+          "status": "ok"
+        },
+        {
+          "method": "test_impossible_route_rolls_back_without_published_pcb",
+          "class": "test_routing.RoutingTests.test_impossible_route_rolls_back_without_published_pcb",
+          "status": "ok"
+        },
+        {
+          "method": "test_insufficient_native_clearance_and_width_rejected",
+          "class": "test_routing.RoutingTests.test_insufficient_native_clearance_and_width_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_settings_and_unsupported_geometry_fail_closed",
+          "class": "test_routing.RoutingTests.test_invalid_settings_and_unsupported_geometry_fail_closed",
+          "status": "ok"
+        },
+        {
+          "method": "test_native_identity_and_original_delivery_preserved",
+          "class": "test_routing.RoutingTests.test_native_identity_and_original_delivery_preserved",
+          "status": "ok"
+        },
+        {
+          "method": "test_real_route_detours_around_keepout",
+          "class": "test_routing.RoutingTests.test_real_route_detours_around_keepout",
+          "status": "ok"
+        },
+        {
+          "method": "test_track_island_inside_drill_is_not_copper_contact",
+          "class": "test_routing.RoutingTests.test_track_island_inside_drill_is_not_copper_contact",
+          "status": "FAIL"
+        },
+        {
+          "method": "test_valid_routing_drc_and_physical_connectivity",
+          "class": "test_routing.RoutingTests.test_valid_routing_drc_and_physical_connectivity",
+          "status": "ok"
+        },
+        {
+          "method": "test_wrong_net_physical_short_rejected_by_checker_and_kicad",
+          "class": "test_routing.RoutingTests.test_wrong_net_physical_short_rejected_by_checker_and_kicad",
+          "status": "ok"
+        },
+        {
+          "method": "test_current_format_and_resistor_field_clearance",
+          "class": "test_schematic.GeneratedSchematicTests.test_current_format_and_resistor_field_clearance",
+          "status": "ok"
+        },
+        {
+          "method": "test_existing_schematic_never_overwritten",
+          "class": "test_schematic.GeneratedSchematicTests.test_existing_schematic_never_overwritten",
+          "status": "ok"
+        },
+        {
+          "method": "test_inherited_symbol_generated_erc_and_netlist",
+          "class": "test_schematic.GeneratedSchematicTests.test_inherited_symbol_generated_erc_and_netlist",
+          "status": "ok"
+        },
+        {
+          "method": "test_public_cli_verify",
+          "class": "test_schematic.GeneratedSchematicTests.test_public_cli_verify",
+          "status": "ok"
+        },
+        {
+          "method": "test_real_erc_zero_findings",
+          "class": "test_schematic.GeneratedSchematicTests.test_real_erc_zero_findings",
+          "status": "ok"
+        },
+        {
+          "method": "test_real_netlist_matches_spec",
+          "class": "test_schematic.GeneratedSchematicTests.test_real_netlist_matches_spec",
+          "status": "ok"
+        },
+        {
+          "method": "test_tampered_netlist_missing_swapped_extra_and_duplicate_pins",
+          "class": "test_schematic.GeneratedSchematicTests.test_tampered_netlist_missing_swapped_extra_and_duplicate_pins",
+          "status": "ok"
+        },
+        {
+          "method": "test_uuid_library_embedding_and_instance_paths",
+          "class": "test_schematic.GeneratedSchematicTests.test_uuid_library_embedding_and_instance_paths",
+          "status": "ok"
+        },
+        {
+          "method": "test_malformed_sexpressions_rejected",
+          "class": "test_schematic.SExpressionTests.test_malformed_sexpressions_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_roundtrip_quotes_unicode_and_backslashes",
+          "class": "test_schematic.SExpressionTests.test_roundtrip_quotes_unicode_and_backslashes",
+          "status": "ok"
+        },
+        {
+          "method": "test_duplicate_references_and_nets",
+          "class": "test_schematic.SpecificationTests.test_duplicate_references_and_nets",
+          "status": "ok"
+        },
+        {
+          "method": "test_inherited_installed_symbol_resolution",
+          "class": "test_schematic.SpecificationTests.test_inherited_installed_symbol_resolution",
+          "status": "ok"
+        },
+        {
+          "method": "test_installed_symbols_and_pin_electrical_types",
+          "class": "test_schematic.SpecificationTests.test_installed_symbols_and_pin_electrical_types",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_generation_does_not_create_output",
+          "class": "test_schematic.SpecificationTests.test_invalid_generation_does_not_create_output",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_pin_number",
+          "class": "test_schematic.SpecificationTests.test_invalid_pin_number",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_symbol_ids",
+          "class": "test_schematic.SpecificationTests.test_invalid_symbol_ids",
+          "status": "ok"
+        },
+        {
+          "method": "test_led_requirement_calculations",
+          "class": "test_schematic.SpecificationTests.test_led_requirement_calculations",
+          "status": "ok"
+        },
+        {
+          "method": "test_malformed_component_fields",
+          "class": "test_schematic.SpecificationTests.test_malformed_component_fields",
+          "status": "ok"
+        },
+        {
+          "method": "test_malformed_json_duplicate_keys_and_nonfinite_values",
+          "class": "test_schematic.SpecificationTests.test_malformed_json_duplicate_keys_and_nonfinite_values",
+          "status": "ok"
+        },
+        {
+          "method": "test_malformed_structures",
+          "class": "test_schematic.SpecificationTests.test_malformed_structures",
+          "status": "ok"
+        },
+        {
+          "method": "test_missing_pin_connection",
+          "class": "test_schematic.SpecificationTests.test_missing_pin_connection",
+          "status": "ok"
+        },
+        {
+          "method": "test_multiunit_symbol_rejected_explicitly",
+          "class": "test_schematic.SpecificationTests.test_multiunit_symbol_rejected_explicitly",
+          "status": "ok"
+        },
+        {
+          "method": "test_single_endpoint_net_rejected",
+          "class": "test_schematic.SpecificationTests.test_single_endpoint_net_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_undeclared_and_unused_nets",
+          "class": "test_schematic.SpecificationTests.test_undeclared_and_unused_nets",
+          "status": "ok"
+        }
+      ],
+      "raw_output": "test_bom_real (test_kicad.InstalledKiCadTests.test_bom_real) ... ok\ntest_drc_real (test_kicad.InstalledKiCadTests.test_drc_real) ... ok\ntest_drill_real (test_kicad.InstalledKiCadTests.test_drill_real) ... ok\ntest_erc_real (test_kicad.InstalledKiCadTests.test_erc_real) ... ok\ntest_existing_output_refused (test_kicad.InstalledKiCadTests.test_existing_output_refused) ... ok\ntest_gerbers_real (test_kicad.InstalledKiCadTests.test_gerbers_real) ... ok\ntest_installed_version_and_help (test_kicad.InstalledKiCadTests.test_installed_version_and_help) ... ok\ntest_invalid_native_input_fails_real_cli (test_kicad.InstalledKiCadTests.test_invalid_native_input_fails_real_cli) ... ok\ntest_missing_input_logs_validation_failure (test_kicad.InstalledKiCadTests.test_missing_input_logs_validation_failure) ... ok\ntest_actual_failed_command_recorded (test_kicad.RunnerTests.test_actual_failed_command_recorded) ... ok\ntest_bad_override_does_not_fall_back (test_kicad.RunnerTests.test_bad_override_does_not_fall_back) ... ok\ntest_missing_executable_recorded (test_kicad.RunnerTests.test_missing_executable_recorded) ... ok\ntest_timeout_recorded_without_fabricated_exit_code (test_kicad.RunnerTests.test_timeout_recorded_without_fabricated_exit_code) ... ok\ntest_unsupported_version_rejected_mock (test_kicad.RunnerTests.test_unsupported_version_rejected_mock) ... ok\ntest_bad_dimensions_layers_and_placement (test_pcb.PCBStage1Tests.test_bad_dimensions_layers_and_placement) ... ok\ntest_drc_expected_unconnected_classification (test_pcb.PCBStage1Tests.test_drc_expected_unconnected_classification) ... ok\ntest_invalid_footprint_and_pad_numbering (test_pcb.PCBStage1Tests.test_invalid_footprint_and_pad_numbering) ... ok\ntest_missing_outline_segment_rejected (test_pcb.PCBStage1Tests.test_missing_outline_segment_rejected) ... ok\ntest_native_parity_alone_does_not_prove_uuid_linkage (test_pcb.PCBStage1Tests.test_native_parity_alone_does_not_prove_uuid_linkage) ... ok\ntest_native_uuid_lookup_rejects_bad_path_despite_matching_refs_nets (test_pcb.PCBStage1Tests.test_native_uuid_lookup_rejects_bad_path_despite_matching_refs_nets) ... ok\ntest_originals_preserved_and_output_overwrite_refused (test_pcb.PCBStage1Tests.test_originals_preserved_and_output_overwrite_refused) ... ok\ntest_overlap_and_board_edge_rejected_before_save (test_pcb.PCBStage1Tests.test_overlap_and_board_edge_rejected_before_save) ... ok\ntest_real_two_layer_outline_endpoints_and_linkage (test_pcb.PCBStage1Tests.test_real_two_layer_outline_endpoints_and_linkage) ... ok\ntest_repeat_placement_geometry_and_nets_are_deterministic (test_pcb.PCBStage1Tests.test_repeat_placement_geometry_and_nets_are_deterministic) ... ok\ntest_staged_schematic_keeps_original_symbol_ids (test_pcb.PCBStage1Tests.test_staged_schematic_keeps_original_symbol_ids) ... ok\ntest_wrong_pad_map_and_explicit_nets_rejected (test_pcb.PCBStage1Tests.test_wrong_pad_map_and_explicit_nets_rejected) ... ok\ntest_wrong_pad_net_number_and_copper_rejected (test_pcb.PCBStage1Tests.test_wrong_pad_net_number_and_copper_rejected) ... ok\ntest_deleted_segment_is_physically_disconnected_despite_matching_names (test_routing.RoutingTests.test_deleted_segment_is_physically_disconnected_despite_matching_names) ... ok\ntest_deterministic_routes_from_actual_pad_geometry (test_routing.RoutingTests.test_deterministic_routes_from_actual_pad_geometry) ... ok\ntest_existing_foreign_tracks_are_obstacles (test_routing.RoutingTests.test_existing_foreign_tracks_are_obstacles) ... ok\ntest_existing_output_refused_without_writing_failure_into_it (test_routing.RoutingTests.test_existing_output_refused_without_writing_failure_into_it) ... ok\ntest_impossible_route_rolls_back_without_published_pcb (test_routing.RoutingTests.test_impossible_route_rolls_back_without_published_pcb) ... ok\ntest_insufficient_native_clearance_and_width_rejected (test_routing.RoutingTests.test_insufficient_native_clearance_and_width_rejected) ... ok\ntest_invalid_settings_and_unsupported_geometry_fail_closed (test_routing.RoutingTests.test_invalid_settings_and_unsupported_geometry_fail_closed) ... ok\ntest_native_identity_and_original_delivery_preserved (test_routing.RoutingTests.test_native_identity_and_original_delivery_preserved) ... ok\ntest_real_route_detours_around_keepout (test_routing.RoutingTests.test_real_route_detours_around_keepout) ... ok\ntest_track_island_inside_drill_is_not_copper_contact (test_routing.RoutingTests.test_track_island_inside_drill_is_not_copper_contact) ... FAIL\ntest_valid_routing_drc_and_physical_connectivity (test_routing.RoutingTests.test_valid_routing_drc_and_physical_connectivity) ... ok\ntest_wrong_net_physical_short_rejected_by_checker_and_kicad (test_routing.RoutingTests.test_wrong_net_physical_short_rejected_by_checker_and_kicad) ... ok\ntest_current_format_and_resistor_field_clearance (test_schematic.GeneratedSchematicTests.test_current_format_and_resistor_field_clearance) ... ok\ntest_existing_schematic_never_overwritten (test_schematic.GeneratedSchematicTests.test_existing_schematic_never_overwritten) ... ok\ntest_inherited_symbol_generated_erc_and_netlist (test_schematic.GeneratedSchematicTests.test_inherited_symbol_generated_erc_and_netlist) ... ok\ntest_public_cli_verify (test_schematic.GeneratedSchematicTests.test_public_cli_verify) ... ok\ntest_real_erc_zero_findings (test_schematic.GeneratedSchematicTests.test_real_erc_zero_findings) ... ok\ntest_real_netlist_matches_spec (test_schematic.GeneratedSchematicTests.test_real_netlist_matches_spec) ... ok\ntest_tampered_netlist_missing_swapped_extra_and_duplicate_pins (test_schematic.GeneratedSchematicTests.test_tampered_netlist_missing_swapped_extra_and_duplicate_pins) ... ok\ntest_uuid_library_embedding_and_instance_paths (test_schematic.GeneratedSchematicTests.test_uuid_library_embedding_and_instance_paths) ... ok\ntest_malformed_sexpressions_rejected (test_schematic.SExpressionTests.test_malformed_sexpressions_rejected) ... ok\ntest_roundtrip_quotes_unicode_and_backslashes (test_schematic.SExpressionTests.test_roundtrip_quotes_unicode_and_backslashes) ... ok\ntest_duplicate_references_and_nets (test_schematic.SpecificationTests.test_duplicate_references_and_nets) ... ok\ntest_inherited_installed_symbol_resolution (test_schematic.SpecificationTests.test_inherited_installed_symbol_resolution) ... ok\ntest_installed_symbols_and_pin_electrical_types (test_schematic.SpecificationTests.test_installed_symbols_and_pin_electrical_types) ... ok\ntest_invalid_generation_does_not_create_output (test_schematic.SpecificationTests.test_invalid_generation_does_not_create_output) ... ok\ntest_invalid_pin_number (test_schematic.SpecificationTests.test_invalid_pin_number) ... ok\ntest_invalid_symbol_ids (test_schematic.SpecificationTests.test_invalid_symbol_ids) ... ok\ntest_led_requirement_calculations (test_schematic.SpecificationTests.test_led_requirement_calculations) ... ok\ntest_malformed_component_fields (test_schematic.SpecificationTests.test_malformed_component_fields) ... ok\ntest_malformed_json_duplicate_keys_and_nonfinite_values (test_schematic.SpecificationTests.test_malformed_json_duplicate_keys_and_nonfinite_values) ... ok\ntest_malformed_structures (test_schematic.SpecificationTests.test_malformed_structures) ... ok\ntest_missing_pin_connection (test_schematic.SpecificationTests.test_missing_pin_connection) ... ok\ntest_multiunit_symbol_rejected_explicitly (test_schematic.SpecificationTests.test_multiunit_symbol_rejected_explicitly) ... ok\ntest_single_endpoint_net_rejected (test_schematic.SpecificationTests.test_single_endpoint_net_rejected) ... ok\ntest_undeclared_and_unused_nets (test_schematic.SpecificationTests.test_undeclared_and_unused_nets) ... ok\n\n======================================================================\nFAIL: test_track_island_inside_drill_is_not_copper_contact (test_routing.RoutingTests.test_track_island_inside_drill_is_not_copper_contact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\ElectronicsAgent\\tests\\test_routing.py\", line 161, in test_track_island_inside_drill_is_not_copper_contact\n    with self.assertRaisesRegex(ValueError,\"Disconnected physical copper\"):\n         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 63 tests in 74.638s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "time_utc": "2026-11-11T03:43:27.850416+00:00",
+      "count": 63,
+      "seconds": 68.213,
+      "methods": [
+        {
+          "method": "test_bom_real",
+          "class": "test_kicad.InstalledKiCadTests.test_bom_real",
+          "status": "ok"
+        },
+        {
+          "method": "test_drc_real",
+          "class": "test_kicad.InstalledKiCadTests.test_drc_real",
+          "status": "ok"
+        },
+        {
+          "method": "test_drill_real",
+          "class": "test_kicad.InstalledKiCadTests.test_drill_real",
+          "status": "ok"
+        },
+        {
+          "method": "test_erc_real",
+          "class": "test_kicad.InstalledKiCadTests.test_erc_real",
+          "status": "ok"
+        },
+        {
+          "method": "test_existing_output_refused",
+          "class": "test_kicad.InstalledKiCadTests.test_existing_output_refused",
+          "status": "ok"
+        },
+        {
+          "method": "test_gerbers_real",
+          "class": "test_kicad.InstalledKiCadTests.test_gerbers_real",
+          "status": "ok"
+        },
+        {
+          "method": "test_installed_version_and_help",
+          "class": "test_kicad.InstalledKiCadTests.test_installed_version_and_help",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_native_input_fails_real_cli",
+          "class": "test_kicad.InstalledKiCadTests.test_invalid_native_input_fails_real_cli",
+          "status": "ok"
+        },
+        {
+          "method": "test_missing_input_logs_validation_failure",
+          "class": "test_kicad.InstalledKiCadTests.test_missing_input_logs_validation_failure",
+          "status": "ok"
+        },
+        {
+          "method": "test_actual_failed_command_recorded",
+          "class": "test_kicad.RunnerTests.test_actual_failed_command_recorded",
+          "status": "ok"
+        },
+        {
+          "method": "test_bad_override_does_not_fall_back",
+          "class": "test_kicad.RunnerTests.test_bad_override_does_not_fall_back",
+          "status": "ok"
+        },
+        {
+          "method": "test_missing_executable_recorded",
+          "class": "test_kicad.RunnerTests.test_missing_executable_recorded",
+          "status": "ok"
+        },
+        {
+          "method": "test_timeout_recorded_without_fabricated_exit_code",
+          "class": "test_kicad.RunnerTests.test_timeout_recorded_without_fabricated_exit_code",
+          "status": "ok"
+        },
+        {
+          "method": "test_unsupported_version_rejected_mock",
+          "class": "test_kicad.RunnerTests.test_unsupported_version_rejected_mock",
+          "status": "ok"
+        },
+        {
+          "method": "test_bad_dimensions_layers_and_placement",
+          "class": "test_pcb.PCBStage1Tests.test_bad_dimensions_layers_and_placement",
+          "status": "ok"
+        },
+        {
+          "method": "test_drc_expected_unconnected_classification",
+          "class": "test_pcb.PCBStage1Tests.test_drc_expected_unconnected_classification",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_footprint_and_pad_numbering",
+          "class": "test_pcb.PCBStage1Tests.test_invalid_footprint_and_pad_numbering",
+          "status": "ok"
+        },
+        {
+          "method": "test_missing_outline_segment_rejected",
+          "class": "test_pcb.PCBStage1Tests.test_missing_outline_segment_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_native_parity_alone_does_not_prove_uuid_linkage",
+          "class": "test_pcb.PCBStage1Tests.test_native_parity_alone_does_not_prove_uuid_linkage",
+          "status": "ok"
+        },
+        {
+          "method": "test_native_uuid_lookup_rejects_bad_path_despite_matching_refs_nets",
+          "class": "test_pcb.PCBStage1Tests.test_native_uuid_lookup_rejects_bad_path_despite_matching_refs_nets",
+          "status": "ok"
+        },
+        {
+          "method": "test_originals_preserved_and_output_overwrite_refused",
+          "class": "test_pcb.PCBStage1Tests.test_originals_preserved_and_output_overwrite_refused",
+          "status": "ok"
+        },
+        {
+          "method": "test_overlap_and_board_edge_rejected_before_save",
+          "class": "test_pcb.PCBStage1Tests.test_overlap_and_board_edge_rejected_before_save",
+          "status": "ok"
+        },
+        {
+          "method": "test_real_two_layer_outline_endpoints_and_linkage",
+          "class": "test_pcb.PCBStage1Tests.test_real_two_layer_outline_endpoints_and_linkage",
+          "status": "ok"
+        },
+        {
+          "method": "test_repeat_placement_geometry_and_nets_are_deterministic",
+          "class": "test_pcb.PCBStage1Tests.test_repeat_placement_geometry_and_nets_are_deterministic",
+          "status": "ok"
+        },
+        {
+          "method": "test_staged_schematic_keeps_original_symbol_ids",
+          "class": "test_pcb.PCBStage1Tests.test_staged_schematic_keeps_original_symbol_ids",
+          "status": "ok"
+        },
+        {
+          "method": "test_wrong_pad_map_and_explicit_nets_rejected",
+          "class": "test_pcb.PCBStage1Tests.test_wrong_pad_map_and_explicit_nets_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_wrong_pad_net_number_and_copper_rejected",
+          "class": "test_pcb.PCBStage1Tests.test_wrong_pad_net_number_and_copper_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_deleted_segment_is_physically_disconnected_despite_matching_names",
+          "class": "test_routing.RoutingTests.test_deleted_segment_is_physically_disconnected_despite_matching_names",
+          "status": "ok"
+        },
+        {
+          "method": "test_deterministic_routes_from_actual_pad_geometry",
+          "class": "test_routing.RoutingTests.test_deterministic_routes_from_actual_pad_geometry",
+          "status": "ok"
+        },
+        {
+          "method": "test_existing_foreign_tracks_are_obstacles",
+          "class": "test_routing.RoutingTests.test_existing_foreign_tracks_are_obstacles",
+          "status": "ok"
+        },
+        {
+          "method": "test_existing_output_refused_without_writing_failure_into_it",
+          "class": "test_routing.RoutingTests.test_existing_output_refused_without_writing_failure_into_it",
+          "status": "ok"
+        },
+        {
+          "method": "test_impossible_route_rolls_back_without_published_pcb",
+          "class": "test_routing.RoutingTests.test_impossible_route_rolls_back_without_published_pcb",
+          "status": "ok"
+        },
+        {
+          "method": "test_insufficient_native_clearance_and_width_rejected",
+          "class": "test_routing.RoutingTests.test_insufficient_native_clearance_and_width_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_settings_and_unsupported_geometry_fail_closed",
+          "class": "test_routing.RoutingTests.test_invalid_settings_and_unsupported_geometry_fail_closed",
+          "status": "ok"
+        },
+        {
+          "method": "test_native_identity_and_original_delivery_preserved",
+          "class": "test_routing.RoutingTests.test_native_identity_and_original_delivery_preserved",
+          "status": "ok"
+        },
+        {
+          "method": "test_real_route_detours_around_keepout",
+          "class": "test_routing.RoutingTests.test_real_route_detours_around_keepout",
+          "status": "ok"
+        },
+        {
+          "method": "test_track_island_inside_drill_is_not_copper_contact",
+          "class": "test_routing.RoutingTests.test_track_island_inside_drill_is_not_copper_contact",
+          "status": "ok"
+        },
+        {
+          "method": "test_valid_routing_drc_and_physical_connectivity",
+          "class": "test_routing.RoutingTests.test_valid_routing_drc_and_physical_connectivity",
+          "status": "ok"
+        },
+        {
+          "method": "test_wrong_net_physical_short_rejected_by_checker_and_kicad",
+          "class": "test_routing.RoutingTests.test_wrong_net_physical_short_rejected_by_checker_and_kicad",
+          "status": "ok"
+        },
+        {
+          "method": "test_current_format_and_resistor_field_clearance",
+          "class": "test_schematic.GeneratedSchematicTests.test_current_format_and_resistor_field_clearance",
+          "status": "ok"
+        },
+        {
+          "method": "test_existing_schematic_never_overwritten",
+          "class": "test_schematic.GeneratedSchematicTests.test_existing_schematic_never_overwritten",
+          "status": "ok"
+        },
+        {
+          "method": "test_inherited_symbol_generated_erc_and_netlist",
+          "class": "test_schematic.GeneratedSchematicTests.test_inherited_symbol_generated_erc_and_netlist",
+          "status": "ok"
+        },
+        {
+          "method": "test_public_cli_verify",
+          "class": "test_schematic.GeneratedSchematicTests.test_public_cli_verify",
+          "status": "ok"
+        },
+        {
+          "method": "test_real_erc_zero_findings",
+          "class": "test_schematic.GeneratedSchematicTests.test_real_erc_zero_findings",
+          "status": "ok"
+        },
+        {
+          "method": "test_real_netlist_matches_spec",
+          "class": "test_schematic.GeneratedSchematicTests.test_real_netlist_matches_spec",
+          "status": "ok"
+        },
+        {
+          "method": "test_tampered_netlist_missing_swapped_extra_and_duplicate_pins",
+          "class": "test_schematic.GeneratedSchematicTests.test_tampered_netlist_missing_swapped_extra_and_duplicate_pins",
+          "status": "ok"
+        },
+        {
+          "method": "test_uuid_library_embedding_and_instance_paths",
+          "class": "test_schematic.GeneratedSchematicTests.test_uuid_library_embedding_and_instance_paths",
+          "status": "ok"
+        },
+        {
+          "method": "test_malformed_sexpressions_rejected",
+          "class": "test_schematic.SExpressionTests.test_malformed_sexpressions_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_roundtrip_quotes_unicode_and_backslashes",
+          "class": "test_schematic.SExpressionTests.test_roundtrip_quotes_unicode_and_backslashes",
+          "status": "ok"
+        },
+        {
+          "method": "test_duplicate_references_and_nets",
+          "class": "test_schematic.SpecificationTests.test_duplicate_references_and_nets",
+          "status": "ok"
+        },
+        {
+          "method": "test_inherited_installed_symbol_resolution",
+          "class": "test_schematic.SpecificationTests.test_inherited_installed_symbol_resolution",
+          "status": "ok"
+        },
+        {
+          "method": "test_installed_symbols_and_pin_electrical_types",
+          "class": "test_schematic.SpecificationTests.test_installed_symbols_and_pin_electrical_types",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_generation_does_not_create_output",
+          "class": "test_schematic.SpecificationTests.test_invalid_generation_does_not_create_output",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_pin_number",
+          "class": "test_schematic.SpecificationTests.test_invalid_pin_number",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_symbol_ids",
+          "class": "test_schematic.SpecificationTests.test_invalid_symbol_ids",
+          "status": "ok"
+        },
+        {
+          "method": "test_led_requirement_calculations",
+          "class": "test_schematic.SpecificationTests.test_led_requirement_calculations",
+          "status": "ok"
+        },
+        {
+          "method": "test_malformed_component_fields",
+          "class": "test_schematic.SpecificationTests.test_malformed_component_fields",
+          "status": "ok"
+        },
+        {
+          "method": "test_malformed_json_duplicate_keys_and_nonfinite_values",
+          "class": "test_schematic.SpecificationTests.test_malformed_json_duplicate_keys_and_nonfinite_values",
+          "status": "ok"
+        },
+        {
+          "method": "test_malformed_structures",
+          "class": "test_schematic.SpecificationTests.test_malformed_structures",
+          "status": "ok"
+        },
+        {
+          "method": "test_missing_pin_connection",
+          "class": "test_schematic.SpecificationTests.test_missing_pin_connection",
+          "status": "ok"
+        },
+        {
+          "method": "test_multiunit_symbol_rejected_explicitly",
+          "class": "test_schematic.SpecificationTests.test_multiunit_symbol_rejected_explicitly",
+          "status": "ok"
+        },
+        {
+          "method": "test_single_endpoint_net_rejected",
+          "class": "test_schematic.SpecificationTests.test_single_endpoint_net_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_undeclared_and_unused_nets",
+          "class": "test_schematic.SpecificationTests.test_undeclared_and_unused_nets",
+          "status": "ok"
+        }
+      ],
+      "raw_output": "test_bom_real (test_kicad.InstalledKiCadTests.test_bom_real) ... ok\ntest_drc_real (test_kicad.InstalledKiCadTests.test_drc_real) ... ok\ntest_drill_real (test_kicad.InstalledKiCadTests.test_drill_real) ... ok\ntest_erc_real (test_kicad.InstalledKiCadTests.test_erc_real) ... ok\ntest_existing_output_refused (test_kicad.InstalledKiCadTests.test_existing_output_refused) ... ok\ntest_gerbers_real (test_kicad.InstalledKiCadTests.test_gerbers_real) ... ok\ntest_installed_version_and_help (test_kicad.InstalledKiCadTests.test_installed_version_and_help) ... ok\ntest_invalid_native_input_fails_real_cli (test_kicad.InstalledKiCadTests.test_invalid_native_input_fails_real_cli) ... ok\ntest_missing_input_logs_validation_failure (test_kicad.InstalledKiCadTests.test_missing_input_logs_validation_failure) ... ok\ntest_actual_failed_command_recorded (test_kicad.RunnerTests.test_actual_failed_command_recorded) ... ok\ntest_bad_override_does_not_fall_back (test_kicad.RunnerTests.test_bad_override_does_not_fall_back) ... ok\ntest_missing_executable_recorded (test_kicad.RunnerTests.test_missing_executable_recorded) ... ok\ntest_timeout_recorded_without_fabricated_exit_code (test_kicad.RunnerTests.test_timeout_recorded_without_fabricated_exit_code) ... ok\ntest_unsupported_version_rejected_mock (test_kicad.RunnerTests.test_unsupported_version_rejected_mock) ... ok\ntest_bad_dimensions_layers_and_placement (test_pcb.PCBStage1Tests.test_bad_dimensions_layers_and_placement) ... ok\ntest_drc_expected_unconnected_classification (test_pcb.PCBStage1Tests.test_drc_expected_unconnected_classification) ... ok\ntest_invalid_footprint_and_pad_numbering (test_pcb.PCBStage1Tests.test_invalid_footprint_and_pad_numbering) ... ok\ntest_missing_outline_segment_rejected (test_pcb.PCBStage1Tests.test_missing_outline_segment_rejected) ... ok\ntest_native_parity_alone_does_not_prove_uuid_linkage (test_pcb.PCBStage1Tests.test_native_parity_alone_does_not_prove_uuid_linkage) ... ok\ntest_native_uuid_lookup_rejects_bad_path_despite_matching_refs_nets (test_pcb.PCBStage1Tests.test_native_uuid_lookup_rejects_bad_path_despite_matching_refs_nets) ... ok\ntest_originals_preserved_and_output_overwrite_refused (test_pcb.PCBStage1Tests.test_originals_preserved_and_output_overwrite_refused) ... ok\ntest_overlap_and_board_edge_rejected_before_save (test_pcb.PCBStage1Tests.test_overlap_and_board_edge_rejected_before_save) ... ok\ntest_real_two_layer_outline_endpoints_and_linkage (test_pcb.PCBStage1Tests.test_real_two_layer_outline_endpoints_and_linkage) ... ok\ntest_repeat_placement_geometry_and_nets_are_deterministic (test_pcb.PCBStage1Tests.test_repeat_placement_geometry_and_nets_are_deterministic) ... ok\ntest_staged_schematic_keeps_original_symbol_ids (test_pcb.PCBStage1Tests.test_staged_schematic_keeps_original_symbol_ids) ... ok\ntest_wrong_pad_map_and_explicit_nets_rejected (test_pcb.PCBStage1Tests.test_wrong_pad_map_and_explicit_nets_rejected) ... ok\ntest_wrong_pad_net_number_and_copper_rejected (test_pcb.PCBStage1Tests.test_wrong_pad_net_number_and_copper_rejected) ... ok\ntest_deleted_segment_is_physically_disconnected_despite_matching_names (test_routing.RoutingTests.test_deleted_segment_is_physically_disconnected_despite_matching_names) ... ok\ntest_deterministic_routes_from_actual_pad_geometry (test_routing.RoutingTests.test_deterministic_routes_from_actual_pad_geometry) ... ok\ntest_existing_foreign_tracks_are_obstacles (test_routing.RoutingTests.test_existing_foreign_tracks_are_obstacles) ... ok\ntest_existing_output_refused_without_writing_failure_into_it (test_routing.RoutingTests.test_existing_output_refused_without_writing_failure_into_it) ... ok\ntest_impossible_route_rolls_back_without_published_pcb (test_routing.RoutingTests.test_impossible_route_rolls_back_without_published_pcb) ... ok\ntest_insufficient_native_clearance_and_width_rejected (test_routing.RoutingTests.test_insufficient_native_clearance_and_width_rejected) ... ok\ntest_invalid_settings_and_unsupported_geometry_fail_closed (test_routing.RoutingTests.test_invalid_settings_and_unsupported_geometry_fail_closed) ... ok\ntest_native_identity_and_original_delivery_preserved (test_routing.RoutingTests.test_native_identity_and_original_delivery_preserved) ... ok\ntest_real_route_detours_around_keepout (test_routing.RoutingTests.test_real_route_detours_around_keepout) ... ok\ntest_track_island_inside_drill_is_not_copper_contact (test_routing.RoutingTests.test_track_island_inside_drill_is_not_copper_contact) ... ok\ntest_valid_routing_drc_and_physical_connectivity (test_routing.RoutingTests.test_valid_routing_drc_and_physical_connectivity) ... ok\ntest_wrong_net_physical_short_rejected_by_checker_and_kicad (test_routing.RoutingTests.test_wrong_net_physical_short_rejected_by_checker_and_kicad) ... ok\ntest_current_format_and_resistor_field_clearance (test_schematic.GeneratedSchematicTests.test_current_format_and_resistor_field_clearance) ... ok\ntest_existing_schematic_never_overwritten (test_schematic.GeneratedSchematicTests.test_existing_schematic_never_overwritten) ... ok\ntest_inherited_symbol_generated_erc_and_netlist (test_schematic.GeneratedSchematicTests.test_inherited_symbol_generated_erc_and_netlist) ... ok\ntest_public_cli_verify (test_schematic.GeneratedSchematicTests.test_public_cli_verify) ... ok\ntest_real_erc_zero_findings (test_schematic.GeneratedSchematicTests.test_real_erc_zero_findings) ... ok\ntest_real_netlist_matches_spec (test_schematic.GeneratedSchematicTests.test_real_netlist_matches_spec) ... ok\ntest_tampered_netlist_missing_swapped_extra_and_duplicate_pins (test_schematic.GeneratedSchematicTests.test_tampered_netlist_missing_swapped_extra_and_duplicate_pins) ... ok\ntest_uuid_library_embedding_and_instance_paths (test_schematic.GeneratedSchematicTests.test_uuid_library_embedding_and_instance_paths) ... ok\ntest_malformed_sexpressions_rejected (test_schematic.SExpressionTests.test_malformed_sexpressions_rejected) ... ok\ntest_roundtrip_quotes_unicode_and_backslashes (test_schematic.SExpressionTests.test_roundtrip_quotes_unicode_and_backslashes) ... ok\ntest_duplicate_references_and_nets (test_schematic.SpecificationTests.test_duplicate_references_and_nets) ... ok\ntest_inherited_installed_symbol_resolution (test_schematic.SpecificationTests.test_inherited_installed_symbol_resolution) ... ok\ntest_installed_symbols_and_pin_electrical_types (test_schematic.SpecificationTests.test_installed_symbols_and_pin_electrical_types) ... ok\ntest_invalid_generation_does_not_create_output (test_schematic.SpecificationTests.test_invalid_generation_does_not_create_output) ... ok\ntest_invalid_pin_number (test_schematic.SpecificationTests.test_invalid_pin_number) ... ok\ntest_invalid_symbol_ids (test_schematic.SpecificationTests.test_invalid_symbol_ids) ... ok\ntest_led_requirement_calculations (test_schematic.SpecificationTests.test_led_requirement_calculations) ... ok\ntest_malformed_component_fields (test_schematic.SpecificationTests.test_malformed_component_fields) ... ok\ntest_malformed_json_duplicate_keys_and_nonfinite_values (test_schematic.SpecificationTests.test_malformed_json_duplicate_keys_and_nonfinite_values) ... ok\ntest_malformed_structures (test_schematic.SpecificationTests.test_malformed_structures) ... ok\ntest_missing_pin_connection (test_schematic.SpecificationTests.test_missing_pin_connection) ... ok\ntest_multiunit_symbol_rejected_explicitly (test_schematic.SpecificationTests.test_multiunit_symbol_rejected_explicitly) ... ok\ntest_single_endpoint_net_rejected (test_schematic.SpecificationTests.test_single_endpoint_net_rejected) ... ok\ntest_undeclared_and_unused_nets (test_schematic.SpecificationTests.test_undeclared_and_unused_nets) ... ok\n\n----------------------------------------------------------------------\nRan 63 tests in 68.213s\n\nOK\n"
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_routing.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "time_utc": "2026-11-11T03:45:49.331051+00:00",
+      "count": 12,
+      "seconds": 18.296,
+      "methods": [
+        {
+          "method": "test_deleted_segment_is_physically_disconnected_despite_matching_names",
+          "class": "test_routing.RoutingTests.test_deleted_segment_is_physically_disconnected_despite_matching_names",
+          "status": "ok"
+        },
+        {
+          "method": "test_deterministic_routes_from_actual_pad_geometry",
+          "class": "test_routing.RoutingTests.test_deterministic_routes_from_actual_pad_geometry",
+          "status": "ok"
+        },
+        {
+          "method": "test_existing_foreign_tracks_are_obstacles",
+          "class": "test_routing.RoutingTests.test_existing_foreign_tracks_are_obstacles",
+          "status": "ok"
+        },
+        {
+          "method": "test_existing_output_refused_without_writing_failure_into_it",
+          "class": "test_routing.RoutingTests.test_existing_output_refused_without_writing_failure_into_it",
+          "status": "ok"
+        },
+        {
+          "method": "test_impossible_route_rolls_back_without_published_pcb",
+          "class": "test_routing.RoutingTests.test_impossible_route_rolls_back_without_published_pcb",
+          "status": "ok"
+        },
+        {
+          "method": "test_insufficient_native_clearance_and_width_rejected",
+          "class": "test_routing.RoutingTests.test_insufficient_native_clearance_and_width_rejected",
+          "status": "ok"
+        },
+        {
+          "method": "test_invalid_settings_and_unsupported_geometry_fail_closed",
+          "class": "test_routing.RoutingTests.test_invalid_settings_and_unsupported_geometry_fail_closed",
+          "status": "ok"
+        },
+        {
+          "method": "test_native_identity_and_original_delivery_preserved",
+          "class": "test_routing.RoutingTests.test_native_identity_and_original_delivery_preserved",
+          "status": "ok"
+        },
+        {
+          "method": "test_real_route_detours_around_keepout",
+          "class": "test_routing.RoutingTests.test_real_route_detours_around_keepout",
+          "status": "ok"
+        },
+        {
+          "method": "test_track_island_inside_drill_is_not_copper_contact",
+          "class": "test_routing.RoutingTests.test_track_island_inside_drill_is_not_copper_contact",
+          "status": "ok"
+        },
+        {
+          "method": "test_valid_routing_drc_and_physical_connectivity",
+          "class": "test_routing.RoutingTests.test_valid_routing_drc_and_physical_connectivity",
+          "status": "ok"
+        },
+        {
+          "method": "test_wrong_net_physical_short_rejected_by_checker_and_kicad",
+          "class": "test_routing.RoutingTests.test_wrong_net_physical_short_rejected_by_checker_and_kicad",
+          "status": "ok"
+        }
+      ],
+      "raw_output": "test_deleted_segment_is_physically_disconnected_despite_matching_names (test_routing.RoutingTests.test_deleted_segment_is_physically_disconnected_despite_matching_names) ... ok\ntest_deterministic_routes_from_actual_pad_geometry (test_routing.RoutingTests.test_deterministic_routes_from_actual_pad_geometry) ... ok\ntest_existing_foreign_tracks_are_obstacles (test_routing.RoutingTests.test_existing_foreign_tracks_are_obstacles) ... ok\ntest_existing_output_refused_without_writing_failure_into_it (test_routing.RoutingTests.test_existing_output_refused_without_writing_failure_into_it) ... ok\ntest_impossible_route_rolls_back_without_published_pcb (test_routing.RoutingTests.test_impossible_route_rolls_back_without_published_pcb) ... ok\ntest_insufficient_native_clearance_and_width_rejected (test_routing.RoutingTests.test_insufficient_native_clearance_and_width_rejected) ... ok\ntest_invalid_settings_and_unsupported_geometry_fail_closed (test_routing.RoutingTests.test_invalid_settings_and_unsupported_geometry_fail_closed) ... ok\ntest_native_identity_and_original_delivery_preserved (test_routing.RoutingTests.test_native_identity_and_original_delivery_preserved) ... ok\ntest_real_route_detours_around_keepout (test_routing.RoutingTests.test_real_route_detours_around_keepout) ... ok\ntest_track_island_inside_drill_is_not_copper_contact (test_routing.RoutingTests.test_track_island_inside_drill_is_not_copper_contact) ... ok\ntest_valid_routing_drc_and_physical_connectivity (test_routing.RoutingTests.test_valid_routing_drc_and_physical_connectivity) ... ok\ntest_wrong_net_physical_short_rejected_by_checker_and_kicad (test_routing.RoutingTests.test_wrong_net_physical_short_rejected_by_checker_and_kicad) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 18.296s\n\nOK\n"
+    }
+  ],
+  "final_full_suite_count": 63,
+  "final_focused_count": 12,
+  "no_final_skips": true
+}

@@ -1,0 +1,126 @@
+# electronics-agent
+
+AI agents that design KiCad boards, with a second AI checking the work.
+
+You describe a circuit in plain words. An AI coding agent (Claude Code, Codex or Gemini) works as the electrical engineer: it picks parts from data sheets, calculates, simulates, draws the schematic and routes the board. A second AI then checks the result without relying on the first one's conclusions. You approve the steps that matter.
+
+This repository holds the rules the agents follow, and the Python and C++ tools they run. The agents themselves are not included.
+
+> **Status: experimental.** No board made with this workflow has been built and measured yet. Passing checks and simulations do not prove that a circuit works, is safe or meets any standard. Have a qualified person review a design before you build it.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A["You: what the device must do"] --> B["Requirements as numbers,<br/>open questions back to you"]
+    B --> C["Parts and data sheets,<br/>hand calculations"]
+    C --> D["Simulation at the limits of supply,<br/>tolerance and temperature"]
+    D --> E["KiCad schematic, rule check,<br/>netlist compared with the plan"]
+    E --> F["Placement, critical copper by hand"]
+    F --> G["Freerouting routes the rest"]
+    G -->|passes| I["Checks of the finished board:<br/>return paths, currents, weak vias, heat, radio noise"]
+    G -->|does not pass| H["Our own router"]
+    H --> I
+    I --> J["Review by a second AI"]
+    J -->|findings| C
+    J -->|no open findings| K{"You approve"}
+    K --> L["Order files, compared<br/>with the reviewed board"]
+    L --> M["You place the order"]
+```
+
+The agent never orders, uploads or pays for anything.
+
+There are two ways to work:
+
+- **Everyday route.** You open this folder in your AI tool and ask. [AGENTS.md](AGENTS.md) tells the agent what to do and when to stop and ask you. These are written rules: the agent is told to follow them, but no program enforces them.
+- **Strict route.** `tools.coordinator` runs two AIs against each other, one designing and one reviewing. Code enforces your approval before a schematic is generated. It works with Claude and Codex, and ends at the schematic. Its guide was written for Windows. See [docs/coordinator.md](docs/coordinator.md).
+
+## What you need
+
+| | |
+|---|---|
+| KiCad | **10.0.8 on Windows or 10.0.9 on a Mac.** The tools refuse other versions until they are tested (`tools/kicad_cli/host.py`). Linux has not been tried |
+| Python | 3.14 is what we tested. Most tools need only its standard library |
+| numpy | For the current, heat and radio noise tools |
+| C++ compiler | `clang++` or `g++`, for our router and the heat solver |
+| An AI agent | Claude Code, Codex or Gemini, with your own account |
+| Freerouting 2.5.0 | Optional. See below |
+
+ngspice comes with KiCad. The heat solver runs on a Mac only.
+
+## Set up
+
+```sh
+git clone https://github.com/krhorne/electronics-agent.git
+cd electronics-agent
+python3.14 -m venv ~/.venvs/electronics-agent
+~/.venvs/electronics-agent/bin/python -m pip install numpy
+source ~/.venvs/electronics-agent/bin/activate
+python -m tools.kicad_cli detect
+```
+
+The `python3` that comes with a Mac is too old, so install 3.14 first. On Windows, start with `py -3.14 -m venv` and activate with `Scripts\Activate.ps1`. The last command finds KiCad and prints its version.
+
+**Freerouting** is a separate program under the GPL-3.0 licence and is not included. To use it, get version 2.5.0 from [its own releases page](https://github.com/freerouting/freerouting/releases/tag/v2.5.0) and put it here:
+
+- Mac: `build/tools/freerouting-2.5.0/freerouting.app`
+- Windows: `build/tools/freerouting-2.5.0/freerouting-2.5.0.jar`, with a Java runtime in `build/tools/jdk-25.0.5+8-jre`
+
+Without it our own router works alone. That one needs a four-layer board with ground on the second layer and all surface parts on top.
+
+## Try it
+
+This makes a small LED board from a [text description of the circuit](projects/led_test/circuit_pcb_stage1.json). It needs KiCad but no AI:
+
+```sh
+python -m tools.pcb projects/led_test/circuit_pcb_stage1.json --output-dir build/led
+python -m tools.routing build/led/led_test.kicad_pcb --config projects/led_test/routing.json --output-dir build/led-routed
+```
+
+Open `build/led-routed/led_test.kicad_pcb` in KiCad. The same board, with all its reports, is in [projects/led_test](projects/led_test/CURRENT.md). It is a test of the tools, not a product.
+
+Then open the folder in your AI agent and ask for something small, for example what is written in [examples/led-request.md](examples/led-request.md).
+
+## The tools
+
+| Task | Command or folder |
+|---|---|
+| Rule checks and exports with KiCad | `tools.kicad_cli` |
+| Schematic from a circuit description | `tools.schematic`, `tools.synthesis` |
+| Questions and checks for connector protection | `tools.schematic.protection` |
+| Circuit simulation with ngspice, over all corners | `tools.simulation`, [guide](docs/simulation.md) |
+| Hand calculations, evaluated again by Python | `tools/calculations.py` |
+| Routing: Freerouting first, then our router | `tools.routing.auto` |
+| Return paths, weak vias, fast pairs | `tools.pcb.route_review` |
+| Current, heating and voltage loss in the copper | `tools.pcb.currents` |
+| Temperatures of a board in its case | `tools.thermal` |
+| Estimate of radio noise, about ±10 dB at best | `tools.emi` |
+| Order files for JLCPCB and PCBWay, and their check | `tools.pcb.jlcpcb`, `tools.pcb.pcbway` |
+
+The engineering rules behind them are in [docs/engineering-standards.md](docs/engineering-standards.md). The skills in `.claude/skills` and `.agents/skills` describe the longer jobs step by step.
+
+The files `docs/phase*.md` record how the older tools were built and tested.
+
+## Tests
+
+```sh
+KICAD_INTEGRATION=1 python -m unittest discover -s tests
+```
+
+In PowerShell, set it first with `$env:KICAD_INTEGRATION = '1'`. Without this setting the tests that need KiCad are skipped, and the run still says "OK". The Freerouting test is skipped when Freerouting is not installed.
+
+## Limits
+
+- Nothing here has been confirmed on real hardware.
+- This version was tested on one Mac. The older parts were also tested on a Windows PC.
+- The simulations are only as good as their models. An AI wrote some of them.
+- The radio noise tool can compare two designs. It cannot tell you that one will pass a test.
+- The AI can be wrong in ways that the checks do not catch. The review by a second AI helps, but it does not replace an engineer.
+- When you use an AI agent, your requirements and design files go to its provider.
+- The tools that search for parts at JLCPCB send part numbers to two public services, easyeda.com and jlcsearch.tscircuit.com.
+
+## Licence
+
+[MIT](LICENSE). It covers this repository, not KiCad, Freerouting, or the data sheets and libraries of part makers, which have their own terms.
+
+KiCad, Freerouting, JLCPCB, PCBWay and the AI providers are not involved in this project and do not endorse it.

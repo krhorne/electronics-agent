@@ -1,0 +1,174 @@
+{
+  "supply_assumption_v": {
+    "minimum": 4.75,
+    "nominal": 5,
+    "maximum": 5.25
+  },
+  "sources": [
+    {
+      "id": "TI_NE555_K",
+      "url": "https://www.ti.com/lit/ds/symlink/ne555.pdf",
+      "file": "evidence/ti-ne555.pdf",
+      "sha256": "a3756e59fd06d0ba736edf9ffe71d99d2aae33fb7e49fedc86165a241179f4a6",
+      "reviewer": "Codex: primary manufacturer PDF reviewed",
+      "locator": "SLFS022K March 2026: PDF pp3-4 pin table/operating limits; p6 sink VOL; pp11-12 astable; p18 supply bypass; addendum NE555P"
+    },
+    {
+      "id": "TI_PDIP8",
+      "url": "https://www.ti.com/lit/pdf/MPDI001B",
+      "file": "evidence/ti-pdip8.pdf",
+      "sha256": "5c019dcd358152ea6bf896ba0543513c5e113c7743127c8c7bcfd1d651c5846a",
+      "reviewer": "Codex: rendered package drawing visually reviewed",
+      "locator": "MPDI001B page1, drawing4040082/E April2010; package link from TI NE555P part page"
+    }
+  ],
+  "parts": [
+    {
+      "reference": "U1",
+      "status": "manufacturer_reviewed",
+      "mpn": "NE555P",
+      "datasheet_id": "TI_NE555_K",
+      "package_id": "TI_PDIP8",
+      "pinout": {
+        "1": {
+          "name": "GND",
+          "electrical_type": "power_in",
+          "accepted_library_names": [
+            "GND"
+          ]
+        },
+        "2": {
+          "name": "TRIG",
+          "electrical_type": "input",
+          "accepted_library_names": [
+            "TRIG"
+          ]
+        },
+        "3": {
+          "name": "OUT",
+          "electrical_type": "output",
+          "accepted_library_names": [
+            "OUT"
+          ]
+        },
+        "4": {
+          "name": "RESET",
+          "electrical_type": "input",
+          "accepted_library_names": [
+            "~{RST}"
+          ]
+        },
+        "5": {
+          "name": "CONT",
+          "electrical_type": "bidirectional",
+          "accepted_library_names": [
+            "CONT"
+          ],
+          "difference_review": "TI describes CONT as input/output threshold control and bypass node; installed passive pin is retained. Connect only the 10 nF bypass capacitor."
+        },
+        "6": {
+          "name": "THRES",
+          "electrical_type": "input",
+          "accepted_library_names": [
+            "THRES"
+          ]
+        },
+        "7": {
+          "name": "DISCH",
+          "electrical_type": "open_collector",
+          "accepted_library_names": [
+            "DISCH"
+          ],
+          "difference_review": "Installed symbol says input; TI says open-collector discharge output. Retain native symbol, verify external RA limits sink current and no active driver opposes discharge."
+        },
+        "8": {
+          "name": "VCC",
+          "electrical_type": "power_in",
+          "accepted_library_names": [
+            "VCC"
+          ]
+        }
+      },
+      "recommended_supply_v": {
+        "minimum": 4.5,
+        "maximum": 16
+      },
+      "recommended_ambient_c": {
+        "minimum": 0,
+        "maximum": 70
+      },
+      "output_sink_test_condition": {
+        "supply_v": 5,
+        "current_a": 0.005,
+        "ambient_c": 25,
+        "maximum_vol_v": 0.35
+      },
+      "package_review": {
+        "lead_pitch_mm": 2.54,
+        "body_length_mm": [
+          9.02,
+          10.16
+        ],
+        "body_width_mm": [
+          6.1,
+          6.6
+        ],
+        "lead_row_width_mm": [
+          7.62,
+          8.26
+        ],
+        "footprint_row_pitch_mm": 7.62,
+        "uncertainty": "Nominal DIP footprint candidate; lead forming, drill tolerances, socket choice and assembly fit not released"
+      }
+    },
+    {
+      "reference": "J1",
+      "status": "unknown",
+      "mpn": null,
+      "uncertainty": "Generic installed geometry only. Values/tolerances are design assumptions; manufacturer ratings and package fit need selection."
+    },
+    {
+      "reference": "R1",
+      "status": "unknown",
+      "mpn": null,
+      "uncertainty": "Generic installed geometry only. Values/tolerances are design assumptions; manufacturer ratings and package fit need selection."
+    },
+    {
+      "reference": "R2",
+      "status": "unknown",
+      "mpn": null,
+      "uncertainty": "Generic installed geometry only. Values/tolerances are design assumptions; manufacturer ratings and package fit need selection."
+    },
+    {
+      "reference": "R3",
+      "status": "unknown",
+      "mpn": null,
+      "uncertainty": "Generic installed geometry only. Values/tolerances are design assumptions; manufacturer ratings and package fit need selection."
+    },
+    {
+      "reference": "C1",
+      "status": "unknown",
+      "mpn": null,
+      "uncertainty": "Generic installed geometry only. Values/tolerances are design assumptions; manufacturer ratings and package fit need selection."
+    },
+    {
+      "reference": "C2",
+      "status": "unknown",
+      "mpn": null,
+      "uncertainty": "Generic installed geometry only. Values/tolerances are design assumptions; manufacturer ratings and package fit need selection."
+    },
+    {
+      "reference": "C3",
+      "status": "unknown",
+      "mpn": null,
+      "uncertainty": "Generic installed geometry only. Values/tolerances are design assumptions; manufacturer ratings and package fit need selection."
+    },
+    {
+      "reference": "D1",
+      "status": "unknown",
+      "mpn": null,
+      "uncertainty": "Generic installed geometry only. Values/tolerances are design assumptions; manufacturer ratings and package fit need selection."
+    }
+  ],
+  "source_interpretation": "Codex reviewed these manufacturer documents; no automatic datasheet semantic extraction. No pricing or stock claim."
+}

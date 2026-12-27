@@ -1,0 +1,74 @@
+{
+  "pcbnew_version": "10.0.8",
+  "python": "3.11.5 (main, Oct 29 2026, 05:20:44) [MSC v.1951 64 bit (AMD64)]",
+  "native_association": {
+    "J1": {
+      "path": "/a82cc6af-f342-48c4-90bb-0ff5cb6d6d9c",
+      "native_lookup_matches_uuid": true,
+      "footprint_uuid": "151e42e8-3229-5944-986a-8b4f280a672b",
+      "sheetfile": "projects/led_test/pcb_stage1/led_test.kicad_sch",
+      "placement": [
+        55.0,
+        60.0,
+        0.0
+      ],
+      "pads": {
+        "1": "/VCC_5V",
+        "2": "/GND"
+      }
+    },
+    "D1": {
+      "path": "/81861b71-cc69-476a-88e6-b7fe26b8ecd2",
+      "native_lookup_matches_uuid": true,
+      "footprint_uuid": "6a32df19-9033-5c86-90f6-a066e0e5b2ec",
+      "sheetfile": "projects/led_test/pcb_stage1/led_test.kicad_sch",
+      "placement": [
+        80.0,
+        62.0,
+        0.0
+      ],
+      "pads": {
+        "1": "/GND",
+        "2": "/LED_A"
+      }
+    },
+    "R1": {
+      "path": "/5925a424-74ec-4395-bd90-d0295866802b",
+      "native_lookup_matches_uuid": true,
+      "footprint_uuid": "cb7c2eaf-b075-5f03-83fe-0693d50c2482",
+      "sheetfile": "projects/led_test/pcb_stage1/led_test.kicad_sch",
+      "placement": [
+        62.0,
+        57.5,
+        0.0
+      ],
+      "pads": {
+        "1": "/VCC_5V",
+        "2": "/LED_A"
+      }
+    }
+  },
+  "bounds_mm": {
+    "J1": [
+      53.205,
+      58.205,
+      56.795,
+      64.345
+    ],
+    "D1": [
+      78.035,
+      58.765,
+      84.515,
+      65.235
+    ],
+    "R1": [
+      60.925,
+      55.975,
+      70.695,
+      59.025
+    ]
+  },
+  "copper_layers": 2,
+  "tracks_vias": 0,
+  "zones": 0
+}

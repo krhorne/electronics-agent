@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "name": "led_test",
+  "description": "Phase 2B Stage 1: 5 V LED circuit, explicitly assigned through-hole footprints, unrouted",
+  "supply_voltage_v": 5.0,
+  "nets": ["VCC_5V", "LED_A", "GND"],
+  "components": [
+    {"symbol": "Connector_Generic:Conn_01x02", "reference": "J1", "value": "5V_IN", "pins": {"1": "VCC_5V", "2": "GND"}},
+    {"symbol": "Device:R", "reference": "R1", "value": "1k", "pins": {"1": "VCC_5V", "2": "LED_A"}},
+    {"symbol": "Device:LED", "reference": "D1", "value": "LED", "pins": {"1": "GND", "2": "LED_A"}}
+  ],
+  "notes": [
+    "5 V nominal. Assumed LED Vf 2 V gives 3 mA through 1 kohm; no manufacturer part ratings are asserted.",
+    "Installed footprint geometry is verified; physical LED polarity/package, connector, resistor ratings and procurement parts still require datasheet review.",
+    "Stage 1 is placed but unrouted. Unconnected DRC findings must remain visible. No fabrication release."
+  ],
+  "pcb": {
+    "schematic_source": "revisions/led_test_r2.kicad_sch",
+    "phase2a_netlist": "revisions/validation_r2/netlist.xml",
+    "origin_mm": [50.0, 50.0],
+    "size_mm": [40.0, 25.0],
+    "thickness_mm": 1.6,
+    "edge_clearance_mm": 0.5,
+    "footprint_gap_mm": 0.5,
+    "copper_layers": 2,
+    "footprints": {
+      "J1": {
+        "library_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+        "pad_to_pin": {"1": "1", "2": "2"},
+        "pad_nets": {"1": "VCC_5V", "2": "GND"},
+        "placement_mm": [55.0, 60.0, 0]
+      },
+      "R1": {
+        "library_id": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+        "pad_to_pin": {"1": "1", "2": "2"},
+        "pad_nets": {"1": "VCC_5V", "2": "LED_A"},
+        "placement_mm": [62.0, 57.5, 0]
+      },
+      "D1": {
+        "library_id": "LED_THT:LED_D5.0mm",
+        "pad_to_pin": {"1": "1", "2": "2"},
+        "pad_nets": {"1": "GND", "2": "LED_A"},
+        "placement_mm": [80.0, 62.0, 0]
+      }
+    }
+  }
+}
