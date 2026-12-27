@@ -23,13 +23,14 @@ projects/README.md            list of all projects
 projects/<project>/
   README.md                   what it is, for someone new
   CURRENT.md                  official revision, reviews, open decisions, who leads, next step
+  REPORT.md                   the page on which the user follows the design (see Reporting)
   schematic_rN/ pcb_rN/ ...   revisions; a released one is never changed, the next number is
   requirements/               what the user asked for, one file per revision
   planning/                   calculations and reasons
   ideas/<idea>/               a sub-project: something being explored
   archive/                    revisions that are no longer used, kept as the record
 ```
-- A new device gets its own project, with README.md and CURRENT.md from the first day, and
+- A new device gets its own project, with README.md, CURRENT.md and REPORT.md from the first day, and
   a line in projects/README.md. Name it after what it is, not after a number that can
   change.
 - Anything that may not end up in the product is an idea: another circuit, cheaper parts,
@@ -108,6 +109,26 @@ For every new device:
 13. Compile firmware and report build results.
 14. Generate mechanical CAD when required.
 15. Write a verification and manufacturing report.
+
+## Reporting
+`REPORT.md` is the one page on which the user can follow a design without reading the files
+behind it. The lead keeps it, in plain words; other agents do not change it.
+
+- **Start it on the first day:** `python -m tools.report new projects/<project>`.
+- **Update it after every step,** before you ask the user for a decision, and when you stop
+  for the day: the state of the step, its result in one sentence, and a link to the evidence.
+- **Decisions:** write each important one down when it is made, with the reason, what else was
+  considered and who decided. Never write that the user decided something they did not.
+- **Numbers:** each requirement with its limit, the calculated, simulated and measured value.
+  "Measured" stays "not yet" until a real board was measured.
+- **Needs you:** every open question for the user, with the options and your advice. Say what
+  waits for the answer.
+- **Bad news goes in too:** a failed check is "problem", a step left out is "skipped" with the
+  reason. Do not delete an old decision; add the new one below it.
+- **Then run** `python -m tools.report check projects/<project>`. It sets the progress line and
+  finds steps without evidence. It cannot see whether a sentence is true: that is your part,
+  and the reviewer's.
+- **In the chat,** link the report and say in a few sentences what changed and what you need.
 
 ## Engineering rules
 - Never invent datasheet specifications.

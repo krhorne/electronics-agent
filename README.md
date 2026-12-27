@@ -13,28 +13,24 @@ This repository holds the rules the agents follow, and the Python and C++ tools 
 ### The parts of the agent
 
 ```mermaid
-flowchart LR
+flowchart TD
     You["<b>You</b><br/>describe, answer,<br/>approve, order"]
-    subgraph repo ["This repository"]
-        Rules["<b>Rules and skills</b><br/>AGENTS.md, engineering<br/>standards, step-by-step guides"]
-        Tools["<b>Tools</b><br/>calculations, simulation, schematic,<br/>routing, board checks, heat,<br/>radio noise, order files"]
-        Files["<b>Project folder</b><br/>every revision, calculation<br/>and report"]
-    end
+    Rules["<b>Rules and skills</b><br/>AGENTS.md, standards,<br/>step-by-step guides"]
     Lead["<b>Lead AI</b><br/>designs"]
-    Second["<b>Second AI</b><br/>checks independently"]
+    Tools["<b>Tools</b><br/>calculate, simulate,<br/>draw, route, check"]
     Programs["<b>Other programs</b><br/>KiCad, ngspice,<br/>Freerouting (optional)"]
-    You <-->|"request, questions,<br/>approval"| Lead
+    Files["<b>Project folder</b><br/>revisions, calculations,<br/>checks, REPORT.md"]
+    Second["<b>Second AI</b><br/>checks independently"]
+    You <-->|"request, questions, approval"| Lead
     Rules --> Lead
-    Rules --> Second
-    Lead -->|runs| Tools
-    Second -->|runs| Tools
-    Tools <--> Programs
+    Lead --> Tools
+    Tools --> Programs
     Tools --> Files
     Files --> Second
     Second -->|findings| Lead
 ```
 
-Claude, Codex or Gemini can take either part. Nobody reviews their own work.
+You follow the work in `REPORT.md`. Both AIs follow the same rules and run the same tools. Claude, Codex or Gemini can take either part, and nobody reviews their own work.
 
 ### The steps of a design
 
@@ -65,6 +61,12 @@ There are two ways to work:
 
 - **Everyday route.** You open this folder in your AI tool and ask. [AGENTS.md](AGENTS.md) tells the agent what to do and when to stop and ask you. These are written rules: the agent is told to follow them, but no program enforces them.
 - **Strict route.** `tools.coordinator` runs two AIs against each other, one designing and one reviewing. Code enforces your approval before a schematic is generated. It works with Claude and Codex, and ends at the schematic. Its guide was written for Windows. See [docs/coordinator.md](docs/coordinator.md).
+
+### Following a design
+
+Every project has one page for you, `REPORT.md`. It shows how far the design is, what needs your answer, each requirement beside its calculated, simulated and measured value, and every important decision with its reason. The agent updates it after each step. See the [report of the LED test](projects/led_test/REPORT.md).
+
+`python -m tools.report check` finds steps without evidence, broken links, and order files made without a board review. It checks the form of the report, not whether every sentence is true.
 
 ## What you need
 
@@ -116,6 +118,7 @@ Then open the folder in your AI agent and ask for something small, for example w
 
 | Task | Command or folder |
 |---|---|
+| The progress report of a project, and its check | `tools.report` |
 | Rule checks and exports with KiCad | `tools.kicad_cli` |
 | Schematic from a circuit description | `tools.schematic`, `tools.synthesis` |
 | Questions and checks for connector protection | `tools.schematic.protection` |

@@ -452,7 +452,9 @@ A chip's own data sheet goes before them.
 
 ## Engineering Documentation
 
-Maintain an engineering-review.md for each project.
+Maintain an engineering-review.md for each project. It
+holds the details; `REPORT.md` is the short page for the
+user (AGENTS.md, "Reporting").
 
 Include:
 - Requirements

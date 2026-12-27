@@ -48,6 +48,8 @@ Method:
    does it belong to this board and case, are the watts and the air temperature right? None is a blocker for an order.
 11. For an order package, compare the finished files with the reviewed board: copper,
    holes, parts list, placement and the direction of every diode.
+12. Compare the project's REPORT.md with the files behind it: states, numbers, and who decided what. A sentence there that
+   the evidence does not support is a finding.
 
 Report:
 - **Blockers**: defects, unmet requirements, unsupported claims. Each one names
