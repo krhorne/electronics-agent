@@ -103,6 +103,16 @@ manufacturer's own derating curve where it is stricter.
 - State power-up/power-down sequencing and inrush
   behaviour when there is more than one rail
   ("Several Supplies on One Board").
+- **Loads that at times draw more than their rated
+  current:** motors, fans, coils, lamps, large capacitors.
+  State the current while the load starts, runs and is
+  blocked, and for how long. Check the converter's limit,
+  the fuse at its highest temperature, the supply, the
+  copper and the heat with each. If a fuse or a limit
+  acts, say what still works: a warning that hangs on the
+  same supply is lost with it. If the load is unknown,
+  assume a figure, say that it is assumed, and measure it
+  on the first board.
 - **A clock line has a series resistor at its source,**
   or a calculation that shows it needs none. The resistor
   and the driver's own output resistance together match
@@ -306,7 +316,9 @@ design and gets the same review.
 1. **Write down the safe state** of each output, and what
    the hardware does while the processor starts, restarts
    or hangs. What can heat, move or destroy something is
-   switched off by hardware when the program stops.
+   switched off by hardware when the program stops. For
+   some outputs the safe state is on, such as a cooling
+   fan: then hardware switches them on.
 2. **For each input, list the faults:** missing, stuck low
    or high, frozen, out of range, out of date. A missing
    reading is a fault, never a zero and never "all is
@@ -314,7 +326,11 @@ design and gets the same review.
    independent.
 3. **Nothing starts by itself** after a fault, a restart or
    a supply that came back. The request must first have
-   been at zero, for long enough to be believed.
+   been at zero, for long enough to be believed. Exception:
+   an output whose safe state is on. It may start again by
+   itself, with a pause between the attempts and a warning
+   to the user. Write down what a person who touches it at
+   that moment can suffer.
 4. **Everything that permits an output runs out by
    itself** when the task that renews it stops.
 5. **Read the maker's list of errors** (errata) of the
