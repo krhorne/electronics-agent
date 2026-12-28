@@ -695,7 +695,7 @@ def coverage(runs):
 
 
 SOLVERS = {"tools.thermal": "our own 3D heat solver (tools.thermal), not a commercial program. It is tested against five textbook cases",
-           "tools.emi": "our own field solver (tools.emi), not a commercial program. It is tested against eight textbook cases"}
+           "tools.emi": "our own field solver (tools.emi), not a commercial program. It is tested against ten textbook cases"}
 
 
 def ran(results):

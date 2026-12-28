@@ -2,7 +2,9 @@
 All in metres, seconds, volts. `python -m tools.emi check` compares it with results from the textbooks. Needs numpy.
 
 Each segment has a radius much smaller than its length, and is much shorter than the wavelength. The current is on the axis, the field is
-taken on the surface. A sheet of metal is a grid of wires; it leaks a little, so nothing may lie closer to it than about a mesh."""
+taken on the surface. A sheet of metal is a grid of wires; it leaks a little, so nothing may lie closer to it than about a mesh.
+With the metal floor, matrix(f, floor=True), a wire that touches z = 0 is joined to it, like the earth wire of a computer. End a wire a little above
+the floor if it is not to be joined."""
 import numpy as np
 
 np.seterr(all="ignore")          # numpy with Apple's library warns about nothing in products of matrices; solve() checks the result
@@ -55,6 +57,14 @@ class Wires:
                 row[i + n * e] = 1 if e == 1 else -1             # half of the triangle: 1 at end e, along +t
                 row[j + n * f] = 1 if f == 0 else -1
                 self.basis.setdefault(k, []).append(len(rows))
+                rows.append(row)
+        # Where a wire touches z = 0 its current may go on into the floor, as the mirror image of the wire. matrix() closes this way when there is no floor.
+        self.foot = {}
+        for k, ends in at.items():
+            if abs(self.N[k][2]) < 1e-6:
+                row, (i, e) = np.zeros(2 * n), ends[0]
+                row[i + n * e] = 1 if e == 1 else -1
+                self.foot[k] = len(rows)
                 rows.append(row)
         self.B = np.array(rows)
         # The part of the integrals that doesn't depend on the frequency, 1/R, exactly for the inner one.
@@ -116,11 +126,18 @@ class Wires:
             for g in (0, 1):
                 sign = (1 if e else -1) * (1 if g else -1)
                 Z[e * n:(e + 1) * n, g * n:(g + 1) * n] = 1j * om * MU / (4 * np.pi) * (tt * F[e, g] + (tm * FM[e, g] if floor else 0)) + sign * P / ll / (4j * np.pi * om * EPS)
-        return self.B @ Z @ self.B.T
+        Z = self.B @ Z @ self.B.T
+        if not floor and self.foot:                              # nothing to go into: no current there
+            k = list(self.foot.values())
+            Z[k, :] = Z[:, k] = 0
+            Z[k, k] = 1e15
+        return Z
 
     def at(self, node):
-        """The basis current through a node with exactly two segments; there a source or a load can sit."""
-        assert len(self.basis[node]) == 1, "not in the middle of a wire"
+        """The basis current through a node with exactly two segments, or from a wire's end into the floor; there a source or a load can sit."""
+        if node in self.foot and node not in self.basis:
+            return self.foot[node]
+        assert len(self.basis.get(node, ())) == 1, "not in the middle of a wire"
         return self.basis[node][0]
 
     def solve(self, Z, V):
@@ -249,6 +266,16 @@ def checks():
             V[w.at(w.node((0, 0, -0.3 * lam)))] = -1
         return 1 / np.linalg.solve(w.matrix(f, floor), V)[w.at(w.node((0, 0, 0.3 * lam)))]
     told("dipole over a floor: difference to a dipole and its image, ohm", abs(two(True) - two(False)), 0, 0.5, "mirror images")
+    # A rod standing on the floor: half of a dipole, if its foot is really joined to the floor.
+    w = Wires()
+    w.wire([(0, 0, 0), (0, 0, lam / 4)], lam * 1e-14, lam / 80)
+    w.ready()
+    b = w.at(w.node((0, 0, 0)))
+    V = np.zeros(len(w.B), complex)
+    V[b] = 1
+    z = 1 / np.linalg.solve(w.matrix(f, floor=True), V)[b]
+    told("quarter-wave rod on the floor: resistance, ohm", z.real, 36.55, 1, "Balanis: half of a dipole, 36.5 + j21.25 for an infinitely thin rod")
+    told("quarter-wave rod on the floor: reactance, ohm", z.imag, 21.25, 1, "the same")
     # A grid as a sheet: two square plates, 60 mm, 10 mm apart.
     side, l, n = 0.06, 0.01, 8
     w, d = Wires(), side / n

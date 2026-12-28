@@ -46,11 +46,12 @@ margin = site.limit(f, "EN 55032 B") - site.dbuv(e)
 - Take outline, pins, tracks and layer distances from the board file and the stackup, not from memory (a short script in KiCad's own Python writes them out).
 - Trace over ground: `site.microstrip`, `site.through`. Its inductance in the ground layer is small beside that of connector pins.
 - Cables: at least three layouts (hanging, on the table, all to one side), with and without each optional cable, 1 to 2 m, over the floor. The worst layout is the result.
+- A cable whose far end is earthed, such as USB to a computer: lead its wire down to z = 0. It is then joined to the floor. End a wire a little above the floor if it is not.
 - Conducted noise below 30 MHz and circuits at the input: KiCad's ngspice through `tools/simulation`.
 - Radio coming in: `w.wave()` gives the current in the cable at 3 V/m; feed it into the input circuit with tolerances of its parts. An amplifier turns it into an offset; its data sheet
   gives that as EMIRR. The offset grows with the square of the field.
 
-Run `python -m tools.emi check` at the start and after any change to the solver: eight textbook cases, about a second.
+Run `python -m tools.emi check` at the start and after any change to the solver: ten textbook cases, about a second.
 
 ## 4. Believe it only if
 
