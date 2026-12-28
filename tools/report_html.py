@@ -19,7 +19,7 @@ import subprocess
 import tempfile
 from urllib.parse import unquote
 
-from . import margins, report
+from . import block_diagram, margins, report
 
 e = html.escape
 MARKS = {"done": "✓", "in work": "●", "needs you": "!", "problem": "✕", "not started": "○", "skipped": "–"}
@@ -251,6 +251,9 @@ def problems(text, folder):
             bad += [f"{report.HEAT}: {r['name']} goes over its limit in {l} (tell the user by naming \"{r['name']}\" under Risks or Needs you)"
                     for r in ([] if wrong else data["rows"]) if (margins.room(r) or 0) < 0 and r["name"].lower() not in known]
     now = current(parts["Steps"], folder)
+    for name, body in report.sections(text).items():
+        sheet = now.get(SCHEMATIC) if name == "How it works" else None
+        bad += [f"{name}: {w}" for w in block_diagram.faults(body, PARTS, sheet)]
     for step, cell, _, evidence in parts["Steps"]:
         suffix = ABOUT.get(step)
         if suffix in now and report.state(cell) == "done":
@@ -373,9 +376,27 @@ def drawn(text, folder):
 
 
 def blocks(body, folder):
-    """Paragraphs, lists, tables and pictures of a section."""
+    """Paragraphs, lists, tables, pictures and diagrams of a section."""
+    out, body, at = [], re.sub(r"<!--.*?-->", "", body, flags=re.S), 0
+    for m in block_diagram.FENCE.finditer(body):
+        out += [written(body[at:m.start()], folder), fenced(m[2], m[3])]
+        at = m.end()
+    return "\n".join(o for o in [*out, written(body[at:], folder)] if o)
+
+
+def fenced(language, text):
+    """What stands between ``` marks: a diagram, or text whose spaces and lines count."""
+    if language.lower() != "mermaid":
+        return f'<pre class="wide">{e(text.rstrip())}</pre>'
+    try:
+        return block_diagram.figure(text)
+    except ValueError as exc:
+        return f'<p class="warn">This block diagram cannot be drawn: {e(str(exc))}.</p><pre class="wide">{e(text.rstrip())}</pre>'
+
+
+def written(body, folder):
     out = []
-    for block in re.split(r"\n\s*\n", re.sub(r"<!--.*?-->", "", body, flags=re.S).strip()):
+    for block in re.split(r"\n\s*\n", body.strip()):
         if not block.strip():
             continue
         lines = block.strip().splitlines()
@@ -984,9 +1005,12 @@ section p{margin:6px 0;max-width:90ch}section ul{margin:6px 0;padding-left:20px;
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 dialog{width:96vw;height:94vh;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000a}
 dialog form{display:flex;gap:8px;padding:8px 12px;align-items:center}dialog form span{flex:1}dialog button{font:inherit;padding:4px 14px}dialog div{flex:1;overflow:auto;background:#fff}dialog img{width:100%;height:100%;object-fit:contain;display:block}dialog img.big{width:300%;height:auto}
+.blocks{margin:14px 0}.blocks figcaption{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px}.blocks figcaption span{display:flex;gap:8px;align-items:center}pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--off);border-radius:6px;padding:10px 14px;margin:10px 0}
+.flow{display:block;height:auto;max-width:100%}.flow path{fill:none;stroke:var(--c);stroke-width:1.75}.flow polygon{fill:var(--c)}.flow .power{--c:var(--ink);stroke-width:3.5}.flow .signal{--c:var(--mark)}.flow .control{--c:var(--dim)}.flow path.control{stroke-dasharray:5 4}
+.flow .box{fill:var(--off);stroke:var(--other)}.flow .outside{fill:var(--card);stroke:var(--other)}.flow .back{fill:var(--card)}.flow text{fill:var(--ink);font-size:12.5px;text-anchor:middle}.flow .name{font-size:14px;font-weight:600}.flow .on{fill:var(--dim)}
 footer{font-size:13px;padding-bottom:40px}
 @media (max-width:900px){.stepper{grid-template-columns:1fr 1fr}.stops{grid-template-columns:1fr}}
-@media print{:root{color-scheme:light}nav,dialog,.act,.own{display:none}body{background:#fff}section{break-inside:auto;border-color:#bbb}tr,figure{break-inside:avoid}}
+@media print{:root{color-scheme:light}nav,dialog,.act,.own{display:none}body{background:#fff}section{break-inside:auto;border-color:#bbb}tr,figure{break-inside:avoid}.flow{min-width:0!important}}
 """
 SCRIPT = """
 const d=document.querySelector('dialog'),big=d.querySelector('img'),size=document.getElementById('size');

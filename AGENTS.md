@@ -180,12 +180,30 @@ schematic, the board, the simulation results, the margins and the risks.
 - **Steps:** the state, the result in one sentence, and a link to the evidence. Link the
   `.kicad_sch` file at "Schematic", the `.kicad_pcb` file at "Board" and the `results.json` of
   `tools.simulation` at "Simulation": their pictures, curves and values come from these links.
-- **How it works:** the circuit, part by part, from its input to its output.
-  The page shows once for all runs what is in the simulation, what is not and why, and what
+- **How it works:** a block diagram, then the circuit part by part, from its input to its
+  output. Draw the diagram with the plan, so that the user sees it before approving, and
+  correct it whenever the schematic changes. It is text; GitHub and `REPORT.html` draw it:
+
+  ````text
+  ```mermaid
+  flowchart LR
+      plug(["12 V adapter"]) ==> J1["J1<br/>round socket"] ==> U1["U1<br/>5 V converter"]
+      U1 ==> U2["U2<br/>processor"]
+      sensor(["Temperature sensor"]) -->|0 to 3 V| U2
+      U2 -.->|on, off| U1
+  ```
+  ````
+
+  A box per function, not per part: about 5 to 15. Begin its label with the names of its main
+  parts ("D1, D2"), then `<br/>` and what it does in a few words. `(["..."])` is outside the
+  board. `==>` is power, `-->` a signal, `-.->` control or data, `<-->` both ways. Use nothing
+  else of Mermaid. The check compares the names with the schematic: every chip must be in the
+  diagram or in the text.
+- **Simulation:** the page shows once for all runs what is in it, what is not and why, and what
   the models cannot show. It also says what ran it; for heat and radio noise that is `solver`
   in `tools/margins.py`. It takes the words from `not_simulated` and `basis`: write them
   short, for the user, with the same reason for the same kind of part.
-- **Pictures** (a block diagram, a photo): `![title](file.png)` on a line of its own. Plots of
+- **Pictures** (a photo, a drawing): `![title](file.png)` on a line of its own. Plots of
   other simulations (loop, EMI, heat): link the picture at "Simulation".
 - **Heat and radio noise:** a table with the columns Estimate, State, Result, Evidence and the
   rows "Heat" and "Radio noise". `done` links the README, the values written with

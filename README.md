@@ -70,7 +70,7 @@ You can answer the agent's questions there, or in the chat. In the report you cl
 
 ![Part of the report of the LED test: the design choices, the schematic, the board and the simulation](docs/report-example.png)
 
-The agent writes the words in `REPORT.md`, as in the [LED test](projects/led_test/REPORT.md). The pictures, curves and margins come from the project's own files. To make the page yourself, run `python -m tools.report update projects/led_test`.
+The agent writes the words in `REPORT.md`, as in the [LED test](projects/led_test/REPORT.md). It also writes the block diagram there, as a few lines of text that GitHub and the report draw, and the check compares its parts with the schematic. The pictures, curves and margins come from the project's own files. To make the page yourself, run `python -m tools.report update projects/led_test`.
 
 The same command finds steps without evidence, values over their limit, checks that belong to an older board, and a report that is older than the project. It cannot tell whether every sentence is true.
 

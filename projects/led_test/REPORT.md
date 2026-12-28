@@ -14,6 +14,14 @@ What is official is in [CURRENT.md](CURRENT.md).
 
 ## How it works
 
+```mermaid
+flowchart LR
+    supply(["5 V supply"]) ==> J1["J1<br/>two-pin plug"]
+    J1 ==> R1["R1, 1 kΩ<br/>sets the current: 3 mA"]
+    R1 ==> D1["D1<br/>LED, takes about 2 V"]
+    D1 ==>|back| J1
+```
+
 5 V comes in on the two-pin plug J1. The current flows through the resistor R1, then through the LED D1, and back to the plug.
 
 The LED takes about 2 V whatever the current is. The other 3 V fall across R1, and 3 V across 1 kΩ let 3 mA flow. So R1 alone sets how bright the LED is.
@@ -68,3 +76,4 @@ Every requirement with a number. "Measured" stays "not yet" until a real board w
 
 - 2026-12-27: report written afterwards, from the files kept with the project.
 - 2026-12-27: simulation added, and how the circuit works.
+- 2026-12-27: block diagram added.

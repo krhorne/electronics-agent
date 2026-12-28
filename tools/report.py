@@ -370,6 +370,9 @@ def one(folder, make, kicad):
         page.write_text(better, encoding="utf-8")
     if HEAT not in sections(text):
         print(f'{page}: says nothing about heat and radio noise yet; add the section "## {HEAT}" (AGENTS.md, "Reporting")')
+    how = sections(text).get("How it works", "")
+    if UNWRITTEN not in how and not re.search(r"```\s*mermaid|!\[", how):
+        print(f'{page}: "How it works" has no block diagram yet; add one (AGENTS.md, "Reporting")')
     print("\n".join(bad) if bad else f"{page}: complete, and every link leads to a file")
     if make:
         from . import report_html
