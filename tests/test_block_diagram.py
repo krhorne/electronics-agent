@@ -21,8 +21,13 @@ LAMP = """flowchart LR
 """
 
 
-def around(d):
-    return [*d["boxes"].values(), *d["labels"].values()]
+BOARD = """(kicad_pcb
+  (footprint "plug" (layer "F.Cu") (at 14 20 90) (property "Reference" "J1" (at 0 0)) (fp_rect (start -4 -4) (end 4 4) (layer "F.CrtYd")))
+  (footprint "chip" (layer "F.Cu")
+    (at 60 12) (property "Reference" "U1" (at 0 0)))
+  (footprint "chip" (at 60 38) (fp_text reference "U2" (at 0 0)))
+  (gr_rect (start 10 0) (end 90 50) (layer "Edge.Cuts")))
+"""
 
 
 class BlockDiagramTests(unittest.TestCase):
@@ -45,37 +50,72 @@ class BlockDiagramTests(unittest.TestCase):
                 b.parse(text)
 
     def test_nothing_covers_anything(self):
-        """In diagrams made at random no box or word covers another, and no arrow runs through a box or a foreign word."""
+        """In diagrams made at random no box or word covers another, no arrow runs through a box or a foreign word, and no two share a way."""
+        flat = lambda a, c: (min(a[0], c[0]) - 0.5, min(a[1], c[1]) - 0.5, abs(a[0] - c[0]) + 1, abs(a[1] - c[1]) + 1)  # noqa: E731
         for seed in range(24):
             r = random.Random(seed)
-            ids = [f"b{i}" for i in range(r.randint(2, 18))]
-            pairs = [(ids[r.randrange(max(0, i - 4), i)], ids[i]) for i in range(1, len(ids))] + [r.sample(ids, 2) for _ in range(r.randint(0, len(ids) // 2))]
-            text = "\n".join(["flowchart LR", *(f'{i}["U1<br/>{"word " * r.randint(1, 9)}"]' for i in ids), *(f'{x} {r.choice(["==>", "-->", "-.->", "<-->"])}{r.choice(["", "|some words|"])} {y}' for x, y in pairs)])
-            for across in (True, False):
-                d = b.layout(b.parse(text), across)
-                every = around(d)
-                with self.subTest(seed=seed, across=across):
-                    self.assertFalse([1 for n, p in enumerate(every) for q in every[n + 1:] if b.overlap(p, q) > 0.01])
-                    for k, a in enumerate(d["arrows"]):
-                        self.assertEqual(a["stops"], sorted(a["stops"], key=lambda s: s[0]))
-                        foreign = [*d["boxes"].values(), *(v for m, v in d["labels"].items() if m != k)]
-                        for x, y in (p if across else p[::-1] for p in b.points(a["stops"])):
-                            self.assertFalse([q for q in foreign if q[0] + 1 < x < q[0] + q[2] - 1 and q[1] + 1 < y < q[1] + q[3] - 1])
+            ids, out = [f"b{i}" for i in range(r.randint(2, 11))], [f"o{i}" for i in range(r.randint(0, 4))]
+            pairs = [(ids[r.randrange(max(0, i - 4), i)], ids[i]) for i in range(1, len(ids))] + [r.sample(ids, 2) for _ in range(len(ids) // 4)] + [r.sample([o, r.choice(ids)], 2) for o in out]
+            text = "\n".join(["flowchart LR", *(f'{i}["U{i[1:]}<br/>{"word " * r.randint(1, 6)}"]' for i in ids), *(f'{o}(["Outside"])' for o in out),
+                              *(f'{x} {r.choice(["==>", "-->", "-.->", "<-->"])}{r.choice(["", "|some words|"])} {y}' for x, y in pairs)])
+            spots = {f"U{i[1:]}": (x := r.random(), y := r.random(), {"left": 80 * x, "right": 80 - 80 * x, "top": 50 * y, "bottom": 50 - 50 * y}) for i in ids} if seed % 3 else {}
+            plan = b.parse(text)
+            d = b.layout(plan, spots)
+            every, pieces = [*d["boxes"].values(), *d["labels"].values()], [(k, flat(a, c)) for k, w in enumerate(d["arrows"]) for a, c in zip(w, w[1:])]
+            with self.subTest(seed=seed):
+                self.assertEqual(d["real"], bool(spots))
+                self.assertFalse([1 for n, p in enumerate(every) for q in every[n + 1:] if b.overlap(p, q) > 0.01])
+                for k, piece in pieces:
+                    self.assertEqual(min(piece[2:]), 1)                                                # straight, and never slanted
+                    self.assertFalse([q for q in d["boxes"].values() if b.overlap(piece, (q[0] + 1, q[1] + 1, q[2] - 2, q[3] - 2))])
+                    self.assertFalse([q for m, q in d["labels"].items() if m != k and b.overlap(piece, q)])
+                    self.assertFalse([m for m, q in pieces if m != k and b.overlap(piece, q) > 1.01])      # crossing is one square unit
+                x, y, w, h = d["rim"]
+                for i, q in d["boxes"].items():
+                    self.assertAlmostEqual(b.overlap(q, d["rim"]), 0 if plan["boxes"][i]["outside"] else q[2] * q[3])
 
-    def test_a_chain_is_straight(self):
-        d = b.layout(b.parse("flowchart LR\na ==> b ==> c ==> d"), True)
-        self.assertEqual({s for a in d["arrows"] for _, s in a["stops"]}, {d["arrows"][0]["stops"][0][1]})
+    def test_it_is_arranged_like_the_board(self):
+        with tempfile.TemporaryDirectory() as temp:
+            file = Path(temp) / "lamp.kicad_pcb"
+            file.write_text(BOARD)
+            parts, size = b.board(file)
+            self.assertEqual(size, (80, 50))
+            self.assertEqual([round(v, 3) for v in parts["J1"][:2]], [0.05, 0.4])
+            self.assertEqual({k: round(v) for k, v in parts["J1"][2].items()}, {"left": 0, "right": 72, "top": 16, "bottom": 26})
+            d = b.layout(b.parse(LAMP), parts)
+            self.assertTrue(d["real"])
+            at = {i: (x + w / 2, y + h / 2) for i, (x, y, w, h) in d["boxes"].items()}
+            self.assertLess(at["plug"][0], at["J1"][0])                                              # outside, at the edge with its plug
+            self.assertLess(at["J1"][0], at["U1"][0])
+            self.assertLess(at["U1"][1], at["U2"][1])                                                # above it, though it comes before it in the text
+            self.assertIn("seen from the front", b.figure(LAMP, file))
+            self.assertNotIn("seen from the front", b.figure(LAMP))
+            file.write_text("(kicad_pcb)")                                                           # no outline: as without a board
+            self.assertEqual(b.board(file), ({}, None))
+            self.assertEqual(b.figure(LAMP, file), b.figure(LAMP))
+
+    def test_a_turned_part(self):
+        with tempfile.TemporaryDirectory() as temp:
+            file = Path(temp) / "x.kicad_pcb"
+            file.write_text(BOARD.replace("(start -4 -4) (end 4 4)", "(start -1 -2) (end 9 2)"))          # 10 long to the right; turned by 90 degrees it points up
+            self.assertEqual({k: round(v) for k, v in b.board(file)[0]["J1"][2].items()}, {"left": 2, "right": 74, "top": 11, "bottom": 29})
+
+    def test_landscape(self):
+        wide = "\n".join(f'a{n}["a box with a long name"] --> a{n + 1}["a box with a long name"]' for n in range(12))
+        for first in ("flowchart LR", "flowchart TB"):
+            d = b.layout(b.parse(f"{first}\n{wide}"))
+            self.assertGreater(d["rim"][2], d["rim"][3])
+            self.assertLess(d["rim"][2] * b.SMALLEST, b.PAGE)
 
     def test_drawing(self):
-        svg = ET.fromstring(b.svg(b.parse(LAMP)))
+        plan = b.parse(LAMP)
+        svg = ET.fromstring(b.svg(plan, b.layout(plan)))
         self.assertIn("12 V adapter to J1 (power); J1 to U1 (power)", svg.get("aria-label"))
         self.assertIn("Sensor to U2 (0 to 3 V, signal); U2 to U1 (speed, control or data); U2 to and from PC (signal)", svg.get("aria-label"))
         self.assertEqual(len(svg.findall("path")), 6)
         self.assertEqual(len(svg.findall("polygon")), 7)                                             # one goes both ways
-        self.assertEqual([len(svg.findall(f"rect[@class='{c}']")) for c in ("box", "outside", "back")], [3, 3, 2])
+        self.assertEqual([len(svg.findall(f"rect[@class='{c}']")) for c in ("box", "outside", "rim")], [3, 3, 1])
         self.assertEqual({"U1", "processor", "speed"} - {t.text for t in svg.findall("text")}, set())
-        wide = "flowchart LR\n" + "\n".join(f'a{n}["a box with a long name"] --> a{n + 1}["a box with a long name"]' for n in range(12))
-        self.assertLess(float(ET.fromstring(b.svg(b.parse(wide))).get("width")), b.PAGE)              # drawn from top to bottom instead
         self.assertNotIn("control", b.figure("flowchart LR\na --> b"))                               # the key names only what is used
         self.assertIn("not on the board", b.figure(LAMP))
 

@@ -195,10 +195,12 @@ schematic, the board, the simulation results, the margins and the risks.
   ````
 
   A box per function, not per part: about 5 to 15. Begin its label with the names of its main
-  parts ("D1, D2"), then `<br/>` and what it does in a few words. `(["..."])` is outside the
-  board. `==>` is power, `-->` a signal, `-.->` control or data, `<-->` both ways. Use nothing
-  else of Mermaid. The check compares the names with the schematic: every chip must be in the
-  diagram or in the text.
+  parts ("D1, D2"), the most important one first, then `<br/>` and what it does in a few words.
+  `(["..."])` is outside the board. `==>` is power, `-->` a signal, `-.->` control or data,
+  `<-->` both ways. Use nothing else of Mermaid. The report draws it landscape. As soon as a
+  board is linked at "Board", each box stands where its first part is on the board, and what is
+  outside stands at the edge with its plug. The check compares the names with the schematic:
+  every chip must be in the diagram or in the text.
 - **Simulation:** the page shows once for all runs what is in it, what is not and why, and what
   the models cannot show. It also says what ran it; for heat and radio noise that is `solver`
   in `tools/margins.py`. It takes the words from `not_simulated` and `basis`: write them
