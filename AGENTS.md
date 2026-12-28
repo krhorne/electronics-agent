@@ -150,11 +150,14 @@ step out, by saying so; write that under "Decisions" in the report.
 10. **Board checks:** DRC, and everything in docs/engineering-standards.md, "Board Layout and
     Finished Boards", with the heat simulation and the radio noise estimate where they are
     required. Write both results, or why one is not needed, into the report's section "Heat
-    and radio noise".
-11. Create firmware when required (docs/engineering-standards.md, "Firmware"). Compile it, run
-    its tests and report the results. Generate mechanical CAD when required.
-12. **Board review:** by an AI other than the one that designed the board, or by the reviewer
+    and radio noise". Generate mechanical CAD when required.
+11. **Board review:** by an AI other than the one that designed the board, or by the reviewer
     the user chose because no other AI is available (see Engineering Decision Ownership).
+12. **Program:** for a board with a processor; otherwise "skipped". Begin it when the schematic
+    is done: it can show that a pin is wrong while the board can still change. If it does, go
+    back to that step. Follow docs/engineering-standards.md, "Firmware": compile it, test it
+    against a model of the board, and have it reviewed like the board. Keep it in
+    `firmware_rN/` with a README.
 13. **Order files:** BOM, Gerbers, drill and placement files, compared with the reviewed board,
     and a verification and manufacturing report.
 
@@ -201,6 +204,8 @@ schematic, the board, the simulation results, the margins and the risks.
   board is linked at "Board", each box stands where its first part is on the board, and what is
   outside stands at the edge with its plug. The check compares the names with the schematic:
   every chip must be in the diagram or in the text.
+- **Program:** a section "## Program" of its own as soon as there is one: what it does, how the
+  user loads it, how it was tested, and what never ran on the real processor. Link its README.
 - **Simulation:** the page shows once for all runs what is in it, what is not and why, and what
   the models cannot show. It also says what ran it; for heat and radio noise that is `solver`
   in `tools/margins.py`. It takes the words from `not_simulated` and `basis`: write them

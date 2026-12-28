@@ -900,12 +900,13 @@ def build(folder, kicad=True, bad=None, when=None):
     add = lambda name, content, id_=None: body.append((name, id_ or re.sub(r"\W+", "-", name.lower()), content)) if content else None  # noqa: E731
     add("How it works", blocks(parts["How it works"], folder, now.get(BOARD)) if report.UNWRITTEN not in parts["How it works"] else "<p>Not written yet.</p>")
     for name in parts:
-        if name not in (*report.TABLES, *report.LISTS, report.HEAT):
+        if name not in (*report.TABLES, *report.LISTS, report.HEAT, "Program"):
             add(name, blocks(parts[name], folder), "more-" + re.sub(r"\W+", "-", name.lower()))
     later = "<p>Not made yet.</p>"
     add("Design choices", decisions_section(data["Decisions"]))
     add("Schematic", gallery(got["pictures"]["schematic"], "schematic") if got["pictures"]["schematic"] else later if SCHEMATIC not in now else "")
     add("Board", board_section(got, now) if BOARD in now else later)
+    add("Program", blocks(parts.get("Program", ""), folder))
     why, evidence = next(((r[2], r[3]) for r in data["Steps"] if r[0] == "Simulation"), ("", ""))
     plots, results = drawn(evidence, folder), simulation_section(text, folder)
     listed = 'id="run-1"' in results                                                             # the runs have their own table then
@@ -938,7 +939,7 @@ def build(folder, kicad=True, bad=None, when=None):
 <p class="over">Design report</p>
 <h1>{e(title)}</h1>
 <p class="short">{inline(" ".join(short[1].split())) if short and "(what this is" not in short[1] else "This project has just begun."}</p>
-<ol class="stepper">{stepper}</ol>
+<ol class="stepper" style="--n:{len(states)}">{stepper}</ol>
 {stops(dict(states))}
 <p class="meta"><b>{done} of {len(states)} steps done</b>{f", {skipped} skipped" if skipped else ""} · made {made} from <a href="REPORT.md">REPORT.md</a>, {e(commit(folder))}{' · official: <a href="CURRENT.md">CURRENT.md</a>' if (folder / "CURRENT.md").is_file() else ""}</p>
 </header>
@@ -975,7 +976,7 @@ header,main,footer{max-width:1240px;margin:auto;padding:0 24px}
 header{padding-top:32px}.over{margin:0;color:var(--dim)}h1{margin:0 0 8px;font-size:32px;line-height:1.2}
 .short{max-width:75ch;font-size:17px;margin:0 0 20px}.meta,.note,footer,.dim,small{color:var(--dim)}.meta,.note{font-size:13px}
 a{color:var(--link)}code{font:0.92em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-.stepper{list-style:none;display:grid;grid-template-columns:repeat(11,1fr);gap:6px;margin:0 0 12px;padding:0}
+.stepper{list-style:none;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;margin:0 0 12px;padding:0}
 .stepper li{border-top:4px solid var(--c,var(--line));padding-top:6px;font-size:12px;line-height:1.25}.stepper i{color:var(--c,var(--dim));font-style:normal;font-weight:700;margin-right:4px}
 .s-done{--c:var(--good);--b:var(--goodbg)}.s-in-work{--c:var(--link);--b:var(--off)}.s-needs-you{--c:var(--tight);--b:var(--tightbg)}.s-problem{--c:var(--bad);--b:var(--badbg)}.s-skipped,.s-not-started{--c:var(--dim);--b:var(--off)}
 .stepper .s-skipped,.stepper .s-not-started{border-top-color:var(--line);color:var(--dim)}

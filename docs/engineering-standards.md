@@ -43,7 +43,10 @@ you wait for the user.
 17. Route copper ("Routing" below).
 18. Run DRC and independent connectivity checks.
 19. Request manual inspection of new design revisions.
-20. Prepare manufacturing documentation only
+20. Where the board has a processor: write its program,
+    compile it, test it against a model of the board and
+    have it reviewed ("Firmware" below).
+21. Prepare manufacturing documentation only
     after the required reviews.
 
 ## Engineering Decision Rules

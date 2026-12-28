@@ -3,7 +3,7 @@
 **In short:** A plug, a resistor and an LED: the first schematic and board made with these tools. The board is routed and passes KiCad's checks, and the simulation stays within its limits. It was a test of the tools, so it stops here: no second AI reviewed it, and it was never built.
 
 <!-- progress: written by tools.report -->
-**Progress:** ✅✅✅⏭️⏭️✅✅✅⏭️⏭️⏭️ 6 of 11 steps done, 5 skipped.
+**Progress:** ✅✅✅⏭️⏭️✅✅✅⏭️⏭️⏭️⏭️ 6 of 12 steps done, 6 skipped.
 <!-- end of progress -->
 
 What is official is in [CURRENT.md](CURRENT.md).
@@ -39,6 +39,7 @@ The LED takes about 2 V whatever the current is. The other 3 V fall across R1, a
 | Board | ✅ done | 40 × 25 mm, nine traces on the front, no vias | [board](pcb_routed_r1/led_test.kicad_pcb), [README](pcb_routed_r1/README.md) |
 | Board checks | ✅ done | KiCad's rule check: no errors, nothing left open. A second program followed the copper and agrees | [check](pcb_routed_r1/verification.json), [rule check](pcb_routed_r1/drc-final-audit.json) |
 | Board review | ⏭️ skipped | No second AI looked at it |  |
+| Program | ⏭️ skipped | The board has no processor |  |
 | Order files | ⏭️ skipped | Never made. Not for manufacture |  |
 | Built and measured | ⏭️ skipped | Never built |  |
 
@@ -76,4 +77,4 @@ Every requirement with a number. "Measured" stays "not yet" until a real board w
 
 - 2026-12-27: report written afterwards, from the files kept with the project.
 - 2026-12-27: simulation added, and how the circuit works.
-- 2026-12-27: block diagram added.
+- 2026-12-27: block diagram added, and the step "Program".

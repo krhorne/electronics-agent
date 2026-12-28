@@ -52,7 +52,7 @@ class ReportTests(unittest.TestCase):
 
     def test_heat_and_radio_noise(self):
         margins.write(self.folder / "heat.json", "°C", {"U1, chip": (125, {"normal": [100, 112], "blocked": 120}), "Beeper": (70, {"normal": 67, "blocked": 72})}, case="open air", solver="tools.thermal")
-        order = self.with_step("Order files", "needs you", "do you order?").replace("- Nothing yet.", "- **Do you order?**")
+        order = self.with_step("Order files", "needs you", "do you order?", text=self.with_step("Program", "skipped", "no processor")).replace("- Nothing yet.", "- **Do you order?**")
         for text, want in ((self.with_estimates("done | cool | "), "Heat: done, but no file is linked"), (self.with_estimates("skipped |  | "), "no result or reason"), (self.with_estimates("maybe | x | "), "unknown state"),
                            (self.with_estimates("done | cool | [v](heat.json)"), "Beeper goes over its limit in heat.json"), (order, "Heat: not started, but the order files are needs you"), (order, "Radio noise: not started, but the order"),
                            (self.good.replace("| Radio noise |", "| Radio |"), "must be a table")):
@@ -201,6 +201,40 @@ And a text after it.
         self.assertIn("complete", self.found(ask("- **Approval: plan r2.** The [plan](good.json).", waits)))
         self.assertIn("complete", self.found(ask("- **How long?**\n  - 3 m (suggested)\n  - 4 m")))
 
+    def test_the_step_program(self):
+        row = "| Program | ⬜ not started |  |  |\n"
+        self.assertIn(row, self.good)
+        older = self.good.replace(row, "")                                                           # a report begun before this step stays valid
+        out = self.found(older)
+        self.assertIn("complete", out)
+        self.assertIn('has no step "Program" yet', out)
+        self.assertNotIn('has no step "Program" yet', self.found(self.good))
+        self.assertIn("Steps: must be", self.found(older.replace("| Board |", row + "| Board |")))        # in another place
+        states = {s: "done" for s in report.STEPS if s != "Program"}
+        self.assertEqual(report.place(states), (None, False))
+        self.assertEqual(report.place({**states, "Program": "not started"}), ("Program", False))
+        done = self.with_step("Program", "done", "tested on the PC", "[f](good.json)")
+        self.assertIn('no section "## Program"', self.found(done))
+        self.assertIn("complete", self.found(done.replace("## Steps", "## Program\n\nLoad it by USB.\n\n## Steps")))
+        order = self.with_estimates(text=self.with_step("Order files", "needs you", "do you order?").replace("- Nothing yet.", "- **Do you order?**"))
+        self.assertIn("Program: not started, but the order files are needs you", self.found(order))
+        self.assertIn("Program: not started", self.found(order.replace("- None written down yet.", "- The program can hang.")))
+        self.assertIn("complete", self.found(order.replace("- None written down yet.", "- The program is not finished.")))
+        self.assertIn("complete", self.found(self.with_step("Program", "skipped", "no processor", text=order)))
+
+    def test_the_program_on_the_page(self):
+        text = self.good.replace("## Steps", "## Program\n\nLoad it by **USB**.\n\n## Steps")
+        self.page.write_text(text, encoding="utf-8")
+        page = report_html.build(self.folder, False)[0]
+        self.assertIn(f'class="stepper" style="--n:{len(report.STEPS)}"', page)
+        self.assertEqual(page.count("Load it by <strong>USB</strong>"), 1)
+        self.assertLess(page.index('id="board"'), page.index('id="program"'))
+        self.assertLess(page.index('id="program"'), page.index('id="simulation"'))
+        self.page.write_text(self.good.replace("| Program | ⬜ not started |  |  |\n", ""), encoding="utf-8")
+        page = report_html.build(self.folder, False)[0]
+        self.assertIn(f'style="--n:{len(report.STEPS) - 1}"', page)
+        self.assertNotIn('id="program"', page)
+
     def test_the_process_and_where_we_are(self):
         marked = lambda text: [l.split("  <-")[0].strip() for l in text.splitlines() if "<- we are here" in l]  # noqa: E731
         (self.folder / "REPORT.md").unlink()
@@ -211,7 +245,8 @@ And a text after it.
         self.assertTrue((self.folder / "REPORT.html").is_file())                                      # the path that the user is given leads somewhere
         states = {s: "done" for s in report.STEPS}
         for step, state, want in (("Requirements", "needs you", "STOP: you answer my questions"), ("Simulation", "in work", "2. Parts, calculations, simulation"), ("Plan review", "not started", "3. A second engineer reviews the plan"),
-                                  ("Plan approved", "needs you", "STOP: you approve the plan, or say what to change"), ("Board", "needs you", "4. Schematic, board, checks, board review, order files"),
+                                  ("Plan approved", "needs you", "STOP: you approve the plan, or say what to change"), ("Board", "needs you", "4. Schematic, board, checks, board review, program, order files"),
+                                  ("Program", "in work", "4. Schematic, board, checks, board review, program, order files"),
                                   ("Order files", "needs you", "STOP: you decide about the order, and place it yourself"), ("Built and measured", "not started", "5. First switch-on, measured together"), (None, None, None)):
             with self.subTest(step=step):
                 text = self.good

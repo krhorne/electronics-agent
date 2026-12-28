@@ -31,7 +31,8 @@ import sys
 from urllib.parse import unquote
 
 PROJECTS = Path(__file__).resolve().parents[1] / "projects"
-STEPS = ("Requirements", "Parts and calculations", "Simulation", "Plan review", "Plan approved", "Schematic", "Board", "Board checks", "Board review", "Order files", "Built and measured")
+STEPS = ("Requirements", "Parts and calculations", "Simulation", "Plan review", "Plan approved", "Schematic", "Board", "Board checks", "Board review", "Program", "Order files", "Built and measured")
+OPTIONAL = ("Program",)                                                         # may be missing in reports begun before it
 STATES = {"done": "✅", "in work": "🔧", "needs you": "🙋", "problem": "❌", "not started": "⬜", "skipped": "⏭️"}
 TABLES = {"Steps": ["Step", "State", "Result", "Evidence"],
           "Numbers": ["Requirement", "Needed", "Calculated", "Simulated", "Measured", "Evidence"],
@@ -44,7 +45,7 @@ STOPS = {"Requirements": ("you answer my questions", "No parts are chosen before
          "Plan approved": ("you approve the plan, or say what to change", "Nothing is drawn before that."),
          "Order files": ("you decide about the order, and place it yourself", "The AI never orders, uploads or pays.")}
 PHASES = (("Requirements", ("Requirements",)), ("Parts, calculations, simulation", ("Parts and calculations", "Simulation")), ("A second engineer reviews the plan", ("Plan review", "Plan approved")),
-          ("Schematic, board, checks, board review, order files", ("Schematic", "Board", "Board checks", "Board review", "Order files")), ("First switch-on, measured together", ("Built and measured",)))
+          ("Schematic, board, checks, board review, program, order files", ("Schematic", "Board", "Board checks", "Board review", "Program", "Order files")), ("First switch-on, measured together", ("Built and measured",)))
 UNWRITTEN = "(how the circuit works, part by part, from its input to its output)"
 START, END = "<!-- progress: written by tools.report -->", "<!-- end of progress -->"
 
@@ -203,7 +204,7 @@ def unproven(text, states):
 
 def place(states):
     """(the step where the project is, True if the user is asked at a stop there); (None, False) when all are finished."""
-    here = next((s for s in STEPS if states.get(s) not in ("done", "skipped")), None)
+    here = next((s for s in STEPS if states.get(s) not in ("done", "skipped") and (s in states or s not in OPTIONAL)), None)
     return here, here in STOPS and states[here] == "needs you"
 
 
@@ -248,7 +249,7 @@ def problems(text, folder):
         bad += [f"{name}: a row with {len(r)} cells instead of {len(head)}: {' | '.join(r)[:60]}" for r in data[name] if len(r) != len(head)]
     if bad:
         return bad
-    if [r[0] for r in data["Steps"]] != list(STEPS):
+    if [r[0] for r in data["Steps"]] not in (list(STEPS), [s for s in STEPS if s not in OPTIONAL]):
         return [f"Steps: must be, in this order: {', '.join(STEPS)}"]
     states = {}
     for step, cell, result, evidence in data["Steps"]:
@@ -270,6 +271,11 @@ def problems(text, folder):
     bad += unproven(text, states)
     if states["Order files"] == "done" and states["Board review"] != "done":
         bad.append("Order files: done, but the board was not reviewed")
+    program = states.get("Program")
+    if program == "done" and "Program" not in parts:
+        bad.append('Program: done, but there is no section "## Program" that says how to load it, how it was tested and what never ran on the real processor')
+    if program not in (None, "done", "skipped") and states["Order files"] in ("needs you", "done") and not re.search(r"program is not finished", parts["Risks"] + parts["Needs you"], re.I):
+        bad.append(f"Program: {program}, but the order files are {states['Order files']}. Finish it first, because it can show that the board needs a change, or tell the user under Risks or Needs you: \"The program is not finished\" and what that can mean for the board")
     for r in data["Numbers"]:
         if not all(r[:5]):
             bad.append(f"Numbers: {r[0] or 'a row'} has an empty cell; write \"not yet\" where there is no value")
@@ -370,6 +376,8 @@ def one(folder, make, kicad):
         page.write_text(better, encoding="utf-8")
     if HEAT not in sections(text):
         print(f'{page}: says nothing about heat and radio noise yet; add the section "## {HEAT}" (AGENTS.md, "Reporting")')
+    if any(r[:1] == ["Board review"] for r in rows(sections(text).get("Steps", ""))[1]) and not any(r[:1] == ["Program"] for r in rows(sections(text)["Steps"])[1]):
+        print(f'{page}: has no step "Program" yet; add its row after "Board review", as "skipped" if the board has no processor')
     how = sections(text).get("How it works", "")
     if UNWRITTEN not in how and not re.search(r"```\s*mermaid|!\[", how):
         print(f'{page}: "How it works" has no block diagram yet; add one (AGENTS.md, "Reporting")')

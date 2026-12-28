@@ -50,7 +50,9 @@ flowchart TD
     H --> I
     I --> J["The second AI reviews the board"]
     J -->|findings| F
-    J -->|no open findings| L["Order files, compared<br/>with the reviewed board"]
+    J -->|no open findings| N["Program for the processor, if there is one:<br/>compiled, tested without the board, reviewed"]
+    N -->|the board needs a change| E
+    N --> L["Order files, compared<br/>with the reviewed board"]
     L --> K2{"You approve<br/>the order"}
     K2 --> M["You place the order"]
 ```
