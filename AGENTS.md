@@ -87,8 +87,9 @@ The tools were tested on two set-ups:
 - **Set `KICAD_INTEGRATION=1` for the tests.** Without it the tests against the real KiCad
   are skipped, and the run still says "OK".
 - The current, heat and radio noise tools need numpy (tested with 2.5.4). Without it they
-  fail, and most of their tests are skipped while the run still says "OK". Keep it in a
-  Python environment outside this repository, and use that Python for `tools/`.
+  fail, and most of their tests are skipped while the run still says "OK". It is
+  in a Python environment outside this repository, `~/.venvs/electronics-agent` if the user
+  followed README.md. `python3 -m tools.ready` finds it; use that Python for `tools/`.
 - Our router and the heat solver are C++ programs that the tools compile themselves: they
   need `clang++` or `g++`. The heat solver also needs Apple's Accelerate library, so it
   runs on a Mac only.
@@ -104,17 +105,25 @@ step out, by saying so; write that under "Decisions" in the report.
 
 1. Create a project under projects/ and start its report, or an idea inside a project (see
    Projects and ideas). **After every step below, update the report** (see Reporting).
-   **Your first message to the user begins with the process:** the steps, the three stops,
-   where we are, and the path of the report. `python -m tools.report new` prints it ready to
-   use; `python -m tools.report process projects/<project>` prints it again for a project
-   that exists. Show it again at each stop.
+   **Your first message to the user begins with two things:** the process (the steps, the
+   three stops, where we are, the path of the report), and the list of what the tools need
+   and this computer does not have. `python -m tools.report new` prints both ready to use.
+   `python -m tools.report process projects/<project>` prints the process for a project that
+   exists. Show it again at each stop.
+   **The list alone:** `python3 -m tools.ready` (Windows: `py -m tools.ready`). It runs on
+   any Python and says which one to use for everything in `tools/`, what is missing, what does
+   not work without it, and how to get it. Do not call a program or package missing, and do
+   not go on with a poorer tool, before you ran it. For work on an existing project, run it
+   at the start too.
 2. **Requirements:** write down what the user asked for as measurable requirements, in
    `requirements/`. Find what is missing, contradictory or dangerous.
 
    **STOP 1: ask the user the open questions.** Give a default for each, and say which ones
    change the circuit most. Choose no parts and draw nothing until they are answered. If
    nothing is open, show the requirements and ask whether they are right. If no other AI is
-   available for the reviews, ask here who shall review.
+   available for the reviews, ask here who shall review. For each tool on the list
+   that this project will need, ask here whether to install it or to go on without it, and say
+   what is then left out. Install nothing without a yes.
 3. **Parts and calculations:** compare architectures, select parts, get the makers' data sheets
    (`python -m tools.evidence fetch`), check pinouts, ratings and stock, and calculate as
    structured records (docs/engineering-standards.md, "Calculations").
@@ -300,7 +309,7 @@ fixed by this file:
   approval, another one reviews it, for example with
   `python -m tools.coordinator review ... --reviewer claude|codex`.
 - Nobody reviews their own work. The first choice is another AI;
-  `python -m tools.coordinator doctor` says which ones are installed here.
+  `python3 -m tools.ready` says which ones are installed here.
 - **If no other AI is available, offer the user the choice,** best at STOP 1: another session
   of the same AI (suggest this one), another AI that they get, or a person who knows
   electronics. Do not skip the review and do not choose for them. Say what the first one

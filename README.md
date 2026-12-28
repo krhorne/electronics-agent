@@ -95,15 +95,17 @@ cd electronics-agent
 python3.14 -m venv ~/.venvs/electronics-agent
 ~/.venvs/electronics-agent/bin/python -m pip install numpy
 source ~/.venvs/electronics-agent/bin/activate
-python -m tools.kicad_cli detect
+python -m tools.ready
 ```
 
-The `python3` that comes with a Mac is too old, so install 3.14 first. On Windows, start with `py -3.14 -m venv` and activate with `Scripts\Activate.ps1`. The last command finds KiCad and prints its version.
+The `python3` that comes with a Mac is too old, so install 3.14 first. On Windows, start with `py -3.14 -m venv` and activate with `Scripts\Activate.ps1`. The last command only looks: it says what this computer has, what is missing, and what does not work without it. At the start of every project the agent lists for you what is missing.
 
 **Freerouting** is a separate program under the GPL-3.0 licence and is not included. To use it, get version 2.5.0 from [its own releases page](https://github.com/freerouting/freerouting/releases/tag/v2.5.0) and put it here:
 
 - Mac: `build/tools/freerouting-2.5.0/freerouting.app`
 - Windows: `build/tools/freerouting-2.5.0/freerouting-2.5.0.jar`, with a Java runtime in `build/tools/jdk-25.0.5+8-jre`
+
+Git leaves `build/` out, so a second copy of this repository does not have it. There, a link is enough: `mkdir -p build && ln -s /path/to/the/first/copy/build/tools build/tools`.
 
 Without it our own router works alone. That one needs a four-layer board with ground on the second layer and all surface parts on top.
 
@@ -125,6 +127,7 @@ Then open the folder in your AI agent and ask for something small, for example w
 | Task | Command or folder |
 |---|---|
 | The report of a project, as a page for you, and its check | `tools.report` |
+| What this computer has and lacks for the tools | `tools.ready` |
 | Rule checks and exports with KiCad | `tools.kicad_cli` |
 | Schematic from a circuit description | `tools.schematic`, `tools.synthesis` |
 | Questions and checks for connector protection | `tools.schematic.protection` |

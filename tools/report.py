@@ -1,6 +1,7 @@
 """The report on which a person follows a design: what is done, on what evidence, what was decided and why, and what needs them.
 
-    python -m tools.report new PROJECT_FOLDER       on the project's first day: makes REPORT.md and REPORT.html with every step still open, and prints the process
+    python -m tools.report new PROJECT_FOLDER       on the project's first day: makes REPORT.md and REPORT.html with every step still open, prints the process
+                                                    and what is not on this computer, for the first message to the user
     python -m tools.report process PROJECT_FOLDER   prints the process for the user: the steps, the three stops, and where the project is
     python -m tools.report update [PROJECT_FOLDER]  after every step: sets the symbols and the progress line, makes REPORT.html, lists what is wrong
     python -m tools.report check [PROJECT_FOLDER]   the same without REPORT.html
@@ -314,7 +315,12 @@ def main(argv=None):
         page.write_text(finished(template(Path(a.project).resolve().name)), encoding="utf-8")
         from . import report_html
         made, _ = report_html.write(page.parent, not a.without_kicad, [])
-        print(f"made {page} and {made}\n\nTell the user this before anything else:\n\n{process(page.parent)}")
+        print(f"made {page} and {made}\n\nTell the user all of this before anything else:\n\n{process(page.parent)}\n")
+        if a.without_kicad:
+            print("Then list what is not on this computer: python3 -m tools.ready")
+        else:
+            from . import ready
+            print(ready.lacking(*ready.findings()))
         return 0
     folders = [Path(a.project)] if a.project else sorted(p for p in PROJECTS.iterdir() if p.is_dir() and not p.name.startswith("."))
     return max([one(folder, a.what == "update", not a.without_kicad) for folder in folders], default=0)
