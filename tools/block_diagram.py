@@ -273,11 +273,11 @@ def cells(at, out, near, across, down):
     share = lambda n, of: (n - 1) / (of - 1) if of > 1 else 0.5                # noqa: E731
     names = sorted(at, key=lambda i: (at[i], str(i)))
 
-    def cost(i, cell, put):
+    def cost(i, cell, put, but=None):
         x, y = at[i]
         total = (4 if i in edge else 1) * ((share(cell[0], across) - x) ** 2 + (share(cell[1], down) - y) ** 2)
         for j, other in put.items():
-            if j != i:
+            if j not in (i, but):
                 for d, e in ((at[j][0] - x, other[0] - cell[0]), (at[j][1] - y, other[1] - cell[1])):
                     if abs(d) > 0.08 and d * e < 0:                            # left of it on the board, but right of it here
                         total += 0.3 * abs(d) + 0.05
@@ -296,8 +296,8 @@ def cells(at, out, near, across, down):
                 if j == i:
                     continue
                 new = {**put, i: s, **({j: put[i]} if j is not None else {})}
-                moved = [i] if j is None else [i, j]
-                if sum(cost(k, new[k], new) for k in moved) < sum(cost(k, put[k], put) for k in moved) - 1e-9:
+                whole = lambda put: cost(i, put[i], put) + (cost(j, put[j], put, i) if j is not None else 0)  # noqa: B023, E731    the pair itself only once: so each step makes the sum of all smaller, and it ends
+                if whole(new) < whole(put) - 1e-9:
                     put, better = new, True
     off = sum(cost(i, put[i], put) for i in at) / max(len(at), 1)
     room = {"left": down, "bottom": across, "right": down, "top": across}

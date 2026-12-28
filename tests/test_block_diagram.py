@@ -4,6 +4,8 @@ import io
 from pathlib import Path
 import random
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -93,6 +95,16 @@ class BlockDiagramTests(unittest.TestCase):
             file.write_text("(kicad_pcb)")                                                           # no outline: as without a board
             self.assertEqual(b.board(file), ({}, None))
             self.assertEqual(b.figure(LAMP, file), b.figure(LAMP))
+
+    def test_finding_the_cells_ends(self):
+        """In this diagram two boxes once changed places for ever, because the cost between them was counted twice."""
+        at = {"b0": (0, .5), "b2": (0, .25), "b1": (0, .75), "b6": (.4, .25), "b3": (0, .75), "b4": (.6, .125), "b5": (.6, .375), "b7": (1, .75), "b8": (1, .5)}
+        out = {"o0": ("left", .2, .25), "o1": ("left", .2, .75), "o2": ("left", .4, .75), "o3": ("right", .8, .75)}
+        near = {"b0": ["b1", "b2"], "b1": ["b0", "b3", "o1"], "b2": ["b0", "b6", "o0"], "b3": ["b1", "b4", "b5", "o2"], "b4": ["b3", "b7", "b8"], "b5": ["b3"], "b6": ["b2"],
+                "b7": ["b4", "b8", "o3"], "b8": ["b7", "b4"], "o0": ["b2"], "o1": ["b1"], "o2": ["b3"], "o3": ["b7"]}
+        code = f"from tools import block_diagram as b; print(len(set(b.cells({at}, {out}, {near}, 5, 2)[0].values())))"
+        done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.stdout.strip(), "13", done.stderr)
 
     def test_a_turned_part(self):
         with tempfile.TemporaryDirectory() as temp:
