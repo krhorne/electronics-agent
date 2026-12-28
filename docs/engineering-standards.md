@@ -415,7 +415,9 @@ every routed board, and again on the order files.
   and radiation: the `thermal-sim` skill. A new board or
   case that changes the heat, the copper or the openings
   needs a new run. A board in open air needs only the
-  calculation above. The simulation does not replace the
+  calculation above; warn the user that it holds without
+  a case only, and that a case needs a new study. The
+  simulation does not replace the
   measurement on the first board.
 - **Radio noise estimate:** required for every board with a
   switching converter, a fast clock or a cable that leaves

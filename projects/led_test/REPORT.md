@@ -34,6 +34,13 @@ The LED takes about 2 V whatever the current is. The other 3 V fall across R1, a
 | Order files | ⏭️ skipped | Never made. Not for manufacture |  |
 | Built and measured | ⏭️ skipped | Never built |  |
 
+## Heat and radio noise
+
+| Estimate | State | Result | Evidence |
+| --- | --- | --- | --- |
+| Heat | skipped | Not needed: the board lies in open air, without a case, and the LED and its resistor make less than 20 mW together |  |
+| Radio noise | skipped | Not needed: nothing on this board switches |  |
+
 ## Numbers
 
 Every requirement with a number. "Measured" stays "not yet" until a real board was measured.

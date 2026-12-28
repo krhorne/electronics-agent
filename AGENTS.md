@@ -149,7 +149,8 @@ step out, by saying so; write that under "Decisions" in the report.
    docs/engineering-standards.md, "Routing").
 10. **Board checks:** DRC, and everything in docs/engineering-standards.md, "Board Layout and
     Finished Boards", with the heat simulation and the radio noise estimate where they are
-    required.
+    required. Write both results, or why one is not needed, into the report's section "Heat
+    and radio noise".
 11. Create firmware when required (docs/engineering-standards.md, "Firmware"). Compile it, run
     its tests and report the results. Generate mechanical CAD when required.
 12. **Board review:** by an AI other than the one that designed the board, or by the reviewer
@@ -182,6 +183,14 @@ schematic, the board, the simulation results, the margins and the risks.
 - **How it works:** the circuit, part by part, from its input to its output.
 - **Pictures** (a block diagram, a photo): `![title](file.png)` on a line of its own. Plots of
   other simulations (loop, EMI, heat): link the picture at "Simulation".
+- **Heat and radio noise:** a table with the columns Estimate, State, Result, Evidence and the
+  rows "Heat" and "Radio noise". `done` links the README, the values written with
+  `tools/margins.py` and the picture (`tools.thermal.picture`); `skipped` says why it is not
+  needed. The user must never have to guess whether it was run. The order files wait for it.
+  **Ask at STOP 1 whether the board goes into a case, and which.** A heat result holds only for
+  the surroundings it was calculated for: open air (`case="open air"`) or one case. If it is
+  open air, or skipped because there is no case, warn the user in the chat too: a board in a
+  case gets hotter, and needs a new heat study before it goes into one.
 - **Decisions:** write each important one down when it is made, with the reason, what else was
   considered and who decided. Never write that the user decided something they did not.
 - **Numbers:** each requirement with its limit ("at most 5 mA", "4.9 to 5.1 V"), and the

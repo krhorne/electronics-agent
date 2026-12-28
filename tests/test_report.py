@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tools import report, report_html
+from tools import margins, report, report_html
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,6 +46,28 @@ class ReportTests(unittest.TestCase):
     def test_a_new_page_only_lacks_its_summary(self):
         self.assertEqual(self.run_it("check"), (1, "In short: not written yet\n"))
         self.assertIn("complete", self.found(self.good))
+
+    def with_estimates(self, heat="skipped | open board | ", noise="skipped | nothing switches | ", text=None):
+        return (text or self.good).replace("| Heat | not started |  |  |", f"| Heat | {heat} |").replace("| Radio noise | not started |  |  |", f"| Radio noise | {noise} |")
+
+    def test_heat_and_radio_noise(self):
+        margins.write(self.folder / "heat.json", "°C", {"U1, chip": (125, {"normal": [100, 112], "blocked": 120}), "Beeper": (70, {"normal": 67, "blocked": 72})}, case="open air")
+        order = self.with_step("Order files", "needs you", "do you order?").replace("- Nothing yet.", "- **Do you order?**")
+        for text, want in ((self.with_estimates("done | cool | "), "Heat: done, but no file is linked"), (self.with_estimates("skipped |  | "), "no result or reason"), (self.with_estimates("maybe | x | "), "unknown state"),
+                           (self.with_estimates("done | cool | [v](heat.json)"), "Beeper goes over its limit in heat.json"), (order, "Heat: not started, but the order files are needs you"), (order, "Radio noise: not started, but the order"),
+                           (self.good.replace("| Radio noise |", "| Radio |"), "must be a table")):
+            with self.subTest(want=want):
+                self.assertNotEqual(text, self.good)
+                self.assertIn(want, self.found(text))
+        self.assertIn("complete", self.found(self.with_estimates(text=order)))
+        told = self.with_estimates("done | cool | [v](heat.json)").replace("- None written down yet.", "- **Beeper:** too warm with a blocked fan.")
+        self.assertIn("complete", self.found(told))
+        (self.folder / "heat.json").write_text(json.dumps({"type": "margins", "unit": "°C", "case": "open air", "rows": []}))
+        self.assertIn("heat.json: has no values", self.found(told))
+        old = self.good.split("## " + report.HEAT)[0] + "## Numbers" + self.good.split("## Numbers")[1]              # a report begun before this section existed
+        out = self.found(old)
+        self.assertIn("complete", out)
+        self.assertIn("says nothing about heat and radio noise yet", out)
 
     def test_a_page_is_never_written_over(self):
         self.page.write_text("mine", encoding="utf-8")
@@ -305,6 +327,35 @@ class PageTests(unittest.TestCase):
             self.assertEqual(report.problems(told, folder), [])
             (folder / "REPORT.md").write_text(told, encoding="utf-8")
             self.assertIn("2 mA over the limit", report_html.build(folder, False)[0])                # told, but still red
+
+    def test_heat_on_the_page(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            board = folder / "a.kicad_pcb"
+            board.write_text("(kicad_pcb)")
+            part = lambda: report_html.build(folder, False)[0].split('<section id="heat-and-radio-noise">')[1].split("</section>")[0]  # noqa: E731
+            text = self.make(folder, [("Board", "drawn", "[b](a.kicad_pcb)")])
+            self.assertEqual(part().count("Not run yet."), 2)
+            margins.write(folder / "heat.json", "°C", {"U1 <b>": (125, {"normal": [100, 112], "blocked": 123}), "Beeper": (70, {"normal": 67, "blocked": 72}), "Case": (None, {"normal": 60}), "D1": (60, {"normal": 60})}, files=[board], note="Room 50 °C.", case="a <small> box")
+            margins.write(folder / "noise.json", "dB", {"As drawn": (0, {"table": 5}), "With C9": (0, {"table": -12})})
+            (folder / "heat.svg").write_text("<svg/>")
+            text = text.replace("| Heat | not started |  |  |", "| Heat | done | warm | [v](heat.json), [Hot board](heat.svg) |").replace("| Radio noise | not started |  |  |", "| Radio noise | done | near | [v](noise.json) |")
+            (folder / "REPORT.md").write_text(text, encoding="utf-8")
+            got = part()
+            for want in ("100 to 112", "2 °C left", "2 °C over", "exactly at the limit", "no limit", "Room 50 °C.", "5 dB over", "12 dB left", "+5", "-12", "U1 &lt;b&gt;", 'alt="Hot board"', "made for the board linked here"):
+                self.assertIn(want, got)
+            self.assertIn("Calculated for: a &lt;small&gt; box. Another case", got)
+            self.assertNotIn("Open air only", got)
+            heat = json.loads((folder / "heat.json").read_text(encoding="utf-8"))
+            (folder / "heat.json").write_text(json.dumps({**heat, "case": "Open air"}))
+            self.assertIn("If you want to put it into one, even later, say so first: it needs a new heat study", part())
+            board.write_text("(kicad_pcb changed)")
+            self.assertIn("made for another board than the one linked here", part())
+            for old, new, want in (("[v](heat.json), ", "", "Case not recorded"), ("| Heat | done |", "| Heat | skipped |", "Open air only")):
+                (folder / "REPORT.md").write_text(text.replace(old, new), encoding="utf-8")
+                self.assertIn(want, part())
+            (folder / "REPORT.md").write_text(text.split("## " + report.HEAT)[0] + "## Numbers" + text.split("## Numbers")[1], encoding="utf-8")
+            self.assertIn("says nothing about it yet", part())                                       # not "not run": nobody knows
 
     def test_text_cannot_become_code(self):
         with tempfile.TemporaryDirectory() as temp:

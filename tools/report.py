@@ -36,6 +36,8 @@ STATES = {"done": "✅", "in work": "🔧", "needs you": "🙋", "problem": "❌
 TABLES = {"Steps": ["Step", "State", "Result", "Evidence"],
           "Numbers": ["Requirement", "Needed", "Calculated", "Simulated", "Measured", "Evidence"],
           "Decisions": ["Date", "Decision", "Why", "Also considered", "Decided by"]}
+HEAT = "Heat and radio noise"                                                  # may be missing in reports begun before it
+HEAT_HEAD, ESTIMATES = ["Estimate", "State", "Result", "Evidence"], ("Heat", "Radio noise")
 LISTS = ("Needs you", "How it works", "Risks", "Changes")
 # What the user does at each stop, and what waits for it. A stop is over when its step is done or skipped.
 STOPS = {"Requirements": ("you answer my questions", "No parts are chosen before that."),
@@ -69,6 +71,10 @@ What is official is in [CURRENT.md](CURRENT.md).
 ## Steps
 
 {table(TABLES["Steps"], [[s, "not started", "", ""] for s in STEPS])}
+
+## {HEAT}
+
+{table(HEAT_HEAD, [[n, "not started", "", ""] for n in ESTIMATES])}
 
 ## Numbers
 
@@ -170,6 +176,31 @@ def faults(body, states, folder):
     return bad
 
 
+def estimates(text):
+    """The rows of "Heat and radio noise": {name: (state, result, evidence)}"""
+    return {r[0]: (state(r[1]), r[2], r[3]) for r in rows(sections(text).get(HEAT, ""))[1] if len(r) == len(HEAT_HEAD)}
+
+
+def unproven(text, states):
+    """What is wrong with the section on heat and radio noise."""
+    if HEAT not in sections(text):
+        return []
+    got, body = rows(sections(text)[HEAT])
+    if got != [HEAT_HEAD] or [r[0] for r in body] != list(ESTIMATES) or any(len(r) != len(HEAT_HEAD) for r in body):
+        return [f"{HEAT}: must be a table with the columns {', '.join(HEAT_HEAD)} and the rows {', '.join(ESTIMATES)}"]
+    bad = []
+    for name, (s, result, evidence) in estimates(text).items():
+        if s is None:
+            bad.append(f"{HEAT}: {name}: unknown state; use {', '.join(STATES)}")
+        if s not in (None, "not started") and not result:
+            bad.append(f"{HEAT}: {name}: {s}, but no result or reason is given")
+        if s == "done" and not links(evidence):
+            bad.append(f"{HEAT}: {name}: done, but no file is linked as evidence")
+        if s not in (None, "done", "skipped") and states["Order files"] in ("in work", "needs you", "done"):
+            bad.append(f"{HEAT}: {name}: {s}, but the order files are {states['Order files']}. Run it first, or write \"skipped\" and why it is not needed")
+    return bad
+
+
 def place(states):
     """(the step where the project is, True if the user is asked at a stop there); (None, False) when all are finished."""
     here = next((s for s in STEPS if states.get(s) not in ("done", "skipped")), None)
@@ -236,6 +267,7 @@ def problems(text, folder):
     if waiting and re.fullmatch(r"\s*(-\s*nothing[^\n]*)?\s*", parts["Needs you"], re.I):
         bad.append(f"Needs you: empty, but {', '.join(waiting)} waits for the user")
     bad += faults(parts["Needs you"], states, folder)
+    bad += unproven(text, states)
     if states["Order files"] == "done" and states["Board review"] != "done":
         bad.append("Order files: done, but the board was not reviewed")
     for r in data["Numbers"]:
@@ -336,6 +368,8 @@ def one(folder, make, kicad):
     better = finished(text)
     if better != text:
         page.write_text(better, encoding="utf-8")
+    if HEAT not in sections(text):
+        print(f'{page}: says nothing about heat and radio noise yet; add the section "## {HEAT}" (AGENTS.md, "Reporting")')
     print("\n".join(bad) if bad else f"{page}: complete, and every link leads to a file")
     if make:
         from . import report_html

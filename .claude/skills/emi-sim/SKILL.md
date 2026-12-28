@@ -79,4 +79,8 @@ README.md in `planning/emi-rN/`:
 5. **A cheap test they can do:** a portable radio tuned to a harmonic, a current clamp or near-field probe, the reading with a phone beside the cable.
 6. Sources of the numbers, everything assumed, what is not covered.
 
+**Always put it into the project's report too,** in the section "Heat and radio noise", row "Radio noise": the user reads that page and may never open this folder. The table is
+`tools.margins.write("noise.json", "dB", {"Board as drawn": (0, {"cables on the table": 5, "hanging down": 7})}, files=[board_file], note="Limit for homes, EN 55032 class B.")`: decibels
+over the limit, minus is good, one row for each version of the board. Link the README and `noise.json` there, and name each row that goes over the limit under "Risks".
+
 A 3D map helps to see it. Offer it after the numbers stand.

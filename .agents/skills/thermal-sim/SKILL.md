@@ -96,4 +96,18 @@ README.md in the folder, in plain short English, in this order:
 Save the data sheets with `python -m tools.evidence fetch`. Link the folder in CURRENT.md. If a finding contradicts a requirement or an earlier estimate, tell
 the user; do not change a released revision.
 
-A 3D view helps the user see it. Offer it after the numbers stand.
+**Always put it into the project's report too,** in the section "Heat and radio noise", row "Heat": the user reads that page and may never open this folder.
+
+```python
+from tools import margins                        # the table: part, its limit, its temperature in each set-up
+margins.write("heat.json", "°C", {"U1, chip": (125, {"normal": [103, 112], "fan blocked": [112, 123]})}, case="closed plastic box, 70 x 52 x 32 mm inside", files=[board_file], note="Room 50 °C. …")
+from tools.thermal.picture import board          # the picture: the board from above, with the parts named; for the case that matters most
+board("heat.svg", t, x_lines, y_lines, {"U1": (40.8, 17.9, 108)}, "Full speed, closed case, room 50 °C")
+```
+
+Link the README, `heat.json` and `heat.svg` there. Include every part with little room, the air in the case, and every set-up that breaks a limit; name each part that goes over under "Risks".
+`case` is the case you calculated, or "open air". **For open air warn the user, in the report and in the chat:** it holds for the board without a case only; a case keeps the heat in, and
+needs a new study before the board goes into one. If the case is only assumed, say that too.
+Compare the picture with the board's 3D view: the hot places must lie at the right parts.
+
+A 3D view of the case helps too. Offer it after the numbers stand.

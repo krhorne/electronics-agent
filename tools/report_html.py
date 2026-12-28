@@ -19,7 +19,7 @@ import subprocess
 import tempfile
 from urllib.parse import unquote
 
-from . import report
+from . import margins, report
 
 e = html.escape
 MARKS = {"done": "✓", "in work": "●", "needs you": "!", "problem": "✕", "not started": "○", "skipped": "–"}
@@ -217,6 +217,10 @@ def facts(file, now, about=None):
                 count[item.get("severity", "finding")] = count.get(item.get("severity", "finding"), 0) + 1
             out.append(("bad" if set(count) - {"warning", "exclusion"} else "tight" if count else "good",
                         f"{name}: " + (", ".join(f"{n} {s}" + "s" * (n > 1) for s, n in sorted(count.items())) or "0")))
+    if data.get("type") == "margins" and not margins.faults(data):
+        rooms = [r for r in map(margins.room, data["rows"]) if r is not None]
+        if rooms:
+            out.append(("bad" if min(rooms) < 0 else "good", f"{sum(r >= 0 for r in rooms)} of {len(rooms)} within limits"))
     if isinstance(data.get("measures"), dict):
         limited = [m for m in data["measures"].values() if m.get("bounds") or m.get("errors")]
         good = sum(bool(m.get("passed")) for m in limited)
@@ -240,6 +244,12 @@ def problems(text, folder):
         if r[0].lower() in known:                                                               # shown in red all the same, but the user has been told
             continue
         bad += [f"Numbers: {r[0]}: the {name} value breaks the limit \"{r[1]}\" (tell the user by naming \"{r[0]}\" under Risks or Needs you; the cell must hold values of this requirement only)" for name in over(r)]
+    for name, (state, _, evidence) in report.estimates(text).items():
+        for l, data in tables(evidence, folder) if state == "done" else []:
+            wrong = margins.faults(data)
+            bad += [f"{report.HEAT}: {l}: {w}" for w in wrong]
+            bad += [f"{report.HEAT}: {r['name']} goes over its limit in {l} (tell the user by naming \"{r['name']}\" under Risks or Needs you)"
+                    for r in ([] if wrong else data["rows"]) if (margins.room(r) or 0) < 0 and r["name"].lower() not in known]
     now = current(parts["Steps"], folder)
     for step, cell, _, evidence in parts["Steps"]:
         suffix = ABOUT.get(step)
@@ -627,6 +637,69 @@ def simulation_section(text, folder):
     return "".join(out)
 
 
+def tables(evidence, folder):
+    """The files of tools.margins that a cell links: [(link, content)]"""
+    found = [(l, load(folder / unquote(l))) for l in dict.fromkeys(report.links(evidence)) if l.endswith(".json") and (folder / unquote(l)).is_file()]
+    return [(l, d) for l, d in found if isinstance(d, dict) and d.get("type") == "margins"]
+
+
+def margins_table(data):
+    unit, little = data["unit"], margins.LITTLE[data["unit"]]
+    situations = list(dict.fromkeys(s for r in data["rows"] for s in r["values"]))
+    noise = unit == "dB"
+    say = lambda v: f"{v:+.3g}" if noise else f"{v:.3g}"  # noqa: E731
+    body = []
+    for r in data["rows"]:
+        cells = []
+        for s in situations:
+            if s not in r["values"]:
+                cells.append('<span class="dim">–</span>')
+                continue
+            a, b = margins.ends(r["values"][s])
+            words = say(a) if a == b else f"{say(a)} to {say(b)}"
+            cells.append(flag("bad", words) if r["limit"] is not None and b > r["limit"] else e(words))
+        gap = margins.room(r)
+        body.append([f"<b>{e(r['name'])}</b>", *cells, "–" if r["limit"] is None else e(f"{r['limit']:g} {unit}"),
+                     flag("none", "no limit") if gap is None else flag("bad" if gap < 0 else "tight" if gap < little else "good", "exactly at the limit" if gap == 0 else f"{abs(gap):.3g} {unit} {'over' if gap < 0 else 'left'}")])
+    return (table(["" if noise else "Part", *map(big, situations), "Limit", "Worst case"], body, "heat")
+            + f'<p class="note">{"dB over the limit; minus is good. " if noise else "°C. "}“!” marks less than {little} {unit} of room. {e(str(data.get("note") or ""))}</p>')
+
+
+def case_warning(case):
+    """For which surroundings a heat result holds. A case keeps the heat in, so a result for open air says nothing about a board in a case."""
+    if case is None or case.strip().lower() == margins.OPEN:
+        return (f'<p class="warn">{flag("tight", "Open air only")} <b>This holds for the board without a case.</b> In a case it gets hotter. '
+                "If you want to put it into one, even later, say so first: it needs a new heat study.</p>")
+    return f'<p class="warn">{flag("none", "This case only")} Calculated for: {e(case)}. Another case, other openings or another place needs a new heat study.</p>'
+
+
+def heat_section(text, folder, now):
+    """Heat and radio noise: always there, so that nobody has to guess whether it was looked at."""
+    if report.HEAT not in report.sections(text):
+        return "<p>This report says nothing about it yet. That does not mean that nothing was calculated: ask the lead AI.</p>"
+    known, out = report.estimates(text), []
+    for name in report.ESTIMATES:
+        state, result, evidence = known.get(name, ("not started", "", ""))
+        found, pictures = tables(evidence, folder), drawn(evidence, folder)
+        out.append(f"<h3>{e(name)}</h3><p>{pill(state)} {inline(result) or 'Not run yet.'}</p>" + (f"<p>{inline(evidence)}</p>" if evidence else ""))
+        for l, data in found:
+            wrong = margins.faults(data)
+            said = [f for f in facts(folder / unquote(l), now) if "made for" in f[1]]
+            if BOARD in now and stale(data, BOARD, now[BOARD]):
+                said = [("bad", "made for another board than the one linked here")]
+            out.append((f'<div class="says">{" ".join(flag(*f) for f in said)}</div>' if said else "") + (f"<p>{flag('bad', l + ': ' + '; '.join(wrong))}</p>" if wrong else margins_table(data)))
+        if name == "Heat" and state in ("done", "skipped"):
+            cases = list(dict.fromkeys(d["case"] for _, d in found if not margins.faults(d) and d["unit"] == "°C"))
+            out += [case_warning(c) for c in (cases if state == "done" else [None])]
+            if state == "done" and not cases:
+                out.append('<p class="warn">' + flag("tight", "Case not recorded") + " The linked files do not say whether this was calculated in open air or in a case. A board in a case needs a heat study with that case.</p>")
+        if state == "done" and not found:
+            out.append('<p class="note">No table of values is linked, only the text above.</p>')
+        if pictures:
+            out.append(gallery(pictures, "own"))
+    return "".join(out) + '<p class="note">Both are calculated, not measured. Radio noise is an estimate of ±10 dB at best and never shows that a board passes a test.</p>'
+
+
 def decisions_section(rows):
     if not rows:
         return "<p>None written down yet.</p>"
@@ -700,7 +773,7 @@ def build(folder, kicad=True, bad=None, when=None):
     add = lambda name, content, id_=None: body.append((name, id_ or re.sub(r"\W+", "-", name.lower()), content)) if content else None  # noqa: E731
     add("How it works", blocks(parts["How it works"], folder) if report.UNWRITTEN not in parts["How it works"] else "<p>Not written yet.</p>")
     for name in parts:
-        if name not in (*report.TABLES, *report.LISTS):
+        if name not in (*report.TABLES, *report.LISTS, report.HEAT):
             add(name, blocks(parts[name], folder), "more-" + re.sub(r"\W+", "-", name.lower()))
     later = "<p>Not made yet.</p>"
     add("Design choices", decisions_section(data["Decisions"]))
@@ -710,6 +783,7 @@ def build(folder, kicad=True, bad=None, when=None):
     plots, results = drawn(evidence, folder), simulation_section(text, folder)
     words = f"<p>{inline(why) or 'Not run yet.'}</p>" + (f"<p>Results: {inline(evidence)}</p>" if evidence else "")
     add("Simulation", words + results + (gallery(plots, "own") if plots else ""))
+    add(report.HEAT, heat_section(text, folder, now))
     add("Requirements and margins", numbers_section(data["Numbers"]))
     add("Risks", blocks(parts["Risks"], folder))
     add("Steps and evidence", steps_section(data["Steps"], folder, now))
@@ -796,7 +870,7 @@ section p{margin:6px 0;max-width:90ch}section ul{margin:6px 0;padding-left:20px;
 .gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.gallery.schematic{grid-template-columns:1fr}figure{margin:0;min-width:0}figcaption{font-size:13px;color:var(--dim);margin-top:4px}
 .cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}article{border:1px solid var(--line);border-radius:6px;padding:12px 16px}article h3{margin:0}article dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:10px 0 0;font-size:13px}article dt{color:var(--dim)}article dd{margin:0}
 .parts{font-size:13px}.parts td{overflow-wrap:anywhere;min-width:70px}.sim td{min-width:92px}.sim td:first-child{min-width:230px}.track{display:block;width:240px}.lane{fill:var(--off)}.track .out{fill:var(--bad);opacity:.35}.track line{stroke:var(--bad);stroke-width:2}.track circle{fill:var(--mark);stroke:var(--card);stroke-width:1.5}
-.sim+.gallery,.wide+.gallery{margin-top:20px}.chart{max-width:620px}.chart svg{display:block;width:100%}.chart text{font-size:12px;fill:var(--dim)}.chart path{fill:none;stroke-linejoin:round}.chart .grid{stroke:var(--line)}.chart .other{stroke:var(--other);stroke-width:1.5}.chart .first{stroke:var(--mark);stroke-width:2}.chart .cross{visibility:hidden;stroke:var(--dim)}.chart circle.cross{fill:var(--mark);stroke:var(--card);stroke-width:2}.chart.on .cross{visibility:visible}
+.warn{border-left:4px solid var(--tight);padding-left:10px}.heat td{min-width:84px}.heat td:first-child{min-width:190px}#heat-and-radio-noise .zoom img{max-height:620px}#heat-and-radio-noise .gallery,.sim+.gallery,.wide+.gallery{margin-top:20px}.chart{max-width:620px}.chart svg{display:block;width:100%}.chart text{font-size:12px;fill:var(--dim)}.chart path{fill:none;stroke-linejoin:round}.chart .grid{stroke:var(--line)}.chart .other{stroke:var(--other);stroke-width:1.5}.chart .first{stroke:var(--mark);stroke-width:2}.chart .cross{visibility:hidden;stroke:var(--dim)}.chart circle.cross{fill:var(--mark);stroke:var(--card);stroke-width:2}.chart.on .cross{visibility:visible}
 .chart figcaption{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 6px;min-height:3.2em;align-content:start}.chart figcaption b{color:var(--ink);width:100%;font-size:14px}.chart output{margin-left:auto;color:var(--ink)}.key{display:inline-block;width:16px;height:0;border-top:2px solid var(--mark);vertical-align:middle;margin-right:5px}.key.other{border-color:var(--other);margin-left:10px}
 .zoom{display:block;width:100%;padding:10px;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}.zoom img{display:block;width:100%;max-height:340px;object-fit:contain}.schematic .zoom img{max-height:620px}.zoom.layer{background:#001023}dialog.layer div{background:#001023}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}

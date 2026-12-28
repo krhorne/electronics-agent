@@ -64,7 +64,7 @@ There are two ways to work:
 
 ### Following a design
 
-Every project has a report from its first day, and the agent updates it after each step. Open `projects/<name>/REPORT.html` in your browser. It shows what needs your answer, how the circuit works, the design choices with their reasons, the schematic, the board, the simulation results and how much margin is left to each limit.
+Every project has a report from its first day, and the agent updates it after each step. Open `projects/<name>/REPORT.html` in your browser. It shows what needs your answer, how the circuit works, the design choices with their reasons, the schematic, the board, the simulation results, the heat and the radio noise, and how much margin is left to each limit.
 
 You can answer the agent's questions there, or in the chat. In the report you click a choice or write your own answer, press **Copy answers**, and paste the text into the chat. The page itself sends nothing, and an approval counts only in the chat.
 
@@ -137,7 +137,7 @@ Then open the folder in your AI agent and ask for something small, for example w
 | Return paths, weak vias, fast pairs | `tools.pcb.route_review` |
 | Length and vias from each supply pin to its capacitor | `tools.pcb.decoupling` |
 | Current, heating and voltage loss in the copper | `tools.pcb.currents` |
-| Temperatures of a board in its case | `tools.thermal` |
+| Temperatures of a board in its case, with a picture | `tools.thermal` |
 | Estimate of radio noise, about ±10 dB at best | `tools.emi` |
 | Order files for JLCPCB and PCBWay, and their check | `tools.pcb.jlcpcb`, `tools.pcb.pcbway` |
 
