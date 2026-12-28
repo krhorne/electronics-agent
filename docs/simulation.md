@@ -43,7 +43,10 @@ with a reason. Every physical component must be modelled or listed in
   needs a template. A template starts with the SPICE element letter followed by
   `{ref}` (for example `X{ref}` for a subcircuit).
 - **Models:** `text` is model text you wrote, and its `basis` must explain where
-  the parameters came from. `source_file` names a snapshotted vendor model
+  the parameters came from. Write it in short sentences, the source first, and end
+  with one that begins "Does not show", for example "Does not show ripple or
+  stability.": the report lists these under "What the models cannot show".
+  `source_file` names a snapshotted vendor model
   (`sources/03.lib`) supplied with `--evidence`. Results warn whenever they depend
   on authored models. Use `compatibility: "ps"` or `"lt"` for PSpice or LTspice
   syntax.

@@ -411,10 +411,38 @@ class PageTests(unittest.TestCase):
             (folder / "run" / "results.json").write_text(json.dumps(results))
             self.make(folder, [("Simulation", "ran", "[r](run/results.json)")])
             page = report_html.build(folder, False)[0]
-            for want in ("100 mV over (8%)", "no result at hot", "x &lt; y", "Voltage at OUT, over time", "Current from VIN, over time", "Voltage at OUT, over frequency", "Model M1: authored: by hand.", "Not simulated: J1 (a plug).", "1 of 2 values break a limit"):
+            for want in ("100 mV over (8%)", "no result at hot", "x &lt; y", "Voltage at OUT, over time", "Current from VIN, over time", "Voltage at OUT, over frequency", "<b>M1</b>", "By hand", "our own", "Not in it: 1 part, and why", "A plug", "1 of 2 values break a limit"):
                 self.assertIn(want, page)
             self.assertIn(": 5 V", page.split('aria-label="Voltage at OUT, over time')[1].split("</svg>")[0])         # the one-point spike is still drawn
             self.assertLess(len(page), 300_000)
+
+    def test_what_is_in_the_simulation_and_what_is_not(self):
+        self.assertEqual(report_html.kinds(["R1", "R2", "R3", "R10", "C2", "C1", "XY", "Z9"]), {"Capacitors": "C1, C2", "Resistors": "R1 to R3, R10", "Other parts": "XY", "Other parts (Z)": "Z9"})
+        self.assertEqual(report_html.sentences("Made from 2.5 V (p. 5. See there). Good. It does not show ripple"), ["Made from 2.5 V (p. 5. See there).", "Good.", "It does not show ripple"])
+        buck = {"origin": "authored", "basis": "authored: averaged <buck> from the data sheet SLUSFL8 (0.8 V reference p5, 0.7 ohm switch p5, 1.23 V enable p5, 2.3 ms soft start, 96 % duty, 2 A valley limit, 0.7 A reverse); more. Limits from p13. Does not show ripple."}
+        vendor = {"origin": "vendor_evidence", "basis": "TI, file a.lib"}
+        runs = {"Steady": {"modelled": ["R1", "U1"], "excluded": {"J1": "Plug; a fixture", "TP1": "test point"}, "models": {"BUCK": buck, "OPA": vendor}},
+                "Signals": {"modelled": ["R2"], "excluded": {"R1": "in the other run", "U1": "in the other run", "J1": "Plug; a fixture", "TP1": "test point"}, "models": {"BUCK": buck}}}
+        got = report_html.coverage(runs)
+        for want in ("In it: 3 of 5 parts", "Not in it: 2 parts, and why", "Plug; a fixture", "A fixture is a stand-in", "Test point", "<b>BUCK:</b> Does not show ripple.", "Models: 1 of 2 are our own", "the maker&#x27;s" if "&#x27;" in got.split("OPA")[1][:200] else "the maker's",
+                     "Averaged &lt;buck&gt; from the data sheet SLUSFL8<details>", "<li>Limits from p13.</li>"):
+            self.assertIn(want, got)
+        self.assertNotIn("in the other run", got)                                                    # R1 and U1 are simulated, only not in each run
+        self.assertEqual((got.count("<b>BUCK</b>"), got.count("Does not show ripple")), (1, 1))      # said once, not once for each run
+        self.assertEqual(report_html.coverage({"x": None, "y": {}}), "")
+        self.assertIn("do not record which parts", report_html.coverage({"x": {"excluded": {"J1": "a plug"}}}))
+
+    def test_many_runs_have_a_table(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "CURRENT.md").write_text("x")
+            for name, parts in (("a", ["R1", "R2"]), ("b", ["R2"])):
+                (folder / f"{name}.json").write_text(json.dumps({"passed": True, "corners": {f"a long name of corner {n}": {} for n in range(6)}, "coverage": {"modelled": parts, "excluded": {}, "models": {}},
+                                                                 "measures": {"v": {"unit": "V", "bounds": {"max": 2}, "values": {"a long name of corner 1": 1}, "passed": True}}}))
+            self.make(folder, [("Simulation", "ran", "[steady](a.json), [signals](b.json)")])
+            page = report_html.build(folder, False)[0].split('<section id="simulation">')[1].split("</section>")[0]
+            for want in ("The 2 runs", '<a href="#run-1">Steady</a>', '<h3 id="run-2">Signals</h3>', "only R2", "The 6 corners", "In it: 2 of 2 parts"):
+                self.assertIn(want, page)
 
     @unittest.skipUnless(os.environ.get("KICAD_INTEGRATION") == "1", "needs KiCad")
     def test_the_led_report_with_kicad(self):

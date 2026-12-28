@@ -597,8 +597,84 @@ def waves(folder, corners, most=8):
     return (f'<div class="gallery">{"".join(out[:most])}</div>' if out else "") + (f"<p>{len(out) - most} more curves are in the files.</p>" if len(out) > most else "")
 
 
+PARTS = {"C": "Capacitors", "D": "Diodes", "F": "Fuses", "J": "Plugs", "K": "Relays", "L": "Coils", "LS": "Speakers", "Q": "Transistors", "R": "Resistors", "RV": "Varistors", "SW": "Switches", "TP": "Test points", "U": "Chips", "Y": "Crystals"}
+LACKS = re.compile(r"\b[Dd]oes not (?:show|prove|cover|include|model)|\bNOT\b|\bnot (?:shown|proven|modell?ed|included|simulated)\b|\bcannot (?:show|prove)")
+
+
+def kinds(refs):
+    """Names of parts by kind, short: {"Capacitors": "C1 to C6, C8"}"""
+    found = {}
+    for ref in refs:
+        m = re.fullmatch(r"([A-Za-z]+)(\d+)", ref)
+        found.setdefault(m[1] if m else "", []).append(int(m[2]) if m else ref)
+    out = {}
+    for kind, names in sorted(found.items(), key=lambda f: (f[0] not in PARTS, PARTS.get(f[0], f[0]))):
+        names, words = sorted(names, key=lambda n: (str(type(n)), n)), []
+        while names:
+            run = [names.pop(0)]
+            while kind and names and names[0] == run[-1] + 1:
+                run.append(names.pop(0))
+            words += [f"{kind}{run[0]} to {kind}{run[-1]}"] if len(run) > 2 else [f"{kind}{n}" for n in run]
+        out[PARTS.get(kind, f"Other parts ({kind})" if kind else "Other parts")] = ", ".join(words)
+    return out
+
+
+def sentences(text):
+    """Whole sentences; abbreviations, decimals and brackets stay together."""
+    out, depth, start = [], 0, 0
+    for m in re.finditer(r"[(\[]|[)\]]|\.(?=\s+[A-Z])", text):
+        depth = max(0, depth + {"(": 1, "[": 1, ")": -1, "]": -1}.get(m[0], 0))
+        if m[0] == "." and not depth:
+            out.append(text[start:m.end()].strip())
+            start = m.end()
+    return [s for s in [*out, text[start:].strip()] if s]
+
+
+def coverage(runs):
+    """What the simulation holds and what it does not, once for all runs. `runs`: {name: the "coverage" of its results}"""
+    runs = {n: c for n, c in runs.items() if isinstance(c, dict)}
+    inside = {r for c in runs.values() for r in c.get("modelled") or []}
+    why, models = {}, {}
+    for name, c in runs.items():
+        for ref, reason in (c.get("excluded") or {}).items():
+            if ref not in inside:                                                                   # a part that is in another run is not missing
+                why.setdefault(ref, []).append(str(reason).strip().rstrip("."))
+        for model, v in (c.get("models") or {}).items():
+            words = re.sub(r"^authored:\s*", "", str(v.get("basis") or v.get("source_file") or v.get("origin")).strip())
+            models.setdefault((model, v.get("origin") == "vendor_evidence", words), []).append(name)
+    if not inside and not why and not models:
+        return ""
+    out, reasons = ["<h3>What is in the simulation, and what is not</h3>"], {}
+    for ref, given in why.items():
+        reasons.setdefault(max(given, key=given.count), []).append(ref)
+    if inside:
+        out.append(f"<h4>In it: {len(inside)} of {len(inside) + len(why)} parts</h4>" + table(["Kind", "Parts"], [[e(k), e(v)] for k, v in kinds(inside).items()], "cover"))
+    else:
+        out.append('<p class="note">These files do not record which parts are in the simulation.</p>')
+    if reasons:
+        out.append(f"<h4>Not in it: {len(why)} part{'s' * (len(why) > 1)}, and why</h4>" + table(["Why it was left out", "Parts"], [[e(big(r)), e(", ".join(kinds(refs).values()))] for r, refs in sorted(reasons.items(), key=lambda x: -len(x[1]))], "cover")
+                   + ('<p class="note">A fixture is a stand-in for something outside the board, such as the adapter: a source or a load with the values that were given to it.</p>' if "fixture" in " ".join(reasons).lower() else ""))
+    lacks = [(m, s) for m, _, words in models for s in sentences(words) if LACKS.search(s)]
+    if lacks:
+        out.append("<h4>What the models cannot show</h4><ul>" + "".join(f"<li><b>{e(m)}:</b> {e(s)}</li>" for m, s in dict.fromkeys(lacks)) + "</ul>")
+    if models:
+        own, body = sum(not vendor for _, vendor, _ in models), []
+        double = {m for m, *_ in models if sum(k[0] == m for k in models) > 1}
+        for (model, vendor, words), names in sorted(models.items(), key=lambda m: m[0][0].lower()):
+            said = [s for s in sentences(words) if not LACKS.search(s)] or [words]
+            first, rest = said[0], said[1:]
+            cut = re.search(r"(?<=.{25})(?: \(|; )", first)
+            if len(first) > 140 and cut:
+                first, rest = first[:cut.start()], [first[cut.start():].strip(" ;"), *rest]
+            more = f"<details><summary>Details</summary><ul>{''.join(f'<li>{e(r)}</li>' for r in rest)}</ul></details>" if rest else ""
+            body.append([f"<b>{e(model)}</b>" + (f"<br><small>in {e(', '.join(names))}</small>" if model in double else ""), flag("good", "the maker's") if vendor else flag("none", "our own"), e(big(first)) + more])
+        out.append(f"<h4>Models: {own} of {len(models)} are our own, not the makers'</h4>" + table(["Model", "From", "What it is based on"], body, "models")
+                   + ('<p class="note">A value can stay within its limit here and still be wrong if our own model is wrong. The first board has to be measured.</p>' if own else ""))
+    return "".join(out)
+
+
 def simulation_section(text, folder):
-    out = []
+    out, runs = [], []
     named = {}
     for words, l in re.findall(r"\[([^\]]+)\]\(([^)\s]+)\)", text):
         named.setdefault(l.split("#")[0], words)
@@ -626,14 +702,19 @@ def simulation_section(text, folder):
         failed = data.get("failed_measures", [])
         good = f"all {len(body)} values stay within their limits" if len(body) > 1 else "the value stays within its limit"
         verdict = flag("none", "no limit was given") if not limited and data.get("passed") else flag("good", good) if data.get("passed") else flag("bad", f"{len(failed)} of {len(body)} values break a limit or have no result")
-        known = data.get("coverage") or {}
-        basis = [f"Model {e(k)}: {e(str(v.get('basis') or v.get('source_file') or v.get('origin')).rstrip('.'))}." for k, v in known.get("models", {}).items()]
-        basis += [f"Not simulated: {e(k)} ({e(str(v).rstrip('.'))})." for k, v in (known.get("excluded") or {}).items()]
+        inside = (data.get("coverage") or {}).get("modelled") or []
+        runs.append((big(named[l]), l, verdict, len(body), len(corners), inside))
         broken = [plain(c) for c, r in corners.items() if "error" in r]
-        title = f"<h3>{e(big(named[l]))}</h3>" if len(found) > 1 else ""
-        out.append(title + f'<p>{verdict} Simulated at {len(corners)} corners ({e(", ".join(map(plain, corners)))}). <a href="{e(l)}">All results</a>.</p>' + (f'<p>{flag("bad", "the simulation failed at " + ", ".join(broken))}</p>' if broken else "")
-                   + table(["Value", "Limit", "Lowest", "Highest", "Each corner, and the limit", "Margin"] if limited else ["Value", "Lowest", "Highest"], body, "sim") + waves(file.parent, corners)
-                   + (f"<p class='note'><b>What this rests on.</b> {' '.join(basis)}</p>" if basis else ""))
+        title = f'<h3 id="run-{len(runs)}">{e(big(named[l]))}</h3>' if len(found) > 1 else "<h3>Results</h3>"
+        names = ", ".join(map(plain, corners))
+        names = f" ({e(names)})." if len(names) < 90 else f".</p><details><summary>The {len(corners)} corners</summary><ul>{''.join(f'<li>{e(plain(c))}</li>' for c in corners)}</ul></details><p>"
+        out.append(title + f'<p>{verdict} Simulated at {len(corners)} corners{names} <a href="{e(l)}">All results</a>.</p>' + (f'<p>{flag("bad", "the simulation failed at " + ", ".join(broken))}</p>' if broken else "")
+                   + table(["Value", "Limit", "Lowest", "Highest", "Each corner, and the limit", "Margin"] if limited else ["Value", "Lowest", "Highest"], body, "sim") + waves(file.parent, corners))
+    every = {r for *_, inside in runs for r in inside}
+    few = lambda inside: f"{len(inside)}<br><small>only {e(', '.join(kinds(inside).values()))}</small>" if len(inside) < len(every) and len(inside) <= 12 else str(len(inside) or "–")  # noqa: E731
+    if len(runs) > 1:
+        out.insert(0, f"<h3>The {len(runs)} runs</h3>" + table(["Run", "Result", "Corners", *(["Parts in it"] if every else [])], [[f'<a href="#run-{n}">{e(name)}</a>', verdict, str(corners), *([few(inside)] if every else [])] for n, (name, _, verdict, _, corners, inside) in enumerate(runs, 1)], "cover"))
+    out.insert(len(runs) > 1, coverage({name + (f" ({l})" if [r[0] for r in runs].count(name) > 1 else ""): found[l].get("coverage") for name, l, *_ in runs}))
     return "".join(out)
 
 
@@ -781,7 +862,8 @@ def build(folder, kicad=True, bad=None, when=None):
     add("Board", board_section(got, now) if BOARD in now else later)
     why, evidence = next(((r[2], r[3]) for r in data["Steps"] if r[0] == "Simulation"), ("", ""))
     plots, results = drawn(evidence, folder), simulation_section(text, folder)
-    words = f"<p>{inline(why) or 'Not run yet.'}</p>" + (f"<p>Results: {inline(evidence)}</p>" if evidence else "")
+    listed = 'id="run-1"' in results                                                             # the runs have their own table then
+    words = f"<p>{inline(why) or 'Not run yet.'}</p>" + (f"<p>Results: {inline(evidence)}</p>" if evidence and not listed else "")
     add("Simulation", words + results + (gallery(plots, "own") if plots else ""))
     add(report.HEAT, heat_section(text, folder, now))
     add("Requirements and margins", numbers_section(data["Numbers"]))
@@ -870,6 +952,7 @@ section p{margin:6px 0;max-width:90ch}section ul{margin:6px 0;padding-left:20px;
 .gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.gallery.schematic{grid-template-columns:1fr}figure{margin:0;min-width:0}figcaption{font-size:13px;color:var(--dim);margin-top:4px}
 .cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}article{border:1px solid var(--line);border-radius:6px;padding:12px 16px}article h3{margin:0}article dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:10px 0 0;font-size:13px}article dt{color:var(--dim)}article dd{margin:0}
 .parts{font-size:13px}.parts td{overflow-wrap:anywhere;min-width:70px}.sim td{min-width:92px}.sim td:first-child{min-width:230px}.track{display:block;width:240px}.lane{fill:var(--off)}.track .out{fill:var(--bad);opacity:.35}.track line{stroke:var(--bad);stroke-width:2}.track circle{fill:var(--mark);stroke:var(--card);stroke-width:1.5}
+h4{font-size:15px;margin:20px 0 4px}details{margin:4px 0}summary{cursor:pointer;color:var(--link);width:max-content;max-width:100%}.cover td:first-child{min-width:150px;width:34%}.models td:nth-child(2){white-space:nowrap}.models td ul{margin:4px 0}
 .warn{border-left:4px solid var(--tight);padding-left:10px}.heat td{min-width:84px}.heat td:first-child{min-width:190px}#heat-and-radio-noise .zoom img{max-height:620px}#heat-and-radio-noise .gallery,.sim+.gallery,.wide+.gallery{margin-top:20px}.chart{max-width:620px}.chart svg{display:block;width:100%}.chart text{font-size:12px;fill:var(--dim)}.chart path{fill:none;stroke-linejoin:round}.chart .grid{stroke:var(--line)}.chart .other{stroke:var(--other);stroke-width:1.5}.chart .first{stroke:var(--mark);stroke-width:2}.chart .cross{visibility:hidden;stroke:var(--dim)}.chart circle.cross{fill:var(--mark);stroke:var(--card);stroke-width:2}.chart.on .cross{visibility:visible}
 .chart figcaption{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 6px;min-height:3.2em;align-content:start}.chart figcaption b{color:var(--ink);width:100%;font-size:14px}.chart output{margin-left:auto;color:var(--ink)}.key{display:inline-block;width:16px;height:0;border-top:2px solid var(--mark);vertical-align:middle;margin-right:5px}.key.other{border-color:var(--other);margin-left:10px}
 .zoom{display:block;width:100%;padding:10px;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}.zoom img{display:block;width:100%;max-height:340px;object-fit:contain}.schematic .zoom img{max-height:620px}.zoom.layer{background:#001023}dialog.layer div{background:#001023}
