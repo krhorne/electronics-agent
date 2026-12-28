@@ -4,6 +4,7 @@ Each corner's netlist, raw vectors, ngspice messages and measurement values are
 retained in the output directory with hashes. A simulation result never claims
 more than its models: authored and assumption-based models are reported as such.
 """
+from datetime import date
 import hashlib
 import json
 import math
@@ -142,7 +143,7 @@ def run(circuit, spec, output, *, sources=None, timeout=300):
     validate_spec(spec)
     output = Path(output)
     output.mkdir(parents=True)
-    summary = {"engine": None, "corners": {}, "measures": {}, "warnings": [], "coverage": None}
+    summary = {"engine": None, "date": date.today().isoformat(), "corners": {}, "measures": {}, "warnings": [], "coverage": None}
     data = {}
     for corner in spec["corners"]:
         netlist, coverage = build(circuit, spec, corner, sources=sources)

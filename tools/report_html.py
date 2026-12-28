@@ -673,6 +673,30 @@ def coverage(runs):
     return "".join(out)
 
 
+SOLVERS = {"tools.thermal": "our own 3D heat solver (tools.thermal), not a commercial program. It is tested against five textbook cases",
+           "tools.emi": "our own field solver (tools.emi), not a commercial program. It is tested against eight textbook cases"}
+
+
+def ran(results):
+    """What calculated these results, and when, in one line. What a file does not record is not guessed."""
+    said, silent = {}, 0
+    for data in results:
+        name = data.get("solver") if data.get("type") == "margins" else data.get("engine")
+        if not isinstance(name, str) or not name.strip():
+            silent += 1
+            continue
+        engine = re.fullmatch(r"ngspice-(\S+)", name)
+        words = f"ngspice {engine[1]}, the free circuit simulator that comes with KiCad, started by tools.simulation" if engine else SOLVERS.get(name.strip(), name.strip())
+        said.setdefault(words, set()).add(data["date"] if isinstance(data.get("date"), str) else None)
+    lines = []
+    for words, days in said.items():
+        known = sorted(d for d in days if d)
+        lines.append(f"<b>Run with</b> {e(words)}. " + (f"Date: {e(known[0])}{' to ' + e(known[-1]) if len(known) > 1 else ''}{' (not recorded in every file)' if None in days else ''}." if known else "Date not recorded."))
+    if silent:
+        lines.append("<b>Run with:</b> not recorded" + ("." if silent == len(results) else f" in {silent} of {len(results)} files."))
+    return "".join(f'<p class="ran">{l}</p>' for l in lines)
+
+
 def simulation_section(text, folder):
     out, runs = [], []
     named = {}
@@ -715,6 +739,7 @@ def simulation_section(text, folder):
     if len(runs) > 1:
         out.insert(0, f"<h3>The {len(runs)} runs</h3>" + table(["Run", "Result", "Corners", *(["Parts in it"] if every else [])], [[f'<a href="#run-{n}">{e(name)}</a>', verdict, str(corners), *([few(inside)] if every else [])] for n, (name, _, verdict, _, corners, inside) in enumerate(runs, 1)], "cover"))
     out.insert(len(runs) > 1, coverage({name + (f" ({l})" if [r[0] for r in runs].count(name) > 1 else ""): found[l].get("coverage") for name, l, *_ in runs}))
+    out.insert(0, ran(found.values()) if found else "")
     return "".join(out)
 
 
@@ -768,14 +793,14 @@ def heat_section(text, folder, now):
             said = [f for f in facts(folder / unquote(l), now) if "made for" in f[1]]
             if BOARD in now and stale(data, BOARD, now[BOARD]):
                 said = [("bad", "made for another board than the one linked here")]
-            out.append((f'<div class="says">{" ".join(flag(*f) for f in said)}</div>' if said else "") + (f"<p>{flag('bad', l + ': ' + '; '.join(wrong))}</p>" if wrong else margins_table(data)))
+            out.append(ran([data]) + (f'<div class="says">{" ".join(flag(*f) for f in said)}</div>' if said else "") + (f"<p>{flag('bad', l + ': ' + '; '.join(wrong))}</p>" if wrong else margins_table(data)))
         if name == "Heat" and state in ("done", "skipped"):
             cases = list(dict.fromkeys(d["case"] for _, d in found if not margins.faults(d) and d["unit"] == "°C"))
             out += [case_warning(c) for c in (cases if state == "done" else [None])]
             if state == "done" and not cases:
                 out.append('<p class="warn">' + flag("tight", "Case not recorded") + " The linked files do not say whether this was calculated in open air or in a case. A board in a case needs a heat study with that case.</p>")
         if state == "done" and not found:
-            out.append('<p class="note">No table of values is linked, only the text above.</p>')
+            out.append('<p class="ran"><b>Run with:</b> not recorded.</p><p class="note">No table of values is linked, only the text above.</p>')
         if pictures:
             out.append(gallery(pictures, "own"))
     return "".join(out) + '<p class="note">Both are calculated, not measured. Radio noise is an estimate of ±10 dB at best and never shows that a board passes a test.</p>'
@@ -952,7 +977,7 @@ section p{margin:6px 0;max-width:90ch}section ul{margin:6px 0;padding-left:20px;
 .gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.gallery.schematic{grid-template-columns:1fr}figure{margin:0;min-width:0}figcaption{font-size:13px;color:var(--dim);margin-top:4px}
 .cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}article{border:1px solid var(--line);border-radius:6px;padding:12px 16px}article h3{margin:0}article dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:10px 0 0;font-size:13px}article dt{color:var(--dim)}article dd{margin:0}
 .parts{font-size:13px}.parts td{overflow-wrap:anywhere;min-width:70px}.sim td{min-width:92px}.sim td:first-child{min-width:230px}.track{display:block;width:240px}.lane{fill:var(--off)}.track .out{fill:var(--bad);opacity:.35}.track line{stroke:var(--bad);stroke-width:2}.track circle{fill:var(--mark);stroke:var(--card);stroke-width:1.5}
-h4{font-size:15px;margin:20px 0 4px}details{margin:4px 0}summary{cursor:pointer;color:var(--link);width:max-content;max-width:100%}.cover td:first-child{min-width:150px;width:34%}.models td:nth-child(2){white-space:nowrap}.models td ul{margin:4px 0}
+.ran{font-size:14px}h4{font-size:15px;margin:20px 0 4px}details{margin:4px 0}summary{cursor:pointer;color:var(--link);width:max-content;max-width:100%}.cover td:first-child{min-width:150px;width:34%}.models td:nth-child(2){white-space:nowrap}.models td ul{margin:4px 0}
 .warn{border-left:4px solid var(--tight);padding-left:10px}.heat td{min-width:84px}.heat td:first-child{min-width:190px}#heat-and-radio-noise .zoom img{max-height:620px}#heat-and-radio-noise .gallery,.sim+.gallery,.wide+.gallery{margin-top:20px}.chart{max-width:620px}.chart svg{display:block;width:100%}.chart text{font-size:12px;fill:var(--dim)}.chart path{fill:none;stroke-linejoin:round}.chart .grid{stroke:var(--line)}.chart .other{stroke:var(--other);stroke-width:1.5}.chart .first{stroke:var(--mark);stroke-width:2}.chart .cross{visibility:hidden;stroke:var(--dim)}.chart circle.cross{fill:var(--mark);stroke:var(--card);stroke-width:2}.chart.on .cross{visibility:visible}
 .chart figcaption{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 6px;min-height:3.2em;align-content:start}.chart figcaption b{color:var(--ink);width:100%;font-size:14px}.chart output{margin-left:auto;color:var(--ink)}.key{display:inline-block;width:16px;height:0;border-top:2px solid var(--mark);vertical-align:middle;margin-right:5px}.key.other{border-color:var(--other);margin-left:10px}
 .zoom{display:block;width:100%;padding:10px;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}.zoom img{display:block;width:100%;max-height:340px;object-fit:contain}.schematic .zoom img{max-height:620px}.zoom.layer{background:#001023}dialog.layer div{background:#001023}

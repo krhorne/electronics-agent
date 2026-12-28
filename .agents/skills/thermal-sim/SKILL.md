@@ -100,7 +100,7 @@ the user; do not change a released revision.
 
 ```python
 from tools import margins                        # the table: part, its limit, its temperature in each set-up
-margins.write("heat.json", "°C", {"U1, chip": (125, {"normal": [103, 112], "fan blocked": [112, 123]})}, case="closed plastic box, 70 x 52 x 32 mm inside", files=[board_file], note="Room 50 °C. …")
+margins.write("heat.json", "°C", solver="tools.thermal", rows={"U1, chip": (125, {"normal": [103, 112], "fan blocked": [112, 123]})}, case="closed plastic box, 70 x 52 x 32 mm inside", files=[board_file], note="Room 50 °C. …")
 from tools.thermal.picture import board          # the picture: the board from above, with the parts named; for the case that matters most
 board("heat.svg", t, x_lines, y_lines, {"U1": (40.8, 17.9, 108)}, "Full speed, closed case, room 50 °C")
 ```

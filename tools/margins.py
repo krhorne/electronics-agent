@@ -1,15 +1,16 @@
 """Values of an estimate against their limits, in a form that the project's report can show: temperatures of parts, decibels of radio noise.
 
     from tools import margins
-    margins.write("planning/thermal-r1/heat.json", "°C",
+    margins.write("planning/thermal-r1/heat.json", "°C", solver="tools.thermal",
                   {"U1, chip": (125, {"normal": [103, 112], "fan blocked": [112, 123]}), "Air in the case": (65, {"normal": 60, "fan blocked": 61})},
                   case="closed plastic box, 70 x 52 x 32 mm inside", files=["board_r1/x.kicad_pcb"], note="Room 50 °C. The heat of U1 is an estimate.")
 
 Each value is a number, or the lowest and highest one. The limit is the highest value allowed, or None if there is none. For radio noise give the decibels over the
 limit (minus is good) and the limit 0. `case`, for temperatures: the case that was calculated, or "open air" for the board without one. The report warns that
-another case, or a case at all, needs a new study. `files`: the board, and the case if there is one, for which it was calculated. The report shows when a newer one is linked.
+another case, or a case at all, needs a new study. `solver`: what calculated the values, "tools.thermal", "tools.emi" or the name and version of another program; the report says it. `files`: the board, and the case if there is one, for which it was calculated. The report shows when a newer one is linked.
 Link the file in the row "Heat" or "Radio noise" of the report.
 """
+from datetime import date
 import hashlib
 import json
 import math
@@ -51,9 +52,11 @@ def faults(data):
     return bad
 
 
-def write(path, unit, rows, files=(), note="", case=None):
+def write(path, unit, rows, files=(), note="", case=None, solver=""):
+    if not str(solver).strip():
+        raise ValueError('say what calculated the values: solver="tools.thermal", "tools.emi" or the name and version of another program')
     path = Path(path)
-    data = {"type": "margins", "unit": unit, "case": case, "note": note, "files": [{"path": Path(f).name, "sha256": hashlib.sha256(Path(f).read_bytes()).hexdigest()} for f in files],
+    data = {"type": "margins", "solver": solver, "date": date.today().isoformat(), "unit": unit, "case": case, "note": note, "files": [{"path": Path(f).name, "sha256": hashlib.sha256(Path(f).read_bytes()).hexdigest()} for f in files],
             "rows": [{"name": name, "limit": limit, "values": values} for name, (limit, values) in rows.items()]}
     bad = faults(data)
     if bad:

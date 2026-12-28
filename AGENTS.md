@@ -182,7 +182,8 @@ schematic, the board, the simulation results, the margins and the risks.
   `tools.simulation` at "Simulation": their pictures, curves and values come from these links.
 - **How it works:** the circuit, part by part, from its input to its output.
   The page shows once for all runs what is in the simulation, what is not and why, and what
-  the models cannot show. It takes the words from `not_simulated` and `basis`: write them
+  the models cannot show. It also says what ran it; for heat and radio noise that is `solver`
+  in `tools/margins.py`. It takes the words from `not_simulated` and `basis`: write them
   short, for the user, with the same reason for the same kind of part.
 - **Pictures** (a block diagram, a photo): `![title](file.png)` on a line of its own. Plots of
   other simulations (loop, EMI, heat): link the picture at "Simulation".

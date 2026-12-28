@@ -29,9 +29,11 @@ class MarginTests(unittest.TestCase):
             for unit, rows, want in (("K", {"U1": (1, {"a": 1})}, "unit"), ("dB", {}, "no values"), ("dB", {"U1": (1, {})}, "without values"), ("dB", {"": (1, {"a": 1})}, "without a name"), ("dB", {"U1": ("1", {"a": 1})}, "limit"),
                                      ("dB", {"U1": (1, {"a": "warm"})}, "no number"), ("dB", {"U1": (1, {"a": math.nan})}, "no number"), ("dB", {"U1": (1, {"a": [1, 2, 3]})}, "no pair")):
                 with self.subTest(want=want), self.assertRaisesRegex(ValueError, want):
-                    margins.write(Path(temp) / "x.json", unit, rows)
+                    margins.write(Path(temp) / "x.json", unit, rows, solver="x")
             with self.assertRaisesRegex(ValueError, "for which case"):                               # nobody may leave that open
-                margins.write(Path(temp) / "x.json", "°C", {"U1": (1, {"a": 1})})
+                margins.write(Path(temp) / "x.json", "°C", {"U1": (1, {"a": 1})}, solver="x")
+            with self.assertRaisesRegex(ValueError, "what calculated"):
+                margins.write(Path(temp) / "x.json", "dB", {"U1": (1, {"a": 1})})
             self.assertFalse((Path(temp) / "x.json").exists())
         self.assertTrue(margins.faults({"type": "other"}))
         self.assertTrue(margins.faults([1]))

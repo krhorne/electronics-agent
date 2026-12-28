@@ -51,7 +51,7 @@ class ReportTests(unittest.TestCase):
         return (text or self.good).replace("| Heat | not started |  |  |", f"| Heat | {heat} |").replace("| Radio noise | not started |  |  |", f"| Radio noise | {noise} |")
 
     def test_heat_and_radio_noise(self):
-        margins.write(self.folder / "heat.json", "°C", {"U1, chip": (125, {"normal": [100, 112], "blocked": 120}), "Beeper": (70, {"normal": 67, "blocked": 72})}, case="open air")
+        margins.write(self.folder / "heat.json", "°C", {"U1, chip": (125, {"normal": [100, 112], "blocked": 120}), "Beeper": (70, {"normal": 67, "blocked": 72})}, case="open air", solver="tools.thermal")
         order = self.with_step("Order files", "needs you", "do you order?").replace("- Nothing yet.", "- **Do you order?**")
         for text, want in ((self.with_estimates("done | cool | "), "Heat: done, but no file is linked"), (self.with_estimates("skipped |  | "), "no result or reason"), (self.with_estimates("maybe | x | "), "unknown state"),
                            (self.with_estimates("done | cool | [v](heat.json)"), "Beeper goes over its limit in heat.json"), (order, "Heat: not started, but the order files are needs you"), (order, "Radio noise: not started, but the order"),
@@ -336,8 +336,8 @@ class PageTests(unittest.TestCase):
             part = lambda: report_html.build(folder, False)[0].split('<section id="heat-and-radio-noise">')[1].split("</section>")[0]  # noqa: E731
             text = self.make(folder, [("Board", "drawn", "[b](a.kicad_pcb)")])
             self.assertEqual(part().count("Not run yet."), 2)
-            margins.write(folder / "heat.json", "°C", {"U1 <b>": (125, {"normal": [100, 112], "blocked": 123}), "Beeper": (70, {"normal": 67, "blocked": 72}), "Case": (None, {"normal": 60}), "D1": (60, {"normal": 60})}, files=[board], note="Room 50 °C.", case="a <small> box")
-            margins.write(folder / "noise.json", "dB", {"As drawn": (0, {"table": 5}), "With C9": (0, {"table": -12})})
+            margins.write(folder / "heat.json", "°C", {"U1 <b>": (125, {"normal": [100, 112], "blocked": 123}), "Beeper": (70, {"normal": 67, "blocked": 72}), "Case": (None, {"normal": 60}), "D1": (60, {"normal": 60})}, files=[board], note="Room 50 °C.", case="a <small> box", solver="tools.thermal")
+            margins.write(folder / "noise.json", "dB", {"As drawn": (0, {"table": 5}), "With C9": (0, {"table": -12})}, solver="Solver <9>")
             (folder / "heat.svg").write_text("<svg/>")
             text = text.replace("| Heat | not started |  |  |", "| Heat | done | warm | [v](heat.json), [Hot board](heat.svg) |").replace("| Radio noise | not started |  |  |", "| Radio noise | done | near | [v](noise.json) |")
             (folder / "REPORT.md").write_text(text, encoding="utf-8")
@@ -346,6 +346,8 @@ class PageTests(unittest.TestCase):
                 self.assertIn(want, got)
             self.assertIn("Calculated for: a &lt;small&gt; box. Another case", got)
             self.assertNotIn("Open air only", got)
+            self.assertIn("our own 3D heat solver (tools.thermal), not a commercial program", got)
+            self.assertIn("<b>Run with</b> Solver &lt;9&gt;. Date: 20", got)
             heat = json.loads((folder / "heat.json").read_text(encoding="utf-8"))
             (folder / "heat.json").write_text(json.dumps({**heat, "case": "Open air"}))
             self.assertIn("If you want to put it into one, even later, say so first: it needs a new heat study", part())
@@ -431,6 +433,17 @@ class PageTests(unittest.TestCase):
         self.assertEqual((got.count("<b>BUCK</b>"), got.count("Does not show ripple")), (1, 1))      # said once, not once for each run
         self.assertEqual(report_html.coverage({"x": None, "y": {}}), "")
         self.assertIn("do not record which parts", report_html.coverage({"x": {"excluded": {"J1": "a plug"}}}))
+
+    def test_what_ran_it(self):
+        new = {"engine": "ngspice-45.2", "date": "2026-12-27"}
+        self.assertIn("ngspice 45.2, the free circuit simulator that comes with KiCad, started by tools.simulation. Date: 2026-12-27.", report_html.ran([new, new]))
+        self.assertIn("Date: 2026-12-26 to 2026-12-27.", report_html.ran([new, {**new, "date": "2026-12-26"}]))
+        self.assertIn("(not recorded in every file)", report_html.ran([new, {"engine": "ngspice-45.2"}]))
+        self.assertIn("Date not recorded.", report_html.ran([{"engine": "ngspice-45.2"}]))
+        self.assertEqual(report_html.ran([{}, {"engine": None}]), '<p class="ran"><b>Run with:</b> not recorded.</p>')
+        both = report_html.ran([new, {**new, "engine": "ngspice-46"}, {}])
+        for want in ("ngspice 45.2", "ngspice 46", "not recorded in 1 of 3 files"):
+            self.assertIn(want, both)
 
     def test_many_runs_have_a_table(self):
         with tempfile.TemporaryDirectory() as temp:
