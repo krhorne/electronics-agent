@@ -62,6 +62,48 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual((int(via.sum()), int(via[18, 17])), (1, 1))
 
 
+@unittest.skipIf(np is None, "needs numpy")
+class GridTests(unittest.TestCase):
+    def test_the_boxes_start_small_at_the_outer_walls(self):
+        from tools.thermal.grid import WALL, lines
+        e = lines([0, 2, 58, 60], lambda v: 3.0, grow=(-40, 160), walls=(0, 60))
+        d = np.diff(e)
+        for wall in (0, 2, 58, 60):
+            self.assertLess(abs(e - wall).min(), 1e-9)
+        self.assertLessEqual(max(d[np.searchsorted(e, -1e-6) - 1], d[np.searchsorted(e, 60 - 1e-6)]), WALL + 1e-9)
+        self.assertLessEqual(max(d[(e[:-1] >= 0) & (e[1:] <= 60)]), 3 + 1e-9)
+        self.assertTrue((d > 0).all())
+        self.assertEqual((e[0], e[-1]), (-40, 160))
+        self.assertEqual(lines([0, 3], lambda v: 1.0).tolist(), [0, 1, 2, 3])                              # without walls nothing has changed
+        with self.assertRaises(AssertionError):
+            lines([0, 3], lambda v: 1.0, walls=(2,))
+
+    def test_the_width_at_the_outer_walls_is_found(self):
+        from tools.thermal.grid import Model, lines
+        def box(walls, hollow=True, table=False):
+            e = lines([0, 2, 58, 60], lambda v: 3.0, grow=(-40, 160), walls=walls)
+            z = lines([-6, 0, 2, 58, 60], lambda v: 3.0, grow=(160,), walls=walls)
+            m = Model(e, e, z, sides_open=("-x", "+x", "-y", "+y", "+z"))
+            m.fill(m.where(0, 60, 0, 60, 0, 60), 160)
+            if hollow:
+                m.type[m.where(2, 58, 2, 58, 2, 58)] = 0
+            if table:
+                m.fill(m.where(-40, 160, -40, 160, -6, 0), .2)
+            return m
+        coarse, fine = box(()).outside(), box((0, 60)).outside()
+        self.assertGreater(coarse[0], 1.5)
+        self.assertLessEqual(fine[1], 1 + 1e-9)
+        self.assertEqual(fine, box((0, 60), hollow=False).outside())                                      # the air inside does not count
+        self.assertLessEqual(box((0, 60), table=True).outside()[1], 1 + 1e-9)                             # nor does the table
+        self.assertIsNone(Model([0, 1], [0, 1], [0, 1]).outside())
+        for apart, want in ((8, 2), (16, 4)):                                                             # two plates with boxes of 4 mm between them, 2 outside: a narrow gap does not count
+            e = np.concatenate([np.arange(-20, 1, 2.0), np.arange(4, apart + 1, 4.0), np.arange(apart + 2, 50, 2.0)])
+            m = Model(e, [0, 1], np.arange(0, 41, 2.0), sides_open=("-x", "+x", "+z"))
+            m.fill(m.where(-2, 0, 0, 1, 0, 20), 160)
+            m.fill(m.where(apart, apart + 2, 0, 1, 0, 20), 160)
+            self.assertEqual(m.outside()[1], want)
+
+
 def settled(slots=True):
     """A box with a warm part in it and air that moves to the right at 50 mm/s, made up instead of calculated. The table lies below."""
     e = [np.arange(-30, 71, 2.0), np.arange(-30, 61, 2.0), np.arange(-4, 61, 2.0)]
@@ -154,7 +196,8 @@ class SolverTests(unittest.TestCase):
         part = m.where(10, 20, 10, 20, 5, 20)
         m.fill(part, 50.0)
         m.heat(part, 0.05)
-        m.run(15, 2)
+        with self.assertWarnsRegex(UserWarning, "outer walls is 5.0 mm wide"):                            # coarse on purpose
+            m.run(15, 2)
         self.assertGreater(m.T.max(), 21)
         self.assertLess(abs(m.balance["rest"]), 0.05 * 0.05)
 

@@ -5,7 +5,7 @@
 // time for so many seconds: the air keeps the speeds of the steady state, the solids have their real heat capacity (cap in MJ/m3K).
 // The model file may end with a start: temperature and three speeds in the middle of every box.
 // Air: incompressible, laminar, lifted by g (T - T0) / T (Boussinesq), staggered grid, second order with a limiter, projection. Solids: any
-// conductivity per direction. Radiation: rays from every surface, both ends grey. The solids' heat capacity is set small on purpose, so that
+// conductivity per direction. Radiation: rays from every surface, all grey, with what they reflect. The solids' heat capacity is set small on purpose, so that
 // the steady state comes in seconds, not in an hour; it does not change the steady state. model.py writes the model and reads the result.
 #include <Accelerate/Accelerate.h>
 #include <dispatch/dispatch.h>
@@ -185,31 +185,45 @@ static void shoot() {
         }
     });
 }
+// Grey surfaces: what one reflects may leave, or warm another. J: what a surface sends out, its own radiation and what it reflects, over
+// SIGMA. For each: eps / (1 - eps) A (T^4 - J) = sum of G (J - J of the other). G of a pair is half from the rays of each, so nothing is lost.
 static double radiate() {                                        // returns what goes to the room
     int F = int(faces.size()), R = H.rays;
     static vector<Vec> own;
-    if (own.empty()) own.assign(TH, Vec(F));
+    static Vec J, G;                                             // J stays from call to call: near the steady state two rounds are enough
     Vec t4(F), away(TH, 0.);
     for (int f = 0; f < F; f++) { double t = T[faces[f].cell] + 273.15; t4[f] = t * t * t * t; }
     double room = pow(P.T0 + 273.15, 4);
-    par(TH, [&](int th) {
-        Vec &w = own[th];
-        std::fill(w.begin(), w.end(), 0.);
-        for (int f = int(int64_t(F) * th / TH); f < int(int64_t(F) * (th + 1) / TH); f++) {
-            double g = SIGMA * faces[f].area / R, mine = 0;
-            for (int r = 0; r < R; r++) {
-                int o = hit[size_t(f) * R + r];
-                if (o == -1) { double q = g * faces[f].eps * (t4[f] - room); mine -= q; away[th] += q; }
-                else if (o >= 0) {                               // half here, half with the rays that come back: so nothing is lost
-                    double q = .5 * g / (1 / faces[f].eps + 1 / faces[o].eps - 1) * (t4[f] - t4[o]);
-                    mine -= q; w[o] += q;
-                }
-            }
-            w[f] += mine;
+    auto shared = [&](Vec &sum, auto ray) {                      // sum: from the rays of all threads
+        par(TH, [&](int th) {
+            Vec &w = own[th];
+            std::fill(w.begin(), w.end(), 0.);
+            for (int f = int(int64_t(F) * th / TH); f < int(int64_t(F) * (th + 1) / TH); f++) for (int r = 0; r < R; r++) ray(th, w, f, hit[size_t(f) * R + r], double(faces[f].area) / R);
+        });
+        par(TH, [&](int th) { for (int f = int(int64_t(F) * th / TH); f < int(int64_t(F) * (th + 1) / TH); f++) { sum[f] = 0; for (auto &w : own) sum[f] += w[f]; } });
+    };
+    bool first = own.empty();
+    if (first) {
+        own.assign(TH, Vec(F)); G.assign(F, 0.); J = t4;
+        shared(G, [&](int, Vec &w, int f, int o, double g) { if (o == -1) w[f] += g; else if (o >= 0) { w[f] += .5 * g; w[o] += .5 * g; } });
+    }
+    Vec in(F);
+    for (int round = 0; round < (first ? 500 : 2); round++) {
+        shared(in, [&](int, Vec &w, int f, int o, double g) { if (o == -1) w[f] += g * room; else if (o >= 0) { w[f] += .5 * g * J[o]; w[o] += .5 * g * J[f]; } });
+        double most = 0;
+        for (int f = 0; f < F; f++) {
+            double e = faces[f].eps, j = (e * faces[f].area * t4[f] + (1 - e) * in[f]) / (e * faces[f].area + (1 - e) * G[f]);
+            most = std::max(most, fabs(j - J[f])); J[f] = j;
         }
+        if (most < 1e-7 * room) break;
+    }
+    Vec got(F);
+    shared(got, [&](int th, Vec &w, int f, int o, double g) {
+        if (o == -1) { double q = SIGMA * g * (J[f] - room); w[f] -= q; away[th] += q; }
+        else if (o >= 0) { double q = .5 * SIGMA * g * (J[f] - J[o]); w[f] -= q; w[o] += q; }
     });
     std::fill(rad.begin(), rad.end(), 0.);
-    for (auto &w : own) for (int f = 0; f < F; f++) rad[faces[f].cell] += w[f];
+    for (int f = 0; f < F; f++) rad[faces[f].cell] += got[f];
     double s = 0;
     for (double a : away) s += a;
     return s;

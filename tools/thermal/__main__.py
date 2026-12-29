@@ -1,4 +1,4 @@
-"""python -m tools.thermal check [--output checks.json]     the solver against five textbook cases, under a minute. Mac only, needs numpy."""
+"""python -m tools.thermal check [--output checks.json]     the solver against five textbook cases, two of OpenFOAM and one of random rays, under a minute. Mac only, needs numpy."""
 import argparse
 import sys
 

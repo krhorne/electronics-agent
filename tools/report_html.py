@@ -251,6 +251,8 @@ def problems(text, folder):
             bad += [f"{report.HEAT}: {r['name']} goes over its limit in {l} (tell the user by naming \"{r['name']}\" under Risks or Needs you)"
                     for r in ([] if wrong else data["rows"]) if (margins.room(r) or 0) < 0 and r["name"].lower() not in known]
     now = current(parts["Steps"], folder)
+    bad += [f"{step}: {report.state(cell)}, but this page cannot show it: link its {suffix} file in the column Evidence" + (" (it is linked in another column)" if suffix in result else "")
+            for step, cell, result, _ in parts["Steps"] for suffix in [{"Schematic": SCHEMATIC, "Board": BOARD}.get(step)] if suffix and suffix not in now and report.state(cell) in ("done", "needs you")]
     for name, body in report.sections(text).items():
         files = (now.get(SCHEMATIC), now.get(BOARD)) if name == "How it works" else ()
         bad += [f"{name}: {w}" for w in block_diagram.faults(body, PARTS, *files)]
@@ -925,10 +927,10 @@ def build(folder, kicad=True, bad=None, when=None):
     for name in parts:
         if name not in (*report.TABLES, *report.LISTS, report.HEAT, "Program"):
             add(name, blocks(parts[name], folder), "more-" + re.sub(r"\W+", "-", name.lower()))
-    later = "<p>Not made yet.</p>"
+    later = {n: "<p>Not made yet.</p>" if s in ("not started", "in work", "skipped") else "<p><b>Not shown:</b> REPORT.md does not link its KiCad file as evidence.</p>" for n, s in states}
     add("Design choices", decisions_section(data["Decisions"]))
-    add("Schematic", gallery(got["pictures"]["schematic"], "schematic") if got["pictures"]["schematic"] else later if SCHEMATIC not in now else "")
-    add("Board", board_section(got, now) if BOARD in now else later)
+    add("Schematic", gallery(got["pictures"]["schematic"], "schematic") if got["pictures"]["schematic"] else later["Schematic"] if SCHEMATIC not in now else "")
+    add("Board", board_section(got, now) if BOARD in now else later["Board"])
     add("Program", blocks(parts.get("Program", ""), folder))
     why, evidence = next(((r[2], r[3]) for r in data["Steps"] if r[0] == "Simulation"), ("", ""))
     plots, results = drawn(evidence, folder), simulation_section(text, folder)

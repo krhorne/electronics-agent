@@ -6,6 +6,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import warnings
 
 import numpy as np
 
@@ -14,16 +15,28 @@ PROGRAM = HERE.parents[1] / "build" / "thermal" / "flow"
 AIR = dict(nu=1.70e-5, k=0.0272, rc=1127 * 1.0065)             # air at 40 C, 1 bar: m2/s, W/mK, J/m3K (VDI heat atlas, dry air)
 
 
-def lines(fixed, step, grow=()):
-    """Grid lines through all `fixed` places, at most `step(x)` apart. `grow`: (start, end) stretches outside, each box 1.35 times the last."""
+WALL = 1.0                                                     # mm, first box of air at a warm outer wall; with 2 to 3 mm its heat came out 6 to 16 % too high
+
+
+def lines(fixed, step, grow=(), walls=()):
+    """Grid lines through all `fixed` places, at most `step(x)` apart. `grow`: (start, end) stretches outside, each box 1.35 times the last.
+    `walls`: those of the fixed places where a warm wall meets the open air: the boxes there start at WALL and grow from it."""
     out = [fixed[0]]
+    assert all(min(abs(w - f) for f in fixed) < 1e-6 for w in walls), "a wall has to be one of the fixed places"
     for a, b in zip(fixed, fixed[1:]):
+        if any(a - 1e-6 < w < b + 1e-6 for w in walls):          # as many boxes as the finest wish at each place asks for
+            x = np.linspace(a, b, 2001)
+            n = np.concatenate([[0], np.cumsum(1 / np.minimum(step((a + b) / 2), WALL + .3 * np.min([abs((x[1:] + x[:-1]) / 2 - w) for w in walls], axis=0)))]) * (b - a) / 2000
+            out += np.interp(np.arange(1, m := max(1, math.ceil(n[-1] - 1e-6))) * n[-1] / m, n, x).tolist() + [b]
+            continue
         n = max(1, math.ceil((b - a) / step((a + b) / 2) - 1e-6))
         out += [a + (b - a) * i / n for i in range(1, n + 1)]
     for end in grow:
         up = end > out[-1]
         x = out[-1] if up else out[0]
         h, far = abs(out[-1] - out[-2]) if up else abs(out[1] - out[0]), abs(end - x)
+        if any(abs(x - w) < 1e-6 for w in walls):
+            h = WALL / 1.35
         parts = []
         while sum(parts) < far:
             h = min(h * 1.35, 14)
@@ -83,6 +96,42 @@ class Model:
     def volume(self):
         return self.d[0][:, None, None] * self.d[1][None, :, None] * self.d[2][None, None, :] * 1e-9
 
+    def outside(self):
+        """The first box of air at the outer walls, mm: (mean over their area, widest). Only surfaces that the air from the open sides reaches, not
+        those of a table that reaches the sides, or of gaps up to 15 mm, as between fins (2.4 mm boxes were good to 3 % there). None if no side is open or nothing is there."""
+        air = np.pad(self.type == 0, 1)
+        seen, sides = np.zeros_like(air), {"-x": np.s_[1], "+x": np.s_[-2], "-y": np.s_[:, 1], "+y": np.s_[:, -2], "-z": np.s_[:, :, 1], "+z": np.s_[:, :, -2]}
+        for s in self.open:
+            seen[sides[s]] = air[sides[s]]
+        count = 0
+        while count < (count := int(seen.sum())):
+            for a in range(3):                                   # along each line at once, forwards and back
+                v, w = np.moveaxis(seen, a, 0), np.moveaxis(air, a, 0)
+                for order in (range(1, len(v)), range(len(v) - 2, -1, -1)):
+                    for i in order:
+                        v[i] |= w[i] & v[i - order.step]
+        seen, solid, wide, much = seen[1:-1, 1:-1, 1:-1], self.type > 0, [], []
+        table = np.zeros(self.shape[2], bool)                    # layers that reach an open side: what the thing stands on
+        for s, layer in (("-x", solid[0]), ("+x", solid[-1]), ("-y", solid[:, 0]), ("+y", solid[:, -1])):
+            table |= layer.any(0) & (s in self.open)
+        solid = solid & ~table
+        for a in range(3):
+            v, w, d = np.moveaxis(seen, a, 0), np.moveaxis(solid, a, 0), self.d[a]
+            size = np.multiply.outer(*[self.d[b] for b in range(3) if b != a])
+            reach = []                                           # air from the last solid up to and with each box, from both ends
+            for order in (range(len(d)), range(len(d) - 1, -1, -1)):
+                far, run = np.zeros(w.shape), np.full(w.shape[1:], np.inf)
+                for i in order:
+                    far[i] = run = np.where(w[i], 0, run + d[i])
+                reach.append(far)
+            v = v & (reach[0] + reach[1] - d[:, None, None] > 15)
+            for i in range(len(d) - 1):
+                for near, far in ((i, i + 1), (i + 1, i)):
+                    much.append((size * (v[near] & w[far])).sum())
+                    wide.append(d[near])
+        wide, much = np.array(wide), np.array(much)
+        return (float((wide * much).sum() / much.sum()), float(wide[much > 0].max())) if much.sum() else None
+
     def write(self, path):
         bits = lambda s: sum(1 << ("-x", "+x", "-y", "+y", "-z", "+z").index(q) for q in s)  # noqa: E731
         with open(path, "wb") as f:
@@ -111,6 +160,9 @@ class Model:
 
     def run(self, seconds, threads=4, program=None, quiet=True, limit=1500, probes=(), warm=0):
         program = program or os.environ.get("FLOW") or compiled()
+        air = self.outside() if any(self.g) else None
+        if air and air[0] > 1.5 * WALL:
+            warnings.warn(f"the first box of air at the outer walls is {air[0]:.1f} mm wide on average, at most {air[1]:.1f}: with 2 to 3 mm at smooth walls 6 to 16 % too much heat goes into the air. Give lines() the outer walls: walls=(...)", stacklevel=2)
         with tempfile.TemporaryDirectory() as tmp:
             self.write(f"{tmp}/m")
             more = []

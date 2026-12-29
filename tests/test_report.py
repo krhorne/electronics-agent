@@ -130,9 +130,26 @@ class ReportTests(unittest.TestCase):
             self.assertRegex(text, r"after\s+every\s+step")
 
     def test_how_it_works_is_needed_with_the_schematic(self):
-        text = self.with_step("Schematic", "done", "drawn", "[f](good.json)")
+        (self.folder / "a.kicad_sch").write_text("(kicad_sch)")
+        text = self.with_step("Schematic", "done", "drawn", "[f](a.kicad_sch)")
         self.assertIn("How it works: not written", self.found(text))
         self.assertIn("complete", self.found(text.replace(report.UNWRITTEN, "It shines.")))
+
+    def test_a_finished_drawing_has_to_be_on_the_page(self):
+        for step, file in (("Schematic", "a.kicad_sch"), ("Board", "a.kicad_pcb")):
+            (self.folder / file).write_text(f"({file[2:]})")
+            for state in ("done", "needs you"):
+                want = f"{step}: {state}, but this page cannot show it: link its .{file[2:]} file in the column Evidence"
+                with self.subTest(step=step, state=state):
+                    self.assertIn(want + "\n", self.found(self.with_step(step, state, "drawn", "[f](good.json)")) + "\n")
+                    self.assertIn(want + " (it is linked in another column)", self.found(self.with_step(step, state, f"[drawn]({file})", "[f](good.json)")))
+                    self.assertNotIn("cannot show it", self.found(self.with_step(step, state, "drawn", f"[f]({file})")))
+            self.assertNotIn("cannot show it", self.found(self.with_step(step, "in work", "half of it", "[f](good.json)")))
+            page, _ = report_html.build(self.folder, kicad=False, bad=[])
+            self.assertNotIn("Not shown:", page)
+            self.page.write_text(self.with_step(step, "done", "drawn", "[f](good.json)"), encoding="utf-8")
+            page, _ = report_html.build(self.folder, kicad=False, bad=[])
+            self.assertIn("Not shown:", page)
 
     def test_a_report_older_than_the_project(self):
         git = lambda *a: subprocess.run(["git", "-C", str(self.folder), "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", *a], check=True, capture_output=True)  # noqa: E731

@@ -46,12 +46,14 @@ from tools.thermal.geometry import solid, copper_raster      # an STL file as bo
 ```
 
 - Lines of the grid go through every face that matters. Three boxes across a slot, two across a wall; 1.5 to 2.5 mm elsewhere, growing outwards.
+- **The first box of air at the outer walls is 1 mm:** `lines(fixed, step, grow, walls=(first face, last face))` for each direction. With 2 to 3 mm the heat into the air comes out 6 to
+  16 % too high at smooth walls (compared with OpenFOAM), on the unsafe side. `run()` warns if they are wider; do not go on with that warning.
 - Leave at least 40 mm of air around the box and 100 mm above, open sides, and put it on a table, unless it is mounted otherwise.
 - Board: conductivity along it from its real copper, box by box; through it from the vias. Pins and sockets between boards carry a lot of heat.
 - A metal case needs the emissivity of its surface: bare aluminium about 0.1, anodised or painted 0.8 to 0.9.
 - For the air above 50 °C pass `air=` with values for that temperature; the default is for 40 °C.
 
-Run `python -m tools.thermal check` once at the start, and again after any change to flow.cpp: five textbook cases, under a minute.
+Run `python -m tools.thermal check` once at the start, and again after any change to flow.cpp: eight cases with a known answer, under a minute.
 
 ## 4. Run
 
