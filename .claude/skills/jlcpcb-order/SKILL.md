@@ -43,8 +43,8 @@ python -m tools.pcb.jlcpcb library planning/jlcpcb-rN/parts.csv planning/jlcpcb-
 - **Chips and anything with a data sheet of its own: exactly the part of the schematic.** Another suffix can be another package or grade. A different chip is a change of the design, not of the order: ask.
 - **Not in stock:** first other suffixes of the same part, then JLCPCB's Global Sourcing (it buys the part for your account: about 2 to 4 weeks, cannot be cancelled), then solder by hand, then another assembler;
   a new part last. In `parts.csv` leave the C-number empty (or give it, if there is one without stock) and name under "Drawing" a stocked part in the same package. The report lists all parts with too little stock.
-- **Two parts with the same value** (a 10 kΩ of 1 % and one of 0.1 %): name the project's own parts list as `"bom"` in `order.json` and use the column "Schematic part" instead of "Value". The check then also compares tolerance,
-  drift, voltage and dielectric of every replaced resistor and capacitor with that list.
+- **Two parts with the same value** (a 10 kΩ of 1 % and one of 0.1 %): name the project's own parts list as `"bom"` in `order.json` and use the column "Schematic part" instead of "Value". The check then also compares size, tolerance,
+  drift, voltage, dielectric and power (if the list names it) of every replaced resistor and capacitor with that list.
 - The server with the drawings refuses quick repeated requests (403). The tool keeps each drawing and pauses; if it is refused, wait some minutes and run it again.
 - Look at the stock against what is needed with some reserve, and tell the user which are thin. The index is a third party's copy, a day old; JLCPCB's page decides.
 - Never invent a C-number. Each one comes from the search, and `library` compares it with two sources.

@@ -88,8 +88,12 @@ code.
 python -m tools.simulation run circuit.json simulation.json --output build\sim-led1
 python -m tools.simulation run circuit.json simulation.json --output build\sim-my-device `
     --sheets sheets.json --symbol-lib projects\my_device\schematic_r1\source\libraries `
+    --footprint-lib projects\my_device\schematic_r1\source\footprints `
     --source sources/03.lib=evidence\opa192.lib
 ```
+
+`--symbol-lib` and `--footprint-lib` name folders with the project's own libraries
+(`.kicad_sym` files, `.pretty` folders). They are searched before the installed ones.
 
 The output keeps each corner's `.cir` netlist, the worker request, the raw
 vectors, the ngspice log and `results.json` with SHA-256 hashes. The exit status

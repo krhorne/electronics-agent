@@ -26,6 +26,9 @@ def main(argv=None):
     simulate.add_argument("--sheets", help="sheets.json for a hierarchical circuit")
     simulate.add_argument("--symbol-lib", action="append", default=[],
                           help="Additional project symbol library directory (searched before installed)")
+    simulate.add_argument("--footprint-lib", action="append", default=[],
+                          help="Additional project footprint root (a directory of .pretty libraries), searched "
+                               "before the installed footprints")
     work = commands.add_parser("worker", help=argparse.SUPPRESS)
     work.add_argument("request")
     work.add_argument("result")
@@ -40,7 +43,8 @@ def main(argv=None):
     if args.sheets:
         sheets = json.loads(Path(args.sheets).read_text(encoding="utf-8-sig"))
         sheets = sheets["sheets"] if isinstance(sheets, dict) else sheets
-    resolve_circuit(circuit, sheets, extra_symbol_roots=[Path(p) for p in args.symbol_lib])
+    resolve_circuit(circuit, sheets, extra_symbol_roots=[Path(p) for p in args.symbol_lib],
+                    extra_footprint_roots=[Path(p) for p in args.footprint_lib])
     sources = {}
     for item in args.source:
         name, _, path = item.partition("=")

@@ -11,7 +11,7 @@ order.json (the rest: tools.pcb.jlcpcb)
   pin_names     {part: {JLCPCB's pin name: net}} from the data sheet, for a part whose symbol in the schematic has no pin names
   pin_aliases   {JLCPCB's name: the schematic's} for a wrong or different name, e.g. {"OUA": "OUTA"}; for one part: {"U13": {"EP": "GND"}}
   same_as       {part number in the project's parts list: ordered one} for the same part under another name (reel instead of tube) or an approved
-                replacement; not needed for resistors and capacitors, whose value, tolerance, voltage, dielectric and drift are compared
+                replacement; not needed for resistors and capacitors, whose value, size, tolerance, voltage, dielectric, drift and power (if the list names it) are compared
 It cannot see whether JLCPCB's drawing is right, what its page shows, or the mark on the real chip."""
 import csv
 import io
@@ -123,19 +123,20 @@ def openings(gerber):
     return out
 
 
-def grade(text, number_=None):
-    """What a resistor or capacitor promises: tolerance and drift (smaller is better), voltage (larger is better), dielectric. From a note or a description."""
+def grade(text, number_=None, footprint=""):
+    """What a resistor or capacitor promises: tolerance and drift (smaller is better), voltage and power (larger is better), dielectric, size. From a note or a description."""
     text = text.replace("NP0", "C0G")
     first = lambda pattern: next((float(m) for m in re.findall(pattern, text)), None)  # noqa: E731
     letter = re.match(r"C\d{4}C\d{3}([FGJKM])", number_ or "")           # KEMET's number names the tolerance
     return dict(percent=first(r"([\d.]+) ?%") or (dict(F=1, G=2, J=5, K=10, M=20)[letter[1]] if letter else None), ppm=first(r"(\d+) ?ppm"), volt=first(r"(?<![\d.])(\d+) ?V(?![A-Za-z])"),
-                kind=next((k for k in ("C0G", "X7R", "X5R") if k in text), None))
+                watt=next((float(m) * SCALE[k] for m, k in re.findall(r"(?<![\d.])([\d.]+) ?(m?)W(?![A-Za-z])", text)), None), kind=next((k for k in ("C0G", "X7R", "X5R") if k in text), None),
+                size=next((m for m in re.findall(r"(?<!\d)(0201|0402|0603|0805|1206|1210|1812|2010|2512)(?!\d)", f"{footprint} {text}")), None))
 
 
-def worse(listed, note, value, part):
+def worse(listed, note, value, part, footprint=""):
     """In what an ordered resistor or capacitor is worse than the one in the project's parts list."""
-    old, new = grade(f"{note} {value}", listed), grade(part["description"])
-    return [f"{k} {new[k]} instead of {v}" for k, v in old.items() if v is not None and (new[k] is None or (new[k] != v if k == "kind" else new[k] < v if k == "volt" else new[k] > v))]
+    old, new = grade(f"{note} {value}", listed, footprint), grade(part["description"])
+    return [f"{k} {new[k]} instead of {v}" for k, v in old.items() if v is not None and (new[k] is None or (new[k] != v if k in ("kind", "size") else new[k] < v if k in ("volt", "watt") else new[k] > v))]
 
 
 def clean(name, aliases):
@@ -167,7 +168,7 @@ def check(order, bom, cpl, paste, pads, parts, pins):
                 say(f"{r}: parts list {line['MPN']}, ordered {part['part']}")
             if same and (not re.match(r"[RC]\d", r) or described(part["description"], r[0]) is None):
                 continue
-            if faults := [] if same else worse(line["MPN"], line["Note"], value, part):
+            if faults := [] if same else worse(line["MPN"], line["Note"], value, part, line.get("Footprint", "").split(":")[-1]):
                 say(f"{r}: {part['part']} is worse than {line['MPN']}: {', '.join(faults)}")
         if re.match(r"[RC]\d", r):
             text = part["description"]

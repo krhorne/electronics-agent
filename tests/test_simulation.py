@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import math
 import os
@@ -203,6 +205,24 @@ class NgspiceIntegrationTests(unittest.TestCase):
         self.assertLess(values["nominal"], values["max_current"])
         self.assertTrue((self.out / "max_current.cir").is_file())
         self.assertIn("authored", summary["warnings"][0])
+
+    def test_footprints_of_the_project_itself(self):
+        from tools.kicad_cli import KiCad, host
+        from tools.simulation.__main__ import main
+        folder = self.out.parent
+        installed = host.share(KiCad(log=folder / "kicad.jsonl").executable) / "footprints/Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod"
+        (folder / "own/Our_Parts.pretty").mkdir(parents=True)
+        (folder / "own/Our_Parts.pretty/R_0805_2012Metric.kicad_mod").write_bytes(installed.read_bytes())
+        circuit = json.loads(json.dumps(LED))
+        circuit["components"][1]["footprint"]["library_id"] = "Our_Parts:R_0805_2012Metric"          # a library that KiCad does not have
+        for name, data in (("circuit", circuit), ("simulation", LED_SIMULATION)):
+            (folder / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
+        command = ["run", str(folder / "circuit.json"), str(folder / "simulation.json"), "--output", str(self.out)]
+        with self.assertRaisesRegex(Exception, "Our_Parts"):
+            main(command)
+        self.assertFalse(self.out.exists())
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main([*command, "--footprint-lib", str(folder / "own")]), 0)
 
     def test_rc_matches_first_principles(self):
         summary = run(RC, RC_SIMULATION, self.out)

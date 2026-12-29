@@ -97,6 +97,14 @@ class ReplacementTests(unittest.TestCase):
         self.assertTrue(jlcpcb_check.worse("TNPW08053K57BEEA", "0.1 %, 25 ppm/K, E24/E192", "3.57k", part("3.57kΩ Thick Film ±1% ±100ppm/℃ 0805")))
         self.assertEqual(jlcpcb_check.worse("C0805C221J5GACTU", "0805 C0G 50 V", "220p", part("220pF 50V C0G ±5% 0805")), [])
 
+    def test_size_and_power_are_compared(self):
+        part = lambda text: {"description": text}  # noqa: E731
+        good, note = "-55℃~+155℃ 1W 330Ω 500V Thick Film Resistor ±1% ±100ppm/℃ 2512", "1 %, 100 ppm/K, 1 W at 70 C"
+        for text, what in ((good, []), (good.replace("1W", "2W"), []), (good.replace("1W", "500mW"), ["watt"]), (good.replace("1W ", ""), ["watt"]), (good.replace("2512", "1206"), ["size"]), (good.replace("1W", "250mW").replace("2512", "1206"), ["watt", "size"])):
+            self.assertEqual([b.split()[0] for b in jlcpcb_check.worse("CRCW2512330RFKEG", note, "330 1W", part(text), "R_2512_6332Metric")], what, text)
+        self.assertEqual(jlcpcb_check.worse("CRCW12062K70FKEA", "1 %, 0.25 W, 1206; at most 0.10 W here", "2.7k", part("2.7kΩ 200V 250mW ±1% ±100ppm/℃ 1206"), "R_1206_3216Metric"), [])
+        self.assertEqual([b.split()[0] for b in jlcpcb_check.worse("C0805C822F5GACTU", "0805 C0G 50 V", "8.2n", part("8.2nF 50V C0G ±1% 0603"))], ["size"])
+
     def test_solder_paste_in_several_windows(self):
         pad = ("U1", "9", 10, 20, "GND", 2, 1, 90)                       # 4 x 2 mm, turned by 90 degrees
         self.assertTrue(jlcpcb_check.inside((10.9, 21.9, None), pad))
