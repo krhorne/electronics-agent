@@ -72,6 +72,12 @@ You can answer the agent's questions there, or in the chat. In the report you cl
 
 ![Part of the report of the LED test: the design choices, the schematic, the board and the simulation](docs/report-example.png)
 
+For heat and radio noise the report also shows a 3D view that you can turn: how the air moves through the case and how warm each part gets, and how strong the radio noise is around the board and its cables. Here with two invented examples:
+
+![Two 3D views. Top: a box with air slots, colored by temperature, with the paths of the air and a list of parts with their limits. Bottom: a dome around a board on a table, red where the radio noise is over the limit for homes and blue where it is under, with the noise at each frequency beside it](docs/3d-views.png)
+
+Both are calculated, not measured.
+
 The agent writes the words in `REPORT.md`, as in the [LED test](projects/led_test/REPORT.md). It also writes the block diagram there, as a few lines of text that GitHub and the report draw. In the report its boxes are arranged like the parts on the board, and the check compares them with the schematic. The pictures, curves and margins come from the project's own files. To make the page yourself, run `python -m tools.report update projects/led_test`.
 
 The same command finds steps without evidence, values over their limit, checks that belong to an older board, and a report that is older than the project. It cannot tell whether every sentence is true.
