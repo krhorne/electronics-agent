@@ -140,7 +140,7 @@ Then open the folder in your AI agent and ask for something small, for example w
 | Length and vias from each supply pin to its capacitor | `tools.pcb.decoupling` |
 | Current, heating and voltage loss in the copper | `tools.pcb.currents` |
 | Temperatures of a board in its case, with a picture and a 3D view of the moving air | `tools.thermal` |
-| Estimate of radio noise, about ±10 dB at best | `tools.emi` |
+| Estimate of radio noise, about ±10 dB at best, with a 3D view of the field and the cables | `tools.emi` |
 | Order files for JLCPCB and PCBWay, and their check | `tools.pcb.jlcpcb`, `tools.pcb.pcbway` |
 
 The engineering rules behind them are in [docs/engineering-standards.md](docs/engineering-standards.md). The skills in `.claude/skills` and `.agents/skills` describe the longer jobs step by step.

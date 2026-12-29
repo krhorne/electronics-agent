@@ -84,4 +84,13 @@ README.md in `planning/emi-rN/`:
 `tools.margins.write("noise.json", "dB", solver="tools.emi", rows={"Board as drawn": (0, {"cables on the table": 5, "hanging down": 7})}, files=[board_file], note="Limit for homes, EN 55032 class B.")`: decibels
 over the limit, minus is good, one row for each version of the board. Link the README and `noise.json` there, and name each row that goes over the limit under "Risks".
 
-A 3D map helps to see it. Offer it after the numbers stand.
+A 3D view helps to see it: the field on a dome around the set-up, and the noise current along every cable. Make it when the numbers stand, from the same model, and link its `index.html` in the
+row "Radio noise": the report shows it in the page.
+
+```python
+from tools.emi.view import layout, write     # I: the solutions of w.solve(), one row for each frequency; usb, supply: any node of the cable
+hanging = layout("Hanging down", w, f, {"Clock": {"As drawn": I, "With ferrites": I2}}, cables={"USB cable": usb, "12 V cable": supply}, marks={"Board": (0, 0, .8)}, radius=radius)
+write("view", "Radio noise of board r1", [hanging, on_the_table], guesses={"Cautious": {"Clock": volts}, "Expected": {"Clock": less}}, lines=("Clock",))
+```
+
+Give `radius` as in `site.antennas`: then the large number is the one of the study. Compare it, and look at the page before you link it. About 40 frequencies are enough; take the worst ones along.

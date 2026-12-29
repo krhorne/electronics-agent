@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Radio noise in 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#5f5f5f,#a3a3a3);--line:light-dark(#dededa,#333);--panel:light-dark(#f6f6f4,#111);--on:light-dark(#1757ac,#84b9ff);--onink:light-dark(#fff,#10151c);--over:light-dark(#c92f35,#eb6263);--under:light-dark(#257de0,#338ced)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr);min-height:100%}
+h1{font-size:17px;line-height:1.2;margin:0}
+header{padding:12px 16px 8px}
+header p{margin:2px 0 0;color:var(--soft);font-size:13px}
+.seg{display:flex;border:1px solid var(--on);border-radius:6px;overflow:hidden;width:100%}
+.seg button{flex:1 1 auto;border:0;border-radius:0;background:none;padding-inline:8px}
+.seg.two{display:grid;grid-template-columns:1fr 1fr}[hidden]{display:none!important}
+button{font:600 14px/1.2 inherit;font-family:inherit;color:var(--ink);min-height:34px;min-width:36px;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}.seg button:focus-visible{outline-offset:-4px;outline-color:var(--ink)}
+.stage{display:flex;flex-direction:column}.view{position:relative;flex:1 1 auto;min-height:340px}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
+.tools{position:absolute;right:12px;top:0;display:flex;gap:6px}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 9px;border-radius:6px;font-size:13px;max-width:230px;visibility:hidden}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding:6px 16px 12px;font-size:13px;color:var(--soft)}
+.bar{flex:0 1 380px}.bar i{display:block;height:10px;border-radius:3px}.bar div{display:flex;justify-content:space-between}
+.panel{background:var(--panel);padding:14px 16px;display:grid;gap:12px;align-content:start}
+.n{font-size:38px;font-weight:700;line-height:1.05;white-space:nowrap}.n small{font-size:17px}
+.panel p{margin:4px 0 0;font-size:14px}.lab{display:block;font-size:13px;font-weight:600;margin:0 0 4px}
+#spec{display:block;width:100%;height:132px;cursor:pointer;overflow:visible}
+input[type=range]{display:block;width:100%;height:26px;margin:0;accent-color:var(--on)}
+summary{cursor:pointer;font-size:14px;font-weight:600;padding-block:4px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:3px 4px;border-bottom:1px solid var(--line)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:620px}.panel{grid-column:2;grid-row:1/3;overflow-y:auto}header{grid-column:1}}
+</style></head><body>
+<main>
+<header><h1 id="title"></h1><p>A calculation, good to about ±10 dB, not a measurement. Drag to turn.</p></header>
+<section class="stage"><div class="view"><canvas id="map" tabindex="0" role="img" aria-label="3D view of the radio field around the board and its cables. Arrow keys turn it, plus and minus zoom."></canvas>
+<div class="tools"><button id="spot">Strongest spot</button><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div><div id="tip"></div></div>
+<div class="key"><div class="bar"><i id="ramp"></i><div><span id="k0"></span><span id="k1"></span><span id="k2"></span></div></div><span>Dome: the field 3 m outside the cables, near half cut away.<br>Cables: the thicker, the more noise current.</span></div></section>
+<section class="panel">
+<div aria-live="polite"><div class="n" id="num"></div><p id="say"></p></div>
+<div><span class="lab">Field 3 m away, dBµV/m, over frequency</span><svg id="spec" aria-hidden="true"></svg><input type="range" id="freq" min="0" aria-label="Frequency"></div>
+<div><span class="lab">Noise from</span><div class="seg" id="src" role="group" aria-label="Noise source"></div></div>
+<div><span class="lab">Guess for its strength</span><div class="seg" id="how" role="group" aria-label="Guess"></div></div>
+<div><span class="lab">Remedy</span><div class="seg" id="fix" role="group" aria-label="Remedy"></div></div>
+<div><span class="lab">Cables</span><div class="seg" id="lay" role="group" aria-label="Cable layout"></div></div>
+<details><summary>All numbers of this case</summary><table><thead><tr><th>MHz</th><th>Field</th><th>Limit</th><th>Over</th></tr></thead><tbody id="rows"></tbody></table></details>
+</section></main>
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),D=DATA,N=D.mhz.length,A=D.az,E=D.el,TOP=D.table,rad=Math.PI/180;
+const L=D.layouts,GROUPS={src:D.sources,how:D.guesses,fix:D.remedies,lay:L.map(l=>l.label)};
+const S={lay:0,src:0,how:0,fix:0,f:0,cam:{az:-62,el:20,zoom:1}};
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const THEME={light:{over:['#ececec','#f0a49f','#e04546','#8f1a22'],under:['#ececec','#9cc4f2','#257de0','#0e3d7e'],ink:'#191919',soft:'#5f5f5f',bg:'#fff',floor:'#f1f3f2',line:'#c4c9c6',pcb:'#2f7d59',table:'rgba(255,255,255,.72)'},
+ dark:{over:['#3a3a3a','#8e4442','#eb6263','#ffc2bf'],under:['#3a3a3a','#2c5b91','#338ced','#bfdcfb'],ink:'#efefef',soft:'#a3a3a3',bg:'#191919',floor:'#232524',line:'#4a504c',pcb:'#2b8a5f',table:'rgba(25,25,25,.66)'}};
+for(const t in THEME)for(const k of['over','under'])THEME[t][k]=THEME[t][k].map(hex);
+let T=THEME.light;
+const mix=(r,t)=>{t=Math.max(0,Math.min(.9999,t))*3;const i=t|0,u=t-i;return'rgb('+r[i].map((v,k)=>Math.round(v+(r[i+1][k]-v)*u))+')'},SPAN=D.span,colour=d=>d>0?mix(T.over,d/SPAN):mix(T.under,-d/SPAN);
+
+// ---- data: differences along a row, deflated ----
+const open=async(s,n)=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)),a=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());for(let i=0;i<a.length;i++)if(i%n)a[i]+=a[i-1];return a};
+const set=()=>L[S.lay].sets[S.src][S.fix],drive=f=>D.strength[S.src][S.how][f];
+const domeAt=(e,a)=>D.low.dome+D.step*set().dome8[(S.f*E+e)*A+a%A]+drive(S.f);
+const level=f=>set().test[f]+drive(f),over=f=>level(f)-D.limit[f];
+const worst=()=>{let b=0;for(let i=1;i<N;i++)if(over(i)>over(b))b=i;return b};
+const amps=(k,i)=>{const n=L[S.lay].cables[k].length-1;return 10**((D.low.cables+D.step*set().amps8[k][S.f*n+i]+drive(S.f))/20)};
+const mhz=f=>D.mhz[f]<100?D.mhz[f].toFixed(1):Math.round(D.mhz[f])+'',ua=u=>u>=1e4?Math.round(u/1e3)+' mA':u>=1e3?(u/1e3).toFixed(1)+' mA':u>=100?Math.round(u/10)*10+' µA':u>=10?Math.round(u)+' µA':u>=.1?u.toFixed(1)+' µA':'under 0.1 µA',dB=(d,n=1)=>Math.abs(d).toFixed(n)+' dB '+(d>0?'over':'under'),big=s=>s[0].toUpperCase()+s.slice(1);
+
+// ---- the drawing ----
+const cv=$('map'),cx=cv.getContext('2d');let W=0,H=0,P=null,hits=[];
+const camera=()=>{const c=S.cam,R=L[S.lay].reach,a=c.az*rad,e=c.el*rad,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e),far=R*3.6,h=L[S.lay].cables[0][0][2],mid=[0,0,h+(R*.3-h)/Math.max(1,c.zoom)**1.5],k=c.zoom*Math.min(W/(2.15*R),H/(1.42*R));
+ return p=>{const x=p[0]-mid[0],y=p[1]-mid[1],z=p[2]-mid[2],d=x*ce*ca+y*ce*sa+z*se,s=k*far/(far-d);return[W/2+(-x*sa+y*ca)*s,H/2-(-x*se*ca-y*se*sa+z*ce)*s,d]}};
+const poly=(q,close=true)=>{cx.beginPath();q.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));if(close)cx.closePath()};
+const line=(q,col,w,close)=>{poly(q,close);cx.strokeStyle=col;cx.lineWidth=w;cx.stroke()};
+function labels(list){                 // name things in place, push names apart; none for what lies outside the picture
+ list=list.filter(l=>l.a[0]>0&&l.a[0]<W&&l.a[1]>0&&l.a[1]<H);
+ cx.font='600 14px system-ui,sans-serif';cx.textBaseline='middle';
+ for(const l of list){l.w=cx.measureText(l.text).width;l.x=l.a[0]+l.dx;if(l.dx<0)l.x-=l.w;l.x=Math.max(4,Math.min(W-l.w-4,l.x));l.y=Math.max(52,Math.min(H-12,l.a[1]+l.dy))}
+ list.sort((a,b)=>a.y-b.y);
+ for(let n=0;n<6;n++)list.forEach((l,i)=>list.slice(0,i).forEach(m=>{if(l.x<m.x+m.w+8&&m.x<l.x+l.w+8&&l.y-m.y<21)l.y=m.y+21}));
+ for(const l of list){const ex=l.a[0]<l.x?l.x-3:l.a[0]>l.x+l.w?l.x+l.w+3:l.a[0],ey=l.a[0]<l.x||l.a[0]>l.x+l.w?l.y:l.y+(l.a[1]>l.y?9:-9);
+  line([l.a,[ex,ey]],T.ink,1.1,false);cx.lineWidth=4;cx.strokeStyle=T.bg;cx.lineJoin='round';cx.strokeText(l.text,l.x,l.y);cx.fillStyle=T.ink;cx.fillText(l.text,l.x,l.y)}}
+const ring=(p,full)=>{for(const[w,c]of[[5,T.bg],[2.2,T.ink]]){cx.beginPath();cx.arc(p[0],p[1],9,0,7);cx.lineWidth=w;cx.strokeStyle=c;if(!full)cx.setLineDash([4,4]);cx.stroke();cx.setLineDash([])}};
+const top=()=>{let b=[-1e9];for(let e=0;e<E;e++)for(let a=0;a<A;a++){const v=domeAt(e,a);if(v>b[0])b=[v,e,a]}return b};
+function draw(){
+ T=THEME[dark()?'dark':'light'];const s=Math.min(2,devicePixelRatio||1),b=cv.getBoundingClientRect();if(!b.width||!L[0].ready)return;W=b.width;H=b.height;
+ if(cv.width!==Math.round(W*s)||cv.height!==Math.round(H*s)){cv.width=Math.round(W*s);cv.height=Math.round(H*s)}
+ cx.setTransform(s,0,0,s,0,0);cx.clearRect(0,0,W,H);hits=[];P=camera();
+ const l=L[S.lay],r=l.reach,lim=D.limit[S.f],az=S.cam.az*rad,back=a=>Math.cos(a*2*Math.PI/A-az)<1e-6;
+ const at=(e,a)=>{const u=e*6*rad,v=a*2*Math.PI/A;return[r*Math.cos(u)*Math.cos(v),r*Math.cos(u)*Math.sin(v),r*Math.sin(u)]};
+ const floor=Array.from({length:73},(_,i)=>P([r*Math.cos(i*5*rad),r*Math.sin(i*5*rad),0]));poly(floor);cx.fillStyle=T.floor;cx.fill();
+ const q=[];for(let e=0;e<E-1;e++)for(let a=0;a<A;a++){if(!back(a+.5))continue;const c=[domeAt(e,a),domeAt(e,a+1),domeAt(e+1,a+1),domeAt(e+1,a)];
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){const g=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([x,y])=>P(at(e+y/2,a+x/2))),x=(i+.5)/2,y=(j+.5)/2;q.push([g,(c[0]*(1-x)+c[1]*x)*(1-y)+(c[3]*(1-x)+c[2]*x)*y-lim,g[0][2]+g[2][2]])}}
+ q.sort((a,b)=>a[2]-b[2]);cx.lineWidth=1;cx.lineJoin='round';for(const[g,d]of q){poly(g);cx.fillStyle=cx.strokeStyle=colour(d);cx.fill();cx.stroke()}
+ line(floor,T.line,1.5);
+ const cut=[];for(const s of[-1,1])for(let i=0;i<=15;i++){const u=(s<0?i:15-i)*6*rad,v=az+s*Math.PI/2;cut.push(P([r*Math.cos(u)*Math.cos(v),r*Math.cos(u)*Math.sin(v),r*Math.sin(u)]))}line(cut,T.ink,1.4,false);
+ for(let e=0;e<E;e++)for(let a=0;a<A;a++)if(back(a)){const p=P(at(e,a));hits.push([p[0],p[1],()=>{const v=domeAt(e,a);return`${v.toFixed(0)} dBµV/m, ${dB(v-lim,0)} the ${D.meant}, ${e*6}° up`},26,0])}
+ // the table, for scale; the model's other wires; then the cables, as thick as their current
+ if(l.table){const[x0,x1,y0,y1,z]=l.table,tb=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];for(const[x,y]of tb)line([P([x,y,0]),P([x,y,z])],T.soft,1.2);poly(tb.map(([x,y])=>P([x,y,z])));cx.fillStyle=T.table;cx.fill();cx.strokeStyle=T.soft;cx.lineWidth=1.2;cx.stroke()}
+ cx.beginPath();for(const s of l.rest){const p=P(s.slice(0,3)),q=P(s.slice(3));cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}cx.strokeStyle=T.pcb;cx.lineWidth=1.3;cx.stroke();
+ cx.lineCap='round';const names=l.marks.map(([text,at],i)=>{const m=P(at);return{a:m,text,dx:m[0]>W/2+2?18:-18,dy:-40-i*4}}),cu=l.cables.map((c,k)=>Array.from({length:c.length-1},(_,i)=>amps(k,i))),most=Math.max(...cu.flat());
+ l.cables.forEach((c,k)=>{const g=c.map(P);cu[k].forEach((u,i)=>{line([g[i],g[i+1]],T.ink,1.4+4.4*Math.sqrt(u/most),false);hits.push([(g[i][0]+g[i+1][0])/2,(g[i][1]+g[i+1][1])/2,()=>`${big(l.names[k])}: ${ua(u)} of noise here`,9,1])});
+  const m=g[Math.round((g.length-1)*.75)];names.push({a:m,text:big(l.names[k]),dx:m[0]>W/2?24:-24,dy:[-8,26,44][k%3]})});
+ cx.lineCap='butt';
+ const[v,e,a]=top(),p=P(at(e,a)),seen=back(a);ring(p,seen);names.push({a:[p[0],p[1]-9],text:`Strongest, ${dB(v-lim,0)}${seen?'':', on the half cut away'}`,dx:12,dy:-20});
+ labels(names)}
+let queued=0;const later=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;draw()})};
+
+// ---- the panel ----
+let xs=[];
+function spectrum(){
+ const s=$('spec'),w=s.clientWidth,h=132,b=112,now=D.mhz.map((_,i)=>level(i)),hi=Math.max(65,10*Math.ceil((Math.max(...now)+4)/10)),lo=0,x=f=>Math.log(f/30)/Math.log(1000/30)*w,y=v=>b-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(b-8);if(!w)return;
+ xs=D.mhz.map(x);const lim='M0 '+D.bands.map(([,g,v])=>`${y(v).toFixed(1)}H${x(g).toFixed(1)}`).join('V');const wide=Math.max(1,Math.min(4,.55*Math.min(...xs.slice(1).map((v,i)=>v-xs[i]))));let o='',text='';
+ for(const v of hi>85?[30,60,90]:[20,40,60]){o+=`<path d="M0 ${y(v)}H${w}" stroke="var(--line)"/>`;text+=`<text x="${w}" y="${y(v)+(v>50?-3:13)}" text-anchor="end" font-size="12" fill="var(--soft)" stroke="var(--panel)" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${v}</text>`};
+ if(D.lines[S.src])now.forEach((v,i)=>o+=`<path d="M${xs[i].toFixed(1)} ${b}V${y(v).toFixed(1)}" stroke="var(--${over(i)>0?'over':'under'})" stroke-width="${wide}"/>`);
+ else{const p=xs.map((v,i)=>v.toFixed(1)+' '+y(now[i]).toFixed(1)).join('L');o+=`<clipPath id="hi"><path d="${lim}V0H0Z"/></clipPath><clipPath id="lo"><path d="${lim}V${h}H0Z"/></clipPath>`;
+  for(const[c,k]of[['hi','over'],['lo','under']])o+=`<g clip-path="url(#${c})"><path d="M${xs[0]} ${b}L${p}V${b}Z" fill="var(--${k})" opacity=".18"/><path d="M${p}" fill="none" stroke="var(--${k})" stroke-width="2" stroke-linejoin="round"/></g>`}
+ o+=`<path d="${lim}" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="5 3"/><text x="${w-(hi>65?22:0)}" y="${y(Math.max(...D.bands.slice(-2).map(q=>q[2])))-5}" text-anchor="end" font-size="13" fill="var(--ink)" stroke="var(--panel)" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${big(D.meant)}</text>`+text;
+ for(const f of[30,50,100,200,500])o+=`<text x="${x(f)}" y="129" text-anchor="${f===30?'start':'middle'}" font-size="12" fill="var(--soft)">${f===500?'500 MHz':f}</text>`;
+ const c=xs[S.f];o+=`<path d="M${c} 4V${b}" stroke="var(--ink)"/><circle cx="${c}" cy="${y(level(S.f))}" r="5" fill="var(--ink)" stroke="var(--panel)" stroke-width="2"/>`;s.innerHTML=o}
+function words(){
+ const d=over(S.f),m=document.createElement('small');m.textContent=` dB ${d>0?'over':'under'} the limit`;$('num').replaceChildren(Math.abs(d).toFixed(1),m);
+ $('say').textContent=`${D.meant.replace(/^.*limit /,'')} at ${mhz(S.f)} MHz: ${level(S.f).toFixed(0)} dBµV/m where a test would measure, limit ${D.limit[S.f]}. `+(S.f===worst()?'The worst frequency of this case.':`Worst here: ${mhz(worst())} MHz, ${dB(over(worst()))}.`);
+ $('freq').value=S.f;$('freq').setAttribute('aria-valuetext',mhz(S.f)+' MHz');
+ for(const k of Object.keys(GROUPS))[...$(k).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===S[k]));
+ $('rows').innerHTML=D.mhz.map((f,i)=>`<tr><td>${mhz(i)}</td><td>${level(i).toFixed(1)}</td><td>${D.limit[i]}</td><td>${over(i)>0?'<b>+'+over(i).toFixed(1)+'</b>':'−'+(-over(i)).toFixed(1)}</td></tr>`).join('');
+ $('ramp').style.background=`linear-gradient(90deg,${Array.from({length:21},(_,i)=>colour((i/10-1)*SPAN))})`}
+const all=()=>{T=THEME[dark()?'dark':'light'];words();spectrum();later()};
+
+$('title').textContent=document.title=D.title;$('freq').max=N-1;$('freq').disabled=N<2;$('k0').textContent=SPAN+' dB under';$('k1').textContent=D.meant;$('k2').textContent=SPAN+' dB over';
+for(const k in GROUPS){const n=GROUPS[k],g=$(k);g.replaceChildren(...n.map(t=>{const b=document.createElement('button');b.textContent=t;return b}));g.classList.toggle('two',n.length>2||n.join('').length>34);g.hidden=n.length<2;g.parentNode.hidden=n.length<2&&!n[0];if(g.hidden)g.previousElementSibling.textContent+=': '+n[0]}
+for(const k of Object.keys(GROUPS))$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=S.f===worst();S[k]=[...$(k).children].indexOf(b);if(w&&k!=='fix')S.f=worst();all()});
+$('freq').addEventListener('input',e=>{S.f=+e.target.value;all()});
+$('spec').addEventListener('click',e=>{const x=e.clientX-$('spec').getBoundingClientRect().left;S.f=xs.reduce((b,v,i)=>Math.abs(v-x)<Math.abs(xs[b]-x)?i:b,0);all()});
+const turn=(a,e)=>{S.cam.az+=a;S.cam.el=Math.max(4,Math.min(75,S.cam.el+e));later()},zoom=k=>{S.cam.zoom=Math.max(.7,Math.min(8,S.cam.zoom*k));later()},face=()=>{S.cam.az=top()[2]*360/A+180-62;S.cam.el=20;S.cam.zoom=1;later()};
+$('in').addEventListener('click',()=>zoom(1.3));$('out').addEventListener('click',()=>zoom(1/1.3));$('spot').addEventListener('click',face);
+let drag=null;const tip=$('tip');
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);tip.style.visibility='hidden'});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>{drag=null});
+cv.addEventListener('pointermove',e=>{if(drag){turn(-(e.clientX-drag[0])*.4,(e.clientY-drag[1])*.3);drag=[e.clientX,e.clientY];return}
+ const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=null,m=1e9;for(const h of hits){const d=Math.hypot(h[0]-x,h[1]-y);if(d<h[3]&&d-h[4]*40<m){m=d-h[4]*40;best=h}}
+ if(!best){tip.style.visibility='hidden';return}tip.textContent=best[2]();tip.style.visibility='visible';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x+14))+'px';tip.style.top=(y>70?y-tip.offsetHeight-12:y+18)+'px'});
+cv.addEventListener('pointerleave',()=>{tip.style.visibility='hidden'});
+cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(k)turn(...k);else if(e.key==='+'||e.key==='=')zoom(1.2);else if(e.key==='-')zoom(1/1.2);else return;e.preventDefault()});
+(async()=>{for(const l of L){for(const s of l.sets.flat()){s.dome8=await open(s.dome,A);s.amps8=[];for(const c in s.amps)s.amps8.push(await open(s.amps[c],l.cables[c].length-1))}l.ready=true;if(l===L[0]){S.f=worst();face();all()}}all()})();
+const size=new ResizeObserver(()=>{if(L[0].ready){spectrum();later()}});size.observe(cv);size.observe($('spec'));
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(L[0].ready)all()});
+}</script></body></html>
