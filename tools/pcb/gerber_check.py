@@ -36,10 +36,11 @@ for n, l in L.items():
     D["copper"][n] = q
 xy = lambda p: [round((p.x - x0) / 1e6, 3), round((y0 - p.y) / 1e6, 3)]
 for t in b.GetTracks():
-    if t.Type() == pcbnew.PCB_VIA_T: D["holes"].append([*xy(t.GetPosition()), t.GetDrillValue() / 1e6, "PTH"])
+    if t.Type() == pcbnew.PCB_VIA_T: D["holes"].append([xy(t.GetPosition()), xy(t.GetPosition()), t.GetDrillValue() / 1e6, "PTH"])
 for f in b.GetFootprints():
     for p in f.Pads():
-        if p.GetDrillSize().x: D["holes"].append([*xy(p.GetPosition()), p.GetDrillSize().x / 1e6, "NPTH" if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH else "PTH"])
+        if p.GetDrillSize().x:
+            s = p.GetEffectiveHoleShape(); D["holes"].append([xy(s.GetSeg().A), xy(s.GetSeg().B), s.GetWidth() / 1e6, "NPTH" if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH else "PTH"])
 json.dump(D, open(sys.argv[2], "w"))
 """
 
@@ -69,10 +70,11 @@ def polygon(prim):
     if isinstance(prim, gp.ArcPoly):
         ring = []
         for p, q, arc in prim.segments:
-            ring += arc_points(p, q, arc[1], arc[0])[:-1] if arc else [p]
+            straight = not arc or arc[0] is None                # gerbonara 1.6 says (None, (None, None)) for a straight side
+            ring += [p] if straight else arc_points(p, q, arc[1], arc[0])[:-1]
         return Polygon(ring).buffer(0)
     if isinstance(prim, gp.Arc):
-        centre = (prim.x1 + prim.cx, prim.y1 + prim.cy)   # gerbonara gives an Arc's centre relative to its start
+        centre = (prim.cx, prim.cy)                             # absolute in gerbonara 1.6; a version that counts from the start of the arc is refused by arc_points
         return LineString(arc_points((prim.x1, prim.y1), (prim.x2, prim.y2), centre, prim.clockwise)).buffer(prim.width / 2, 32)
     raise TypeError(type(prim))
 
@@ -98,9 +100,37 @@ def drawn(path):
     return done
 
 
-def compare(gerber, reference):
+def drilled(path):
+    """Every hole of a drill file as (x, y of one end, x, y of the other end, diameter), sorted. Both ends of a round hole are the same."""
     from gerbonara import ExcellonFile
     from gerbonara.utils import MM
+    out = []
+    for o in (o.converted(MM) for o in ExcellonFile.open(path).objects):
+        slot = hasattr(o, "x1")
+        out.append(hole((o.x1, o.y1) if slot else (o.x, o.y), (o.x2, o.y2) if slot else (o.x, o.y), o.tool.diameter))
+    return sorted(out)
+
+
+def hole(a, b, diameter):
+    a, b = sorted(tuple(round(v, 3) for v in q) for q in (a, b))
+    return (*a, *b, round(diameter, 3))
+
+
+def same_holes(have, want, room=0.002):
+    """Each hole has a partner of its own, whatever the order: rounding may sort two lists differently."""
+    left = {}
+    for h in want:
+        left.setdefault((round(h[0]), round(h[1])), []).append(h)
+    for h in have:
+        near = (q for i in (-1, 0, 1) for j in (-1, 0, 1) for q in left.get((round(h[0]) + i, round(h[1]) + j), ()))
+        found = next((q for q in near if max(abs(p - r) for p, r in zip(h, q)) < room), None)
+        if found is None:
+            return False
+        left[round(found[0]), round(found[1])].remove(found)
+    return not any(left.values())
+
+
+def compare(gerber, reference):
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
     gerber = Path(gerber)
@@ -125,10 +155,9 @@ def compare(gerber, reference):
     out["outline_origin_mm"] = [round(box[0] + line, 3), round(box[1] + line, 3)]
     ok &= max(map(abs, out["outline_origin_mm"])) < 0.002
     for kind in ("PTH", "NPTH"):
-        have = sorted([round(o.x, 3), round(o.y, 3), round(o.tool.diameter, 3)] for o in ExcellonFile.open(find(f"-{kind}.drl")).objects for o in [o.converted(MM)])
-        want = sorted([x, y, round(d, 3)] for x, y, d, k in ref["holes"] if k == kind)
-        same = len(have) == len(want) and all(max(abs(p - q) for p, q in zip(a, b)) < 0.002 for a, b in zip(have, want))
-        out[kind] = {"holes": len(have), "on_board": len(want), "same": same}
+        have, want = drilled(find(f"-{kind}.drl")), sorted(hole(a, b, d) for a, b, d, k in ref["holes"] if k == kind)
+        same = same_holes(have, want)
+        out[kind] = {"holes": len(have), "on_board": len(want), "slots": sum(h[:2] != h[2:4] for h in have), "same": same}
         ok &= same
     out["passed"] = bool(ok)
     return out
