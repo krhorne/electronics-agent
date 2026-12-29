@@ -105,9 +105,16 @@ from tools.thermal.picture import board          # the picture: the board from a
 board("heat.svg", t, x_lines, y_lines, {"U1": (40.8, 17.9, 108)}, "Full speed, closed case, room 50 °C")
 ```
 
-Link the README, `heat.json` and `heat.svg` there. Include every part with little room, the air in the case, and every set-up that breaks a limit; name each part that goes over under "Risks".
+Link the README, `heat.json`, `heat.svg` and the 3D view there. Include every part with little room, the air in the case, and every set-up that breaks a limit; name each part that goes over under "Risks".
 `case` is the case you calculated, or "open air". **For open air warn the user, in the report and in the chat:** it holds for the board without a case only; a case keeps the heat in, and
 needs a new study before the board goes into one. If the case is only assumed, say that too.
 Compare the picture with the board's 3D view: the hot places must lie at the right parts.
 
-A 3D view of the case helps too. Offer it after the numbers stand.
+**The 3D view shows how the air flows through the case.** Make it when the numbers stand, and link its `index.html` in the row "Heat": the report shows it in the page.
+
+```python
+from tools.thermal.view import scene, write      # m: the Model after run(); shell: the name the case has in it; the third value: the name of the part in it
+write("view", "Board r1 in its case", [scene("25 °C room", m, {"U1, chip": (62, 125, "U1"), "Air at U3": (41, 60)}, note="Full speed", shell=("case",)), scene("50 °C room", hot, {...}, shell=("case",))])
+```
+
+So give every part and the case a name in `fill(..., name="U1")`. Give the same temperatures as in `heat.json`. Look at the page before you link it.

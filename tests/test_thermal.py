@@ -1,6 +1,8 @@
+import json
 import struct
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -58,6 +60,84 @@ class GeometryTests(unittest.TestCase):
         self.assertTrue(got[1, 4, 4])                           # x 2.25, y 2.25 from below: 7.75 from above
         self.assertFalse(got[1, 8, 11])                         # in the hole: x 4.25, 4.25 from above
         self.assertEqual((int(via.sum()), int(via[18, 17])), (1, 1))
+
+
+def settled(slots=True):
+    """A box with a warm part in it and air that moves to the right at 50 mm/s, made up instead of calculated. The table lies below."""
+    e = [np.arange(-30, 71, 2.0), np.arange(-30, 61, 2.0), np.arange(-4, 61, 2.0)]
+    shape = tuple(len(v) - 1 for v in e)
+    x, y, z = np.meshgrid(*[(v[1:] + v[:-1]) / 2 for v in e], indexing="ij")
+    name = np.full(shape, "", dtype=object)
+    name[z < 0] = "table"
+    outer, inner = (x > 0) & (x < 40) & (y > 0) & (y < 30) & (z > 0) & (z < 20), (x > 2) & (x < 38) & (y > 2) & (y < 28) & (z > 2) & (z < 18)
+    name[outer & ~inner & ~(slots & (y > 10) & (y < 20) & (z > 8) & (z < 14))] = "case"
+    name[(x > 16) & (x < 24) & (y > 4) & (y < 10) & (z > 2) & (z < 6)] = "U1"
+    kind = (name != "").astype(np.uint8)
+    u = np.zeros((3, *shape))
+    u[0][kind == 0] = .05
+    return types.SimpleNamespace(e=e, T=np.where(name == "U1", 80.0, 25 + .2 * (x + 30)), u=u, type=kind, name=name, room=25.0)
+
+
+@unittest.skipIf(np is None, "needs numpy")
+class ViewTests(unittest.TestCase):
+    parts = {"Regulator </script><b>": (81.04, 125, "U1"), "Air": (40, None)}
+
+    def test_the_page_holds_the_temperatures_of_the_model(self):
+        from tools import report_html
+        from tools.thermal import view
+        import base64
+        import zlib
+        m = settled()
+        with tempfile.TemporaryDirectory() as d:
+            page = view.write(Path(d) / "view", "Board <r1>", [view.scene("Warm", m, self.parts, "A note", shell=("case",)), view.scene("No case", m, {"U1": (80, 75, "U1")})])
+            text = (page.parent / "data.js").read_text(encoding="utf-8")
+            self.assertNotIn("</script", text)
+            data = json.loads(text[len("const DATA="):-2])
+            for s, whole in zip(data["scenes"], (True, False)):
+                shape = [len(v) - 1 for v in s["edges"]]
+                back = lambda k: np.cumsum(np.frombuffer(zlib.decompress(base64.b64decode(s[k])), np.uint8).reshape(shape), axis=-1, dtype=np.uint8)  # noqa: E731, B023
+                at = [int(np.searchsorted(m.e[a], s["edges"][a][0] + 1e-6) - 1) for a in range(3)]
+                cut = tuple(slice(a, a + n) for a, n in zip(at, shape))
+                self.assertLess(abs(back("T") * data["step"] + data["lo"] - m.T[cut]).max(), data["step"])
+                self.assertEqual([data["names"][i] for i in back("ids").ravel()], m.name[cut].ravel().tolist())
+                self.assertEqual(s["hull"], [[0, 40], [0, 30], [0, 20]] if whole else None)
+            self.assertEqual(data["scenes"][0]["parts"], [dict(name="Regulator </script><b>", value=81.0, limit=125, at=[20, 7, 6]), dict(name="Air", value=40, limit=None, at=None)])
+            self.assertEqual((data["range"], data["scenes"][0]["fastest"]), ([25, 80], .05))
+            html = page.read_text(encoding="utf-8")
+            self.assertNotRegex(html, r"https?:|<link")                                                  # nothing is loaded from outside
+            (title, inside), = report_html.views("[3D](view/index.html)", Path(d))
+            self.assertIn("const DATA=", inside)
+            self.assertNotIn("src=", inside)
+
+    def test_the_air_is_followed_through_the_openings(self):
+        from tools.thermal import view
+        m = settled()
+        ways = view.scene("Warm", m, self.parts, shell=("case",))["paths"]
+        through = [w for w in ways if w[:, 0].min() < 0 and w[:, 0].max() > 40 and ((w[:, 0] > 4) & (w[:, 0] < 36) & (w[:, 2] > 2) & (w[:, 2] < 18)).any() and (abs(w[:, 1] - 15) < 13).all()]
+        self.assertTrue(through)
+        for w in through:
+            wall = ((w[:, 0] > 0) & (w[:, 0] < 2)) | ((w[:, 0] > 38) & (w[:, 0] < 40))
+            self.assertTrue(((w[wall, 1] > 10) & (w[wall, 1] < 20) & (w[wall, 2] > 8) & (w[wall, 2] < 14)).all())
+            self.assertAlmostEqual((w[-1, 0] - w[0, 0]) / (w[-1, 4] - w[0, 4]), 50, delta=15)            # mm/s, a little slower beside the walls
+        shut = view.scene("Closed", settled(False), self.parts, shell=("case",))["paths"]
+        for w in shut:
+            inside = (w[:, 0] > 0) & (w[:, 0] < 40) & (w[:, 1] > 0) & (w[:, 1] < 30) & (w[:, 2] < 20)
+            self.assertIn(inside.mean(), (0, 1))                                                        # no path through a wall
+        m.u[:] = 0
+        self.assertEqual(view.scene("Still", m, self.parts)["paths"], [])
+
+    def test_what_is_wrong_is_refused(self):
+        from tools.thermal import view
+        from tools.thermal.grid import Model
+        lost, bare, uneven = settled(), settled(), settled()
+        lost.T[3, 3, 3], bare.type = np.nan, bare.type * (bare.name == "table")
+        uneven.T = uneven.T[1:]
+        for m, parts, more, words in ((Model(*[np.arange(0, 5.0)] * 3), self.parts, {}, "run the model first"), (lost, self.parts, {}, "missing"), (uneven, self.parts, {}, "sizes"), (bare, {"Air": (30, None)}, {}, "nothing in the model but"),
+                                      (settled(), {"U2": (50, 60, "U2")}, {}, "nothing in the model is called U2"), (settled(), self.parts, dict(shell=("box",)), "called box"), (settled(), {}, {}, "at least one part")):
+            with self.assertRaisesRegex(ValueError, words):
+                view.scene("x", m, parts, **more)
+        with self.assertRaisesRegex(ValueError, "no situation"):
+            view.write("nowhere", "x", [])
 
 
 @unittest.skipIf(np is None or sys.platform != "darwin", "needs numpy and a Mac")

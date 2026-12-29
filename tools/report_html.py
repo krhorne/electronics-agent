@@ -375,6 +375,29 @@ def drawn(text, folder):
     return list(found.values())
 
 
+def views(text, folder):
+    """The 3D views that a text links, `[3D view](view/index.html)`: [(title, one page with its scripts inside)]. Nothing in them is loaded from outside."""
+    found, base = {}, folder.resolve()
+    for title, l in re.findall(r"\[([^\]]*)\]\(([^)\s]+)\)", text):
+        file = folder / unquote(l)
+        if file.suffix.lower() != ".html" or re.match(r"[a-z]+:", l) or not file.is_file() or not file.resolve().is_relative_to(base):
+            continue
+
+        def inside(m, file=file):
+            part = file.parent / unquote(m[1])
+            own = not re.match(r"[a-z]*:|/", m[1]) and part.is_file() and part.resolve().is_relative_to(base)
+            return "<script>" + re.sub(r"</(script)", r"<\\/\1", part.read_text(encoding="utf-8"), flags=re.I) + "</script>" if own else ""
+
+        page = re.sub(r"<link\b[^>]*>", "", file.read_text(encoding="utf-8"))
+        found.setdefault(l, (title or file.name, re.sub(r"<script\b[^>]*\bsrc\s*=\s*[\"']([^\"']+)[\"'][^>]*>\s*</script>", inside, page)))
+    return list(found.values())
+
+
+def shown(found):
+    """Each view in a frame of its own: it may run its script, but it cannot reach the report around it."""
+    return "".join(f'<figure class="view"><iframe sandbox="allow-scripts" title="{e(t)}" srcdoc="{e(page)}"></iframe><figcaption>{e(t)}</figcaption></figure>' for t, page in found)
+
+
 def blocks(body, folder, board=None):
     """Paragraphs, lists, tables, pictures and diagrams of a section. With the file of the board, its diagram is arranged like it."""
     out, body, at = [], re.sub(r"<!--.*?-->", "", body, flags=re.S), 0
@@ -808,7 +831,7 @@ def heat_section(text, folder, now):
     for name in report.ESTIMATES:
         state, result, evidence = known.get(name, ("not started", "", ""))
         found, pictures = tables(evidence, folder), drawn(evidence, folder)
-        out.append(f"<h3>{e(name)}</h3><p>{pill(state)} {inline(result) or 'Not run yet.'}</p>" + (f"<p>{inline(evidence)}</p>" if evidence else ""))
+        out.append(f"<h3>{e(name)}</h3><p>{pill(state)} {inline(result) or 'Not run yet.'}</p>" + (f"<p>{inline(evidence)}</p>" if evidence else "") + shown(views(evidence, folder)))
         for l, data in found:
             wrong = margins.faults(data)
             said = [f for f in facts(folder / unquote(l), now) if "made for" in f[1]]
@@ -996,7 +1019,7 @@ section p{margin:6px 0;max-width:90ch}section ul{margin:6px 0;padding-left:20px;
 .pill,.flag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;color:var(--c);background:var(--b)}.pill i,.flag i{font-style:normal;font-weight:700;margin-right:5px}
 .flag.good{--c:var(--good);--b:var(--goodbg)}.flag.tight{--c:var(--tight);--b:var(--tightbg)}.flag.bad{--c:var(--bad);--b:var(--badbg)}.flag.none{--c:var(--dim);--b:var(--off)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:12px 16px;margin:12px 0 18px}.tiles dt{font-size:13px;color:var(--dim)}.tiles dd{margin:0;font-size:18px;font-weight:600}
-.gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.gallery.schematic{grid-template-columns:1fr}figure{margin:0;min-width:0}figcaption{font-size:13px;color:var(--dim);margin-top:4px}
+.gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.gallery.schematic{grid-template-columns:1fr}figure{margin:0;min-width:0}.view{margin:14px 0}.view iframe{display:block;width:100%;height:740px;border:1px solid var(--line);border-radius:6px}@media(max-width:920px){.view iframe{height:1200px}}@media print{.view{display:none}}figcaption{font-size:13px;color:var(--dim);margin-top:4px}
 .cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}article{border:1px solid var(--line);border-radius:6px;padding:12px 16px}article h3{margin:0}article dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:10px 0 0;font-size:13px}article dt{color:var(--dim)}article dd{margin:0}
 .parts{font-size:13px}.parts td{overflow-wrap:anywhere;min-width:70px}.sim td{min-width:92px}.sim td:first-child{min-width:230px}.track{display:block;width:240px}.lane{fill:var(--off)}.track .out{fill:var(--bad);opacity:.35}.track line{stroke:var(--bad);stroke-width:2}.track circle{fill:var(--mark);stroke:var(--card);stroke-width:1.5}
 .ran{font-size:14px}h4{font-size:15px;margin:20px 0 4px}details{margin:4px 0}summary{cursor:pointer;color:var(--link);width:max-content;max-width:100%}.cover td:first-child{min-width:150px;width:34%}.models td:nth-child(2){white-space:nowrap}.models td ul{margin:4px 0}

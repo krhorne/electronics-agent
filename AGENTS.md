@@ -214,7 +214,8 @@ schematic, the board, the simulation results, the margins and the risks.
   other simulations (loop, EMI, heat): link the picture at "Simulation".
 - **Heat and radio noise:** a table with the columns Estimate, State, Result, Evidence and the
   rows "Heat" and "Radio noise". `done` links the README, the values written with
-  `tools/margins.py` and the picture (`tools.thermal.picture`); `skipped` says why it is not
+  `tools/margins.py`, the picture (`tools.thermal.picture`) and the 3D view
+  (`tools.thermal.view`), which is shown in the page itself; `skipped` says why it is not
   needed. The user must never have to guess whether it was run. The order files wait for it.
   **Ask at STOP 1 whether the board goes into a case, and which.** A heat result holds only for
   the surroundings it was calculated for: open air (`case="open air"`) or one case. If it is

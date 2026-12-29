@@ -1,9 +1,11 @@
 """tools.report: the page people follow a design on. Each planted fault must be found."""
 import contextlib
+import html
 import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -393,6 +395,26 @@ class PageTests(unittest.TestCase):
                 self.assertIn(want, part())
             (folder / "REPORT.md").write_text(text.split("## " + report.HEAT)[0] + "## Numbers" + text.split("## Numbers")[1], encoding="utf-8")
             self.assertIn("says nothing about it yet", part())                                       # not "not run": nobody knows
+
+    def test_a_3d_view_is_shown_in_the_page(self):
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / "secret.js").write_text("OUTSIDE")
+            folder = Path(temp) / "project"
+            (folder / "view").mkdir(parents=True)
+            text = self.make(folder)
+            (folder / "view/data.js").write_text('const D="</script><b>";', encoding="utf-8")
+            (folder / "view/index.html").write_text('<link rel="stylesheet" href="https://fonts.example/x.css"><h1>Air "here"</h1><script src="data.js"></script><script src="https://example.com/a.js"></script>'
+                                                    '<script src="../../secret.js"></script><script>go()</script>', encoding="utf-8")
+            (Path(temp) / "other.html").write_text("OUTSIDE")
+            for link, there in (("view/index.html", 1), ("../other.html", 0), ("https://example.com/index.html", 0), ("view/none.html", 0)):
+                (folder / "REPORT.md").write_text(text.replace("| Heat | not started |  |  |", f"| Heat | done | warm | [Air in 3D]({link}) |"), encoding="utf-8")
+                page = report_html.build(folder, False)[0]
+                self.assertEqual(page.count("<iframe"), there, link)
+                self.assertEqual(page.count("<script"), 1)                                           # the view's scripts are text of its frame, not of this page
+                self.assertNotIn("OUTSIDE", page)
+                if there:
+                    frame = html.unescape(re.search(r'<iframe sandbox="allow-scripts" title="Air in 3D" srcdoc="([^"]*)">', page)[1])
+                    self.assertEqual(frame, '<h1>Air "here"</h1><script>const D="<\\/script><b>";</script><script>go()</script>')
 
     def test_text_cannot_become_code(self):
         with tempfile.TemporaryDirectory() as temp:

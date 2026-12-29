@@ -139,7 +139,7 @@ Then open the folder in your AI agent and ask for something small, for example w
 | Return paths, weak vias, fast pairs | `tools.pcb.route_review` |
 | Length and vias from each supply pin to its capacitor | `tools.pcb.decoupling` |
 | Current, heating and voltage loss in the copper | `tools.pcb.currents` |
-| Temperatures of a board in its case, with a picture | `tools.thermal` |
+| Temperatures of a board in its case, with a picture and a 3D view of the moving air | `tools.thermal` |
 | Estimate of radio noise, about ±10 dB at best | `tools.emi` |
 | Order files for JLCPCB and PCBWay, and their check | `tools.pcb.jlcpcb`, `tools.pcb.pcbway` |
 

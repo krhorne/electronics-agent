@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Heat and air</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Written by tools.thermal.view, together with data.js. -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#5f5f5f,#a3a3a3);--line:light-dark(#dededa,#333);--panel:light-dark(#f6f6f4,#111);--track:light-dark(#dededa,#3a3a3a);--on:light-dark(#1757ac,#84b9f3);--onink:light-dark(#fff,#111);--bad:light-dark(#c22b2c,#ff8a8b)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;min-height:100%}
+h1{font-size:17px;line-height:1.2;margin:0}
+header{padding:12px 16px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+header p{margin:2px 0 0;color:var(--soft);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--on);border-radius:6px;overflow:hidden;width:fit-content;max-width:100%}
+.seg button{flex:1 1 auto;border:0;border-radius:0;background:none}
+button{font:600 14px/1.2 inherit;font-family:inherit;color:var(--ink);min-height:36px;min-width:36px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}.seg button:focus-visible{outline-offset:-4px;outline-color:var(--ink)}
+.stage{display:flex;flex-direction:column}.view{position:relative;flex:1 1 auto;min-height:340px}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+#lab{touch-action:pan-y;cursor:grab}#lab:active{cursor:grabbing}
+.tools{position:absolute;right:12px;top:0;display:flex;gap:6px}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 9px;border-radius:6px;font-size:13px;max-width:230px;visibility:hidden}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:6px 16px 12px}
+.bar{flex:1 1 220px;max-width:380px;font-size:13px;color:var(--soft)}.bar i{display:block;height:10px;border-radius:3px}.bar div{display:flex;justify-content:space-between}
+.air{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.air label{white-space:nowrap;display:flex;align-items:center;gap:8px}.air input{width:150px;accent-color:var(--on)}
+.panel{background:var(--panel);padding:16px;display:grid;gap:16px;align-content:start}
+#set{display:grid;width:100%}#set button{text-align:left}
+.n{font-size:40px;font-weight:700;line-height:1.05;white-space:nowrap}.n small{font-size:18px}
+.panel p{margin:4px 0 0;font-size:14px}
+#parts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#parts li{display:grid;grid-template-columns:1fr 66px;gap:1px 12px;line-height:1.3}
+#parts b,#parts em{text-align:right;white-space:nowrap}#parts b{font-weight:600;font-variant-numeric:tabular-nums}#parts em{font-style:normal;font-size:13px;color:var(--soft);grid-column:2;grid-row:2}
+#parts i{height:7px;border-radius:2px;background:var(--track);align-self:center;overflow:hidden}#parts i u{display:block;height:100%;background:var(--ink)}
+#parts .over b,#parts .over em{color:var(--bad)}#parts .over i u{background:var(--bad)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto 1fr}.panel{grid-column:2;grid-row:1/3}header{grid-column:1}}
+[hidden]{display:none!important}
+</style></head><body>
+<main>
+<header><div><h1 id="title"></h1><p>A calculation, not a measurement. Colors: the average of each box of the model. Drag to turn.</p></div></header>
+<section class="stage"><div class="view"><canvas id="gl"></canvas><canvas id="lab" tabindex="0" role="img" aria-label="3D view of the temperatures and the moving air. Arrow keys turn it, plus and minus zoom."></canvas>
+<div class="tools"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div><div id="tip"></div></div>
+<div class="key"><div class="bar"><i id="ramp"></i><div id="ticks"></div></div>
+<div class="air"><div class="seg" id="air" role="group" aria-label="Air"><button>Air as lines</button><button>Air in a cut</button><button>No air</button></div><label id="cutbox" hidden>Cut at<input type="range" id="cut" step="any"></label></div></div></section>
+<section class="panel"><div class="seg" id="set" role="group" aria-label="Situation"></div>
+<div aria-live="polite"><div class="n" id="num"></div><p id="say"></p></div>
+<ul id="parts"></ul><p id="air-say"></p></section></main>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),D=DATA,BOX=D.box,MID=BOX.map(([a,b])=>(a+b)/2),R=Math.hypot(BOX[0][1]-BOX[0][0],BOX[1][1]-BOX[1][0])/2;
+const S={set:0,air:0,cut:MID[1],az:-52,el:28,zoom:1},scene=()=>D.scenes[S.set],el=(tag,text)=>{const q=document.createElement(tag);if(text!==undefined)q.textContent=text;return q};
+const rest=p=>p.limit===null?Infinity:p.limit-p.value,worst=c=>[...c.parts].sort((a,b)=>rest(a)-rest(b)||b.value-a.value);         // the part with the least room first
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const THEME={light:{ramp:['#efe5de','#f2b28c','#dd5a24','#7c1d08'],ink:'#0b0b0b',soft:'#575b58',bg:'#ffffff',edge:[.04,.04,.04,.55],dim:.86},dark:{ramp:['#2b211d','#7e3216','#e9682f','#ffdcc6'],ink:'#f1f4f2',soft:'#a5ada8',bg:'#0c0d0c',edge:[.95,.96,.95,.5],dim:.82}};
+for(const t in THEME)THEME[t].ramp=THEME[t].ramp.map(hex);
+let T=THEME.light;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const rampAt=t=>{t=Math.max(0,Math.min(.9999,t))*3;const i=t|0,u=t-i;return'rgb('+T.ramp[i].map((v,k)=>Math.round(255*(v+(T.ramp[i+1][k]-v)*u)))+')'};
+
+// ---- data: bytes as differences, deflated ----
+const open=async(s,n)=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)),a=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());for(let i=0;i<a.length;i++)if(i%n)a[i]+=a[i-1];return a};
+
+// ---- the drawing ----
+const cv=$('lab'),cx=cv.getContext('2d'),glc=$('gl'),gl=glc.getContext('webgl2',{antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:true});
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\nprecision highp float;'+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n.replace('[0]','')]=gl.getUniformLocation(p,n)}return{p,u,a:n=>gl.getAttribLocation(p,n)}};
+const RAMP='uniform vec3 ramp[4];uniform vec2 range;vec3 heat(float t){t=clamp((t-range.x)/(range.y-range.x),0.,.9999)*3.;int i=int(t);return mix(ramp[i],ramp[i+1],t-float(i));}';
+const CUT='uniform vec2 cut;in vec3 at;void side(){if(cut.x!=0.&&(at.y-cut.y)*cut.x<0.)discard;}';
+const face=gl&&prog('in vec3 p;in float t,l;uniform mat4 m;out float vt,vl;out vec3 at;void main(){gl_Position=m*vec4(p,1.);vt=t;vl=l;at=p;}',RAMP+CUT+'in float vt,vl;uniform float dim;out vec4 o;void main(){side();o=vec4(heat(vt)*mix(1.,dim,vl),1.);}');
+const wire=gl&&prog('in vec3 p;uniform mat4 m;out vec3 at;void main(){gl_Position=m*vec4(p,1.);gl_Position.z-=.0012*gl_Position.w;at=p;}',CUT+'uniform vec4 c;out vec4 o;void main(){side();o=c;}');
+const sheet=gl&&prog('in vec3 p;in float t,l;uniform mat4 m;out float vt,vl;void main(){gl_Position=m*vec4(p,1.);vt=t;vl=l;}',RAMP+'in float vt,vl;out vec4 o;void main(){o=vec4(heat(vt),vl);}');
+const ribbon=gl&&prog('in vec3 p,d;in float t,l,w;uniform mat4 m;uniform vec2 px;uniform float wide;out float vt,vl;out vec3 at;void main(){vec4 a=m*vec4(p,1.),b=m*vec4(p+d,1.);vec2 e=(b.xy/b.w-a.xy/a.w)*px;e=length(e)>1e-5?normalize(e):vec2(1.,0.);a.xy+=vec2(-e.y,e.x)*w*wide/px*a.w;gl_Position=a;vt=t;vl=l;at=p;}',RAMP+CUT+'in float vt,vl;uniform float now;uniform vec3 ink;out vec4 o;void main(){side();float f=now<0.?0.:pow(fract((vl-now)/1.5),5.);vec3 c=heat(vt);o=vec4(mix(c,ink,.12+.55*f),.62+.38*f);}');
+const buf=()=>gl.createBuffer(),fill=(b,a,k=gl.ARRAY_BUFFER)=>{gl.bindBuffer(k,b);gl.bufferData(k,a,gl.DYNAMIC_DRAW)};
+const feed=(q,n,b,size,stride=0,at=0)=>{const i=q.a(n);if(i<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride*4,at*4)};
+
+
+function shape(c){                      // faces, edges and air paths of one situation
+ const E=c.edges,[X,Y,Z]=E,N=E.map(e=>e.length-1),[nx,ny,nz]=N,id=c.id8,at=(i,j,k)=>(i*ny+j)*nz+k,mid=(a,i)=>(E[a][i]+E[a][i+1])/2;
+ const shell=new Set(c.shell),ground=new Set(c.ground),list=[],vert=new Map,cells=[];
+ const corner=(i,j,k,n)=>{             // a corner has the average of the boxes of the same part around it
+  const key=((i*(ny+1)+j)*(nz+1)+k)*256+n;let v=vert.get(key);
+  if(v===undefined){v=cells.length/8;for(let a=-1;a<1;a++)for(let b=-1;b<1;b++)for(let d=-1;d<1;d++){const p=i+a,q=j+b,r=k+d;cells.push(p>=0&&q>=0&&r>=0&&p<nx&&q<ny&&r<nz&&id[at(p,q,r)]===n?at(p,q,r):-1)}vert.set(key,v)}
+  return v};
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)for(let k=0;k<nz;k++){
+  const n=id[at(i,j,k)];if(!n)continue;
+  for(let a=0;a<3;a++)for(let s=0;s<2;s++){
+   const q=[i,j,k];q[a]+=s?1:-1;if(q[a]<0||q[a]>=N[a])continue;
+   const o=id[at(...q)];if(o&&!(shell.has(o)&&!shell.has(n)))continue;
+   if(ground.has(n)&&!(a===2&&s))continue;
+   if(shell.has(n)&&q.some((v,b)=>mid(b,v)<c.hull[b][0]||mid(b,v)>c.hull[b][1]))continue;          // the case: only its inside, so that one can look in
+   const b=(a+1)%3,d=(a+2)%3,p=[i,j,k];p[a]+=s;const g=[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>{const w=[...p];w[b]+=u;w[d]+=v;return w});if(!s)g.reverse();
+   list.push({v:g.map(w=>corner(...w,n)),p:g.map(w=>[X[w[0]],Y[w[1]],Z[w[2]]]),a,s,n})}}
+ c.cells=Int32Array.from(cells);c.temp=new Float32Array(cells.length/8);
+ const pos=new Float32Array(list.length*12),lit=new Float32Array(list.length*4),ix=new Uint32Array(list.length*6);
+ list.forEach((f,i)=>{pos.set(f.p.flat(),i*12);lit.fill([.95,.6,0][f.a],i*4,i*4+4);ix.set([0,1,2,0,2,3].map(v=>v+i*4),i*6)});
+ c.faces={list,pos:buf(),lit:buf(),ix:buf(),t:buf(),n:list.length*6,temp:new Float32Array(list.length*4)};fill(c.faces.pos,pos);fill(c.faces.lit,lit);fill(c.faces.ix,ix,gl.ELEMENT_ARRAY_BUFFER);
+ const ed=[],hull=[];
+ for(let a=0;a<3;a++){const b=(a+1)%3,d=(a+2)%3,n=[0,0,0];
+  for(n[a]=0;n[a]<N[a];n[a]++)for(n[b]=1;n[b]<N[b];n[b]++)for(n[d]=1;n[d]<N[d];n[d]++){
+   const g=[];for(const[u,v]of[[0,0],[1,0],[1,1],[0,1]]){const w=[...n];w[b]-=u;w[d]-=v;g.push(id[at(...w)])}
+   if(g[0]===g[1]&&g[1]===g[2]&&g[2]===g[3])continue;
+   for(const q of new Set(g)){
+    if(!q||ground.has(q))continue;
+    const h=g.map(v=>v===q),s=h.filter(Boolean).length;if(s===2&&h[0]!==h[2])continue;              // a flat side, no edge
+    const p=E.map((e,k)=>e[n[k]]),r=[...p];r[a]=E[a][n[a]+1];
+    (shell.has(q)?hull:ed).push(...p,...r);if(!shell.has(q))break}}}
+ c.wire={b:buf(),n:ed.length/3};fill(c.wire.b,new Float32Array(ed));c.hullwire={b:buf(),n:hull.length/3};fill(c.hullwire.b,new Float32Array(hull));
+ const rb=[],ri=[];
+ for(const f of c.paths){const m=f.length/5,q=Array.from({length:m},(_,i)=>f.slice(i*5,i*5+5)),o=Math.random()*1.5;
+  q.forEach((p,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(m-1,i+1)],d=[0,1,2].map(k=>(b[k]-a[k])/10),l=Math.hypot(...d)||1,e=rb.length/9;
+   for(const s of[-1,1])rb.push(p[0]/10,p[1]/10,p[2]/10,...d.map(v=>v/l),D.lo+p[3]*D.step,p[4]/100+o,s);if(i)ri.push(e-2,e-1,e,e,e-1,e+1)})}
+ c.air={b:buf(),i:buf(),n:ri.length};fill(c.air.b,new Float32Array(rb));fill(c.air.i,new Uint32Array(ri),gl.ELEMENT_ARRAY_BUFFER);
+ c.sheet={p:buf(),i:buf(),w:buf()};
+}
+let mixT=null;
+function paint(c){                       // colors of the faces
+ const t=mixT=Float32Array.from(c.T8,v=>D.lo+v*D.step),q=c.cells,v=c.temp;
+ for(let i=0;i<v.length;i++){let s=0,n=0;for(let k=i*8;k<i*8+8;k++)if(q[k]>=0){s+=t[q[k]];n++}v[i]=s/n}
+ c.faces.list.forEach((f,i)=>{for(let k=0;k<4;k++)c.faces.temp[i*4+k]=v[f.v[k]]});fill(c.faces.t,c.faces.temp);section(c)}
+const find=(e,v)=>{let i=0;while(i<e.length-2&&e[i+1]<=v)i++;return i};
+function section(c){                     // the cut: temperature in the plane y = S.cut
+ const[X,Y,Z]=c.edges,nx=X.length-1,ny=Y.length-1,nz=Z.length-1,j=find(Y,S.cut),m=(Y[j]+Y[j+1])/2,o=S.cut<m?Math.max(0,j-1):Math.min(ny-1,j+1),mo=(Y[o]+Y[o+1])/2,w=o===j?0:Math.abs(S.cut-m)/Math.abs(mo-m),t=mixT,at=(i,q,k)=>(i*ny+q)*nz+k;
+ const p=[],ix=[],ln=[];for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){const a=at(i,j,k),b=at(i,o,k),v=t[a]*(1-w)+t[b]*w,s=c.id8[a];p.push((X[i]+X[i+1])/2,S.cut,(Z[k]+Z[k+1])/2,v,s?1:Math.max(0,Math.min(.92,(v-c.room-.25)/4)));
+  if(i&&k){const q=i*nz+k;ix.push(q-nz-1,q-1,q,q-nz-1,q,q-nz)}
+  if(i&&c.id8[at(i-1,j,k)]!==s)ln.push(X[i],S.cut,Z[k],X[i],S.cut,Z[k+1]);if(k&&c.id8[at(i,j,k-1)]!==s)ln.push(X[i],S.cut,Z[k],X[i+1],S.cut,Z[k])}
+ fill(c.sheet.p,new Float32Array(p));fill(c.sheet.i,new Uint32Array(ix),gl.ELEMENT_ARRAY_BUFFER);fill(c.sheet.w,new Float32Array(ln));c.sheet.n=ix.length;c.sheet.l=ln.length/3}
+
+
+// ---- camera ----
+let W=0,H=0,P=null,cam=null;const rad=Math.PI/180,tall=BOX[2][1]-BOX[2][0];
+function camera(){
+ const a=S.az*rad,e=S.el*rad,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e),far=8*R+tall,mid=[MID[0],MID[1],MID[2]+.06*R],k=S.zoom*Math.min(W/(2.1*R),H/(1.12*R+.95*tall));
+ const r=[-sa,ca,0],u=[-se*ca,-se*sa,ce],f=[ce*ca,ce*sa,se],near=far-3.6*R-tall,back=far+4.6*R+tall,A=(back+near)/(back-near),B=-2*back*near/(back-near),dot=v=>v[0]*mid[0]+v[1]*mid[1]+v[2]*mid[2],sx=k*far*2/W,sy=k*far*2/H,wd=far+dot(f);
+ cam={k,far,mid,r,u,f,m:new Float32Array([r[0]*sx,u[0]*sy,-A*f[0],-f[0],r[1]*sx,u[1]*sy,-A*f[1],-f[1],r[2]*sx,u[2]*sy,-A*f[2],-f[2],-dot(r)*sx,-dot(u)*sy,A*wd+B,wd])};
+ P=p=>{const q=p.map((v,i)=>v-mid[i]),d=q[0]*f[0]+q[1]*f[1]+q[2]*f[2],s=k*far/(far-d);return[W/2+(q[0]*r[0]+q[1]*r[1])*s,H/2-(q[0]*u[0]+q[1]*u[1]+q[2]*u[2])*s,d]}}
+const ray=(x,y)=>{const a=(x-W/2)/cam.k/cam.far,b=(H/2-y)/cam.k/cam.far,o=cam.mid.map((m,i)=>m+cam.f[i]*cam.far),d=[0,1,2].map(i=>cam.r[i]*a+cam.u[i]*b-cam.f[i]);return[o,d]};
+const side=()=>Math.sin(S.az*rad)<0?1:-1;          // the half behind the cut stays
+
+const poly=(q,close)=>{cx.beginPath();q.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));if(close)cx.closePath()};
+const line=(q,col,w,close,dash=[])=>{poly(q,close);cx.strokeStyle=col;cx.lineWidth=w;cx.setLineDash(dash);cx.stroke();cx.setLineDash([])};
+function labels(list){
+ cx.font='600 14px system-ui,sans-serif';cx.textBaseline='middle';
+ for(const l of list){l.w=cx.measureText(l.text).width;l.x=l.a[0]+(l.dx??14);if(l.dx<0)l.x-=l.w;l.x=Math.max(4,Math.min(W-l.w-4,l.x));l.y=Math.max(12,Math.min(H-12,l.a[1]+(l.dy??-14)));if(l.y<60&&l.x+l.w>W-110)l.y=62}
+ list.sort((a,b)=>a.y-b.y);
+ for(let n=0;n<8;n++)list.forEach((l,i)=>list.slice(0,i).forEach(m=>{if(l.x<m.x+m.w+8&&m.x<l.x+l.w+8&&Math.abs(l.y-m.y)<21)l.y=m.y+21}));
+ for(const l of list){const side=l.a[0]<l.x||l.a[0]>l.x+l.w,ex=l.a[0]<l.x?l.x-3:l.a[0]>l.x+l.w?l.x+l.w+3:l.a[0],ey=side?l.y:l.y+(l.a[1]>l.y?9:-9);
+  for(const[c,w]of[[T.bg,4],[T.ink,1.3]])line([l.a,[ex,ey]],c,w,false);cx.beginPath();cx.arc(l.a[0],l.a[1],3,0,7);cx.fillStyle=T.ink;cx.fill();cx.strokeStyle=T.bg;cx.lineWidth=1.2;cx.stroke();
+  cx.lineWidth=4;cx.strokeStyle=T.bg;cx.lineJoin='round';cx.strokeText(l.text,l.x,l.y);cx.fillStyle=T.ink;cx.fillText(l.text,l.x,l.y)}}
+const deg=v=>Math.round(v)+' °C';
+
+function overlay(){
+ const r=Math.min(2,devicePixelRatio||1);cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,W,H);
+ const seen=y=>!(S.air===1&&side()*(y-S.cut)<0),some=worst(scene()).filter(p=>p.at&&seen(p.at[1])).slice(0,W<560?2:6);
+ labels(some.map(p=>{const a=P(p.at);return{a,text:`${p.name}, ${deg(p.value)}`,dx:a[0]<W/2?-46:46,dy:a[1]>H*.66?42:-54}}))}
+const setup=(q,c)=>{gl.useProgram(q.p);gl.uniformMatrix4fv(q.u.m,false,cam.m);if(q.u.ramp){gl.uniform3fv(q.u.ramp,T.ramp.flat());gl.uniform2fv(q.u.range,D.range)}if(q.u.cut)gl.uniform2f(q.u.cut,S.air===1?side():0,S.cut);if(q.u.dim)gl.uniform1f(q.u.dim,T.dim)};
+function picture(time){
+ const c=scene(),o=c.faces;gl.viewport(0,0,glc.width,glc.height);gl.clearColor(...hex(T.bg),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);for(let i=0;i<5;i++)gl.disableVertexAttribArray(i);
+ setup(face,c);gl.enable(gl.CULL_FACE);feed(face,'p',o.pos,3);feed(face,'t',o.t,1);feed(face,'l',o.lit,1);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.ix);gl.drawElements(gl.TRIANGLES,o.n,gl.UNSIGNED_INT,0);gl.disable(gl.CULL_FACE);
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+ setup(wire,c);for(const[w,k]of[[c.wire,1],[c.hullwire,.3]])if(w.n){gl.uniform4fv(wire.u.c,[...T.edge.slice(0,3),T.edge[3]*k]);feed(wire,'p',w.b,3);gl.drawArrays(gl.LINES,0,w.n)}
+ if(S.air===1){setup(sheet,c);feed(sheet,'p',c.sheet.p,3,5);feed(sheet,'t',c.sheet.p,1,5,3);feed(sheet,'l',c.sheet.p,1,5,4);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,c.sheet.i);gl.drawElements(gl.TRIANGLES,c.sheet.n,gl.UNSIGNED_INT,0);
+  setup(wire,c);gl.uniform2f(wire.u.cut,0,0);gl.uniform4fv(wire.u.c,[...T.edge.slice(0,3),.8]);feed(wire,'p',c.sheet.w,3);gl.drawArrays(gl.LINES,0,c.sheet.l)}
+ if(S.air===0&&c.air.n){const b=c.air.b,r=glc.width/W;setup(ribbon,c);gl.uniform2f(ribbon.u.px,glc.width/2,glc.height/2);gl.uniform1f(ribbon.u.wide,.8*r);gl.uniform1f(ribbon.u.now,still.matches?-1:time);gl.uniform3fv(ribbon.u.ink,hex(T.ink));
+  feed(ribbon,'p',b,3,9);feed(ribbon,'d',b,3,9,3);feed(ribbon,'t',b,1,9,6);feed(ribbon,'l',b,1,9,7);feed(ribbon,'w',b,1,9,8);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,c.air.i);gl.drawElements(gl.TRIANGLES,c.air.n,gl.UNSIGNED_INT,0)}
+ gl.depthMask(true)}
+let queued=0,moved=true,onscreen=true,ready=false;
+function frame(ms){queued=0;const b=cv.getBoundingClientRect();if(!b.width||!ready)return;W=b.width;H=b.height;
+ const r=Math.min(2,devicePixelRatio||1);for(const q of[cv,glc])if(q.width!==Math.round(W*r)||q.height!==Math.round(H*r)){q.width=Math.round(W*r);q.height=Math.round(H*r);moved=true}
+ if(moved){camera();overlay();moved=false}picture((ms/1000)%1500);
+ if(S.air===0&&scene().air.n&&!still.matches&&onscreen)queued=requestAnimationFrame(frame)}           // the lines move at the calculated speed
+const later=()=>{moved=true;if(!queued)queued=requestAnimationFrame(frame)};
+new IntersectionObserver(l=>{onscreen=l[l.length-1].isIntersecting;if(onscreen&&!queued)queued=requestAnimationFrame(frame)}).observe(cv);
+
+// ---- the panel ----
+function words(){
+ const c=scene(),p=worst(c)[0];$('num').replaceChildren(String(Math.round(p.value)),el('small',' °C'));
+ $('say').textContent=`${p.name}, once everything is warm. ${p.limit===null?'No limit is given':'The limit is '+p.limit+' °C'}. ${c.note}`;
+ $('parts').replaceChildren(...c.parts.map(p=>{
+  const over=p.limit!==null&&p.value>p.limit,li=el('li');if(over)li.className='over';li.append(el('span',p.name),el('b',over?p.value.toFixed(1)+' °C':deg(p.value)));
+  if(p.limit!==null){const bar=el('i'),u=el('u');u.style.width=100*Math.max(0,Math.min(1,(p.value-c.room)/Math.max(1,p.limit-c.room)))+'%';bar.append(u);li.append(bar,el('em',(over?'over ':'limit ')+p.limit))}
+  return li}));
+ $('air-say').textContent=c.paths.length?`The fastest air moves at ${(c.fastest*100).toFixed(c.fastest<.095?1:0)} cm/s.`:'The air hardly moves here.';
+ [...$('set').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===S.set));[...$('air').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===S.air));$('cutbox').hidden=S.air!==1;
+ const[a,b]=D.range;$('ramp').style.background=`linear-gradient(90deg,${Array.from({length:19},(_,i)=>rampAt(i/18))})`;$('ticks').replaceChildren(...[0,1/3,2/3,1].map(u=>el('span',Math.round(a+(b-a)*u)+(u===1?' °C':''))))}
+const all=()=>{T=THEME[dark()?'dark':'light'];if(ready)paint(scene());words();later()};
+
+// ---- hover ----
+const tip=$('tip');let drag=null;
+function under(x,y){
+ const c=scene(),[o,d]=ray(x,y);let best=null,bd=1e9;const cut=S.air===1,sd=side(),q=c.faces;
+ q.list.forEach((f,i)=>{const n=d[f.a];if(f.s?n>=0:n<=0)return;const u=(f.p[0][f.a]-o[f.a])/n;if(u>bd||u<0)return;const b=(f.a+1)%3,e=(f.a+2)%3,B=o[b]+d[b]*u,G=o[e]+d[e]*u;if(cut&&(o[1]+d[1]*u-S.cut)*sd<0)return;
+  if(B<Math.min(f.p[0][b],f.p[2][b])||B>Math.max(f.p[0][b],f.p[2][b])||G<Math.min(f.p[0][e],f.p[2][e])||G>Math.max(f.p[0][e],f.p[2][e]))return;bd=u;best=[f.n,(q.temp[i*4]+q.temp[i*4+1]+q.temp[i*4+2]+q.temp[i*4+3])/4]});
+ if(cut){const u=(S.cut-o[1])/d[1],p=[o[0]+d[0]*u,0,o[2]+d[2]*u],[X,Y,Z]=c.edges;if(u>0&&u<bd&&p[0]>X[0]&&p[0]<X[X.length-1]&&p[2]>Z[0]&&p[2]<Z[Z.length-1]){const k=(find(X,p[0])*(Y.length-1)+find(Y,S.cut))*(Z.length-1)+find(Z,p[2]);best=[c.id8[k],mixT[k]]}}
+ return best?`${D.names[best[0]]||'Air'}, ${deg(best[1])}`:''}
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);tip.style.visibility='hidden'});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>{drag=null});
+const turn=(a,e)=>{S.az+=a;S.el=Math.max(8,Math.min(89,S.el+e));later()},zoom=k=>{S.zoom=Math.max(.6,Math.min(6,S.zoom*k));later()};
+cv.addEventListener('pointermove',e=>{if(drag){turn(-(e.clientX-drag[0])*.4,(e.clientY-drag[1])*.3);drag=[e.clientX,e.clientY];return}if(!cam||!mixT)return;
+ const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,t=under(x,y);if(!t){tip.style.visibility='hidden';return}tip.textContent=t;tip.style.visibility='visible';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x+14))+'px';tip.style.top=(y>60?y-tip.offsetHeight-10:y+18)+'px'});
+cv.addEventListener('pointerleave',()=>{tip.style.visibility='hidden'});
+cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(k)turn(...k);else if(e.key==='+'||e.key==='=')zoom(1.2);else if(e.key==='-')zoom(1/1.2);else return;e.preventDefault()});
+$('in').addEventListener('click',()=>zoom(1.3));$('out').addEventListener('click',()=>zoom(1/1.3));
+
+// ---- controls ----
+document.title=$('title').textContent=D.title;
+$('set').replaceChildren(...D.scenes.map(c=>el('button',c.label)));$('set').hidden=D.scenes.length<2;
+const pick=(id,k)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){S[k]=[...$(id).children].indexOf(b);all()}});pick('set','set');pick('air','air');
+const first=worst(D.scenes[0]).find(p=>p.at);if(first)S.cut=first.at[1];                             // the cut begins at the part with the least room
+$('cut').min=BOX[1][0]-.1*R;$('cut').max=BOX[1][1]+.1*R;$('cut').value=S.cut;$('cut').addEventListener('input',e=>{S.cut=+e.target.value;section(scene());later()});
+new ResizeObserver(later).observe(cv);
+new MutationObserver(all).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',all);still.addEventListener('change',later);
+const h=location.hash;if(/cut/.test(h))S.air=1;if(/none/.test(h))S.air=2;const m=h.match(/set(\d+)/);if(m&&D.scenes[+m[1]])S.set=+m[1];          // index.html#set1-cut opens there
+words();
+if(!gl)$('say').textContent+=' Your browser cannot draw the 3D view (WebGL 2); the numbers here are complete.';
+else(async()=>{for(const c of D.scenes){const nz=c.edges[2].length-1;[c.id8,c.T8]=await Promise.all([open(c.ids,nz),open(c.T,nz)]);shape(c)}ready=true;all();document.body.dataset.ready=1})();
+}
+</script></body></html>
