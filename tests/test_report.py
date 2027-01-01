@@ -433,6 +433,19 @@ class PageTests(unittest.TestCase):
                     frame = html.unescape(re.search(r'<iframe sandbox="allow-scripts" title="Air in 3D" srcdoc="([^"]*)">', page)[1])
                     self.assertEqual(frame, '<h1>Air "here"</h1><script>const D="<\\/script><b>";</script><script>go()</script>')
 
+    def test_animations_have_a_section(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "project"
+            (folder / "view").mkdir(parents=True)
+            text = self.make(folder)
+            (folder / "view/data.js").write_text("const D=1;", encoding="utf-8")
+            (folder / "view/index.html").write_text('<h1>It moves</h1><script src="data.js"></script>', encoding="utf-8")
+            (folder / "REPORT.md").write_text(text.replace("## Risks", "## Animations\n\n- [Shaken](view/index.html): slowed down\n- [Gone](view/none.html)\n\n## Risks"), encoding="utf-8")
+            page = report_html.build(folder, False)[0]
+            self.assertEqual(page.count("<iframe"), 1)
+            self.assertNotIn("srcdoc=\"", page)                                                      # filled by the script when it comes on the screen
+            self.assertEqual(html.unescape(re.search(r'title="Shaken" data-page="([^"]*)">', page)[1]), "<h1>It moves</h1><script>const D=1;</script>")
+
     def test_text_cannot_become_code(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)

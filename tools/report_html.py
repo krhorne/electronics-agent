@@ -825,6 +825,11 @@ def case_warning(case):
     return f'<p class="warn">{flag("none", "This case only")} Calculated for: {e(case)}. Another case, other openings or another place needs a new heat study.</p>'
 
 
+def animations(text, folder):
+    """The section "Animations": every page it links runs in a frame of its own. A frame is only filled while it is on the screen, so that several of them do not all calculate at once."""
+    return "".join(f'<figure class="view play"><iframe sandbox="allow-scripts" title="{e(t)}" data-page="{e(page)}"></iframe><figcaption>{e(t)}</figcaption></figure>' for t, page in views(text, folder))
+
+
 def heat_section(text, folder, now):
     """Heat and radio noise: always there, so that nobody has to guess whether it was looked at."""
     if report.HEAT not in report.sections(text):
@@ -926,7 +931,7 @@ def build(folder, kicad=True, bad=None, when=None):
     add("How it works", blocks(parts["How it works"], folder, now.get(BOARD)) if report.UNWRITTEN not in parts["How it works"] else "<p>Not written yet.</p>")
     for name in parts:
         if name not in (*report.TABLES, *report.LISTS, report.HEAT, "Program"):
-            add(name, blocks(parts[name], folder), "more-" + re.sub(r"\W+", "-", name.lower()))
+            add(name, blocks(parts[name], folder) + (animations(parts[name], folder) if name == "Animations" else ""), "more-" + re.sub(r"\W+", "-", name.lower()))
     later = {n: "<p>Not made yet.</p>" if s in ("not started", "in work", "skipped") else "<p><b>Not shown:</b> REPORT.md does not link its KiCad file as evidence.</p>" for n, s in states}
     add("Design choices", decisions_section(data["Decisions"]))
     add("Schematic", gallery(got["pictures"]["schematic"], "schematic") if got["pictures"]["schematic"] else later["Schematic"] if SCHEMATIC not in now else "")
@@ -1027,7 +1032,7 @@ section p{margin:6px 0;max-width:90ch}section ul{margin:6px 0;padding-left:20px;
 .ran{font-size:14px}h4{font-size:15px;margin:20px 0 4px}details{margin:4px 0}summary{cursor:pointer;color:var(--link);width:max-content;max-width:100%}.cover td:first-child{min-width:150px;width:34%}.models td:nth-child(2){white-space:nowrap}.models td ul{margin:4px 0}
 .warn{border-left:4px solid var(--tight);padding-left:10px}.heat td{min-width:84px}.heat td:first-child{min-width:190px}#heat-and-radio-noise .zoom img{max-height:620px}#heat-and-radio-noise .gallery,.sim+.gallery,.wide+.gallery{margin-top:20px}.chart{max-width:620px}.chart svg{display:block;width:100%}.chart text{font-size:12px;fill:var(--dim)}.chart path{fill:none;stroke-linejoin:round}.chart .grid{stroke:var(--line)}.chart .other{stroke:var(--other);stroke-width:1.5}.chart .first{stroke:var(--mark);stroke-width:2}.chart .cross{visibility:hidden;stroke:var(--dim)}.chart circle.cross{fill:var(--mark);stroke:var(--card);stroke-width:2}.chart.on .cross{visibility:visible}
 .chart figcaption{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 6px;min-height:3.2em;align-content:start}.chart figcaption b{color:var(--ink);width:100%;font-size:14px}.chart output{margin-left:auto;color:var(--ink)}.key{display:inline-block;width:16px;height:0;border-top:2px solid var(--mark);vertical-align:middle;margin-right:5px}.key.other{border-color:var(--other);margin-left:10px}
-.zoom{display:block;width:100%;padding:10px;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}.zoom img{display:block;width:100%;max-height:340px;object-fit:contain}.schematic .zoom img{max-height:620px}.zoom.layer{background:#001023}dialog.layer div{background:#001023}
+.zoom{display:block;width:100%;padding:10px;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}.zoom img{display:block;width:100%;max-height:340px;object-fit:contain}.schematic .zoom img{max-height:620px}[id^="more-"] .gallery.own{max-width:none}[id^="more-"] .zoom img{max-height:900px}.zoom.layer{background:#001023}dialog.layer div{background:#001023}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 dialog{width:96vw;height:94vh;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000a}
 dialog form{display:flex;gap:8px;padding:8px 12px;align-items:center}dialog form span{flex:1}dialog button{font:inherit;padding:4px 14px}dialog div{flex:1;overflow:auto;background:#fff}dialog img{width:100%;height:100%;object-fit:contain;display:block}dialog img.big{width:300%;height:auto}
@@ -1046,6 +1051,8 @@ size.addEventListener('click',()=>set(!big.classList.contains('big')));big.addEv
 document.querySelectorAll('.chart').forEach(f=>{const s=f.querySelector('svg'),p=JSON.parse(s.dataset.spots),l=s.querySelector('line.cross'),c=s.querySelector('circle.cross'),o=f.querySelector('output');
 s.addEventListener('pointermove',ev=>{const r=s.getBoundingClientRect(),x=(ev.clientX-r.left)*616/r.width;const n=p.reduce((a,b)=>Math.abs(b[0]-x)<Math.abs(a[0]-x)?b:a);l.setAttribute('x1',n[0]);l.setAttribute('x2',n[0]);c.setAttribute('cx',n[0]);c.setAttribute('cy',n[1]);o.textContent=n[2];f.classList.add('on')});
 s.addEventListener('pointerleave',()=>{f.classList.remove('on');o.textContent=''})});
+const plays=document.querySelectorAll('.play iframe');
+if(plays.length){const see=new IntersectionObserver(all=>all.forEach(x=>{const f=x.target;if(x.isIntersecting&&!f.srcdoc)f.srcdoc=f.dataset.page;else if(!x.isIntersecting&&f.srcdoc)f.removeAttribute('srcdoc')}),{rootMargin:'200px'});plays.forEach(f=>see.observe(f))}
 const form=document.getElementById('answers');
 if(form){const asks=[...form.querySelectorAll('.ask')],said=document.getElementById('said'),box=document.getElementById('text'),out=box.querySelector('textarea'),rest=document.getElementById('rest');
 const chosen=a=>a.querySelector('input:checked'),own=a=>a.querySelector('textarea').value.trim(),given=a=>chosen(a)||own(a);

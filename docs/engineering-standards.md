@@ -100,6 +100,16 @@ manufacturer's own derating curve where it is stricter.
   for rise time and sink current.
 - Enable, reset and chip-select pins have a defined
   default state during power-up and reset.
+- **An input from outside:** write down what it reads with
+  a broken cable, a missing plug and a dead supply. Choose
+  the circuit so that this is the harmless reading, or one
+  that no healthy sensor gives.
+- **Channels that share copper disturb each other:** one
+  reference, midpoint or return line for several channels
+  carries the current of all. Ask the user how much
+  crosstalk is allowed (suggest -80 dB, 1 mV of 10 V; own
+  choice), calculate it from the resistance of the shared
+  piece, and give each channel its own tap.
 - Feedback amplifiers and regulators are stable with
   their actual load: phase margin ≥ 45° (60° preferred),
   shown by simulation or vendor stability data.
@@ -163,9 +173,11 @@ requirement, a limit from a data sheet.
    connector, through two vias.
 5. **A source on a switched-off board:** the chip then
    survives only the current, not the voltage. Calculate
-   it for each pin, with the chip's supplies at 0 V, and
-   check whether it lifts those supplies, and whether the
-   chip starts properly afterwards.
+   it for each pin, with both signs, and check whether it
+   lifts the dead supplies or pulls them below ground, and
+   whether the chip starts properly afterwards. A dead
+   supply is not a perfect 0 V (docs/simulation.md,
+   "Supplies that are off").
 6. **Supply input:** turned round, too high, plugged in
    live. A cable and ceramic capacitors can swing up to
    twice the supply; compare every part on that line, or
@@ -216,6 +228,9 @@ the main supply, or another device is switched on first.
    own supply is there, a buffer made for inputs above its
    supply, or a series resistor. Then go through the list
    again: a remedy brings its own delays.
+7. **What does each input read while the supplies come and
+   go?** A wrong value there looks like a real one. State
+   for how long the program or the FPGA must ignore it.
 
 ## Calculations
 
@@ -237,6 +252,8 @@ current, the voltage and the temperature that apply.
   of it. Then the change over the whole range counts.
 - Read the conditions beside the value. A limit given at
   25 °C, or at another current, does not hold for yours.
+  Choose a circuit that does not depend on it, or name it
+  as a risk.
 - If the data sheet gives no limit, write that down
   instead of a number.
 
@@ -265,7 +282,10 @@ with explicit acceptance bounds.
 - Key hand calculations name the matching measurement;
   hand analysis and simulation must agree within a
   stated tolerance. A disagreement is resolved, never
-  waived.
+  waived, and the tolerance not widened. Find the state
+  that the hand formula leaves out, such as a transistor
+  of low gain that is not fully on, and calculate that
+  one by hand too.
 - Every physical component is either modelled or
   listed as not simulated with a reason.
 - Simulation complements datasheet verification and
@@ -301,8 +321,11 @@ destroys the board it was written for.
    board.
 2. **Each test does two things:** a good board passes, with
    every tolerance and with what else is connected, and the
-   fault it looks for fails. Calculate both values.
-3. **Say where the probe goes, and its ground.** The ground
+   fault it looks for fails. Calculate both values, and
+   write down the one to expect and the one to stop at.
+3. **Say where the probe goes, and its ground.** Each step
+   can be done as written: the place can be reached with
+   everything mounted that is mounted by then. The ground
    of an oscilloscope and of a PC is usually joined to
    earth and to each other: with a reversed supply, or
    across an isolation gap, it is a short circuit. Do not
@@ -359,6 +382,10 @@ design and gets the same review.
 10. **Say what was never tried on the real processor.** Find
     the first things to measure there before a load is
     connected.
+11. **A device without a screen shows that it lives.** A
+    lamp that is simply on stays on when the program hangs:
+    let it change with each value really measured or saved.
+    Tell states apart by rhythm, not by colour alone.
 
 ## Design Generation
 
@@ -377,20 +404,34 @@ instead of changing the design requirements.
 
 ## Board Layout and Finished Boards
 
-ERC and DRC find none of the faults below. Check them on
+ERC and DRC pass with the faults below. Check them on
 every routed board, and again on the order files.
 
 - **Supplies:** follow the copper from each source to its
   capacitor and on to the chip's pin. Being on the same
   net is not enough: the capacitor belongs in the path,
   close to the pin.
+- **The maker's layout page:** before the board review,
+  compare every chip with the layout section of its own
+  data sheet, not that of a sister part. A table in the
+  board's README: what the maker asks, what the board has
+  (in mm), followed or not, and what a difference costs.
+  Neither DRC nor the rules below replace it.
 - **Vias:** open each via in turn and list what is cut off
   (`python -m tools.pcb.route_review`, which also lists gaps
   in the return paths). Two vias for
   supplies, for the feedback and set pins of regulators,
   for their ground pins and for the ground of protection
   parts. Where one via stays, write down what happens
-  when it is open.
+  when it is open: no protection, feedback or measuring
+  line may fail unnoticed. If the board has its own check
+  for this, plant a fault to prove that it sees it.
+- **Dead ends:** take out tracks that lead nowhere. KiCad
+  only warns about them; they are small antennas, or the
+  rest of a connection that is missing.
+- **Bending:** ceramic capacitors stand away from screws,
+  from plugs that are pushed hard and from edges that are
+  broken off. They crack, often into a short circuit.
 - **Direction:** follow diodes, polarised capacitors and
   pin 1 through the datasheet, the symbol, the footprint,
   the print on the board, the placement file and the
@@ -398,7 +439,9 @@ every routed board, and again on the order files.
 - **The factory's limits:** KiCad checks the board's own
   rules, which can be looser than the factory's. For
   PCBWay, holes stand at least 0.28 mm apart, edge to
-  edge (`python -m tools.pcb.pcbway holes`). Never loosen
+  edge (`python -m tools.pcb.pcbway holes`). If parts or
+  copper stand close to the edge, have the user ask the
+  factory about the distance before the order. Never loosen
   a board rule to make a check pass.
 - **Order files:** read the finished Gerber and drill
   files with another program and compare them with the
@@ -407,7 +450,11 @@ every routed board, and again on the order files.
   in KiCad's own Python, which also compares solder mask,
   paste and print).
   Compare the parts list and the placement file with the
-  board, including the places that stay empty.
+  board, including the places that stay empty. Parts that
+  are soldered by hand and holes for wires do not belong in
+  the placement file. A ring of solder paste is drawn as
+  several arcs: the middle of a closed ring falls out of
+  the stencil.
 - **Heat:** calculate each hot part at the highest air
   temperature with the copper it really has, and name the
   test that will measure it.
@@ -449,7 +496,9 @@ already released stay as they are.
    nearest, with their own ground via. The current passes
    the capacitor first, then the pin
    (`python -m tools.pcb.decoupling` measures the track
-   from each pin to its capacitor).
+   from each pin to its capacitor). Where a divider feeds
+   a measuring pin, its lower resistor and its capacitor
+   stand at that pin too.
 3. **No copper under or beside an antenna,** on any layer.
    The keep-out in the module maker's drawing counts, for
    parts and cables too. A metal case blocks an antenna.
@@ -504,7 +553,9 @@ Released boards keep their copper.
 1. **Draw the critical copper first,** by script or by
    hand: measuring path, power, converter loops, clocks,
    USB and Ethernet pairs. No router decides these. Both
-   routers get them locked.
+   routers get them locked. Before a long run look for pads
+   that are walled in, and for vias whose only place lies
+   under a part: no search finds a way there.
 2. **Write the board's rules down** in `rules.json`: the
    layers a net class may use, the distance between
    classes, the ground layers. KiCad's export to
@@ -526,6 +577,14 @@ Released boards keep their copper.
    draw more by hand, move parts, or write a job for
    negotiate.cpp made for the board, in the form that
    `tools/routing/auto_worker.py` writes. Never loosen a rule to get a pass.
+7. **If a few places stay open,** more search rarely helps:
+   - always the same places: free the locked tracks beside
+     them, and lift spare ground copper (second ways, extra
+     vias); put it back afterwards;
+   - at chips with fine pitch: a grid much coarser than the
+     allowed distance wastes the room between the pins;
+   - a few hundredths of a millimetre too close: shift the
+     via or the corner by hand.
 
 Our router needs four layers with the ground on layer 2,
 all surface parts on top and vias of 0.6 mm. It tries to

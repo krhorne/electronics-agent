@@ -109,7 +109,8 @@ board("heat.svg", t, x_lines, y_lines, {"U1": (40.8, 17.9, 108)}, "Full speed, c
 
 Link the README, `heat.json`, `heat.svg` and the 3D view there. Include every part with little room, the air in the case, and every set-up that breaks a limit; name each part that goes over under "Risks".
 `case` is the case you calculated, or "open air". **For open air warn the user, in the report and in the chat:** it holds for the board without a case only; a case keeps the heat in, and
-needs a new study before the board goes into one. If the case is only assumed, say that too.
+needs a new study before the board goes into one. If the case is only assumed, say that too. A study of a metal case does not hold for the same case in plastic: a case printed to check the fit is
+not one to run the electronics in, unless it was calculated as such.
 Compare the picture with the board's 3D view: the hot places must lie at the right parts.
 
 **The 3D view shows how the air flows through the case.** Make it when the numbers stand, and link its `index.html` in the row "Heat": the report shows it in the page.

@@ -50,6 +50,8 @@ projects/<project>/
   it. Move or rename a folder only with the user's approval, correct all links in the same
   commit, and run the checks again afterwards.
 - `archive/` is read-only. Start from the official revision, not from there.
+- A proposal that replaces another gets a new number too. Say "proposed", "approved" and
+  "ordered" apart, everywhere: a finished folder is not an approval, an approval not an order.
 
 ## One lead per project
 - One agent at a time leads a project. CURRENT.md names the lead, the branch and the
@@ -212,6 +214,8 @@ schematic, the board, the simulation results, the margins and the risks.
   short, for the user, with the same reason for the same kind of part.
 - **Pictures** (a photo, a drawing): `![title](file.png)` on a line of its own. Plots of
   other simulations (loop, EMI, heat): link the picture at "Simulation".
+- **Animations:** a section "## Animations" with links to pages in the project
+  (`[Shaken](view/index.html)`). Each runs in the report itself while it is on the screen.
 - **Heat and radio noise:** a table with the columns Estimate, State, Result, Evidence and the
   rows "Heat" and "Radio noise". `done` links the README, the values written with
   `tools/margins.py`, the picture (`tools.thermal.picture`) and the 3D view
@@ -219,9 +223,9 @@ schematic, the board, the simulation results, the margins and the risks.
   says why it is not needed. The user must never have to guess whether it was run. The order
   files wait for it.
   **Ask at STOP 1 whether the board goes into a case, and which.** A heat result holds only for
-  the surroundings it was calculated for: open air (`case="open air"`) or one case. If it is
-  open air, or skipped because there is no case, warn the user in the chat too: a board in a
-  case gets hotter, and needs a new heat study before it goes into one.
+  the surroundings it was calculated for: open air (`case="open air"`) or one case of one
+  material. If it is open air, or skipped because there is no case, warn the user in the chat
+  too: a board in a case gets hotter, and needs a new heat study before it goes into one.
 - **Decisions:** write each important one down when it is made, with the reason, what else was
   considered and who decided. Never write that the user decided something they did not.
 - **Numbers:** each requirement with its limit ("at most 5 mA", "4.9 to 5.1 V"), and the
@@ -282,6 +286,10 @@ schematic, the board, the simulation results, the margins and the risks.
 Prefer scripts and CLI tools over manual GUI operations.
 Create reusable Python tools for project generation, schematic and PCB verification,
 design-rule reporting, BOM extraction, fabrication exports and 3D model export.
+
+**Long calculations** run in the background, without a loop that waits for them. Measure the
+memory and time of one job first (`bash tools/guard.sh LIMIT_MB LIMIT_S command`, Mac and Linux),
+then run only as many side by side as the computer's free memory allows.
 
 ## Skills, MCP servers and other tools
 Use only what is already installed. Malicious skills and
@@ -359,13 +367,14 @@ fixed by this file:
   review says who did it. It is enough to go on working. It is enough to order only if the
   user chose it for this design; say again at STOP 3 that no other AI has seen the design.
 - Each engineer must treat the other's conclusions as claims to verify, not facts.
-- **Answer every review in writing,** in `answers.md` beside it. For each finding: what it says,
-  how you checked it yourself (data sheet and page, netlist, copper, own simulation), whether it
-  is right, partly right or wrong, and what you did. Check before you change anything: reviewers
-  err too, and a wrong finding can spoil a good board. "Not checked" is an honest answer.
-  "Right" without a check is not.
+- **Answer every review in writing,** as a table in `answers.md` beside it. For each finding:
+  what it says, how you checked it yourself (data sheet and page, netlist, copper,
+  calculation, own simulation), whether it is right, partly right or wrong, and what you did.
+  Check before you change anything: reviewers err too, and a wrong finding can spoil a good
+  board. "Not checked" is an honest answer. "Right" without a check is not.
 - Look for the same mistake in the rest of the design, and ask why the own checks missed it.
-- The review stays unchanged. A correction that the reviewer has not seen is not reviewed: say so.
+- The review stays unchanged. Have every corrected version reviewed again: corrections bring
+  faults of their own. Until then it is not reviewed: say so.
 
 The lead engineer is responsible for:
 - Interpreting user requirements and identifying missing constraints.

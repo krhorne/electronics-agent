@@ -78,6 +78,8 @@ For heat and radio noise the report also shows a 3D view that you can turn: how 
 
 Both are calculated, not measured.
 
+A project can also have a section with animations, such as a slowed-down vibration. Each runs in the report while you look at it. The agent writes these pages for the project; there is no tool for them here.
+
 The agent writes the words in `REPORT.md`, as in the [LED test](projects/led_test/REPORT.md). It also writes the block diagram there, as a few lines of text that GitHub and the report draw. In the report its boxes are arranged like the parts on the board, and the check compares them with the schematic. The pictures, curves and margins come from the project's own files. To make the page yourself, run `python -m tools.report update projects/led_test`.
 
 The same command finds steps without evidence, values over their limit, checks that belong to an older board, and a report that is older than the project. It cannot tell whether every sentence is true.

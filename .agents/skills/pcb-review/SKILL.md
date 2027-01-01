@@ -72,6 +72,7 @@ write what happens when it is open, and whether a test would show it.
 
 **Quiet lines** (`quiet`, `pairs`). Both lines of a pair on the same layers with the same surroundings; equal length matters far less at audio frequencies than equal pick-up. Look for
 warm parts and connectors beside precision resistors: a difference of 1 °C across a joint is about 0.4 to 40 µV, depending on the metals.
+Copper that several channels share (reference, midpoint, return): calculate the crosstalk from its resistance, and compare it with the requirement.
 
 **USB and Ethernet pairs** (`fast_pairs`, `half_pairs`). The tool holds them against the table in docs/engineering-standards.md, "USB and Ethernet Lines". Here a broken limit is a
 finding until you show why not. Read the list of names first: a pair that the tool does not know by name is not checked (`--usb`, `--ethernet`, `--gigabit`).
@@ -94,7 +95,10 @@ A released board that is older than these rules is not wrong because of them: wh
 **What no list shows:** look at pictures of each layer (`kicad-cli pcb export svg` or `render`). Ground cut into pieces by rows of vias, long thin necks, protection parts
 behind the thing they protect, a capacitor whose ground via is far away, print under parts, a connector with pin 1 turned round, no room for the plug or the screwdriver.
 
-**Direction, factory limits, order files, heat:** docs/engineering-standards.md, "Board Layout and Finished Boards". Do every point.
+**The maker's layout page:** is there a table that compares every chip with its own data sheet? Check it against the copper for the critical chips. If there is none, that is a finding; make it for the critical
+chips yourself.
+
+**Direction, factory limits, dead ends, bending, order files, heat:** docs/engineering-standards.md, "Board Layout and Finished Boards". Do every point.
 
 ## 4. Do not trust your own find
 

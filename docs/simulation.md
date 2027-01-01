@@ -74,6 +74,22 @@ with a reason. Every physical component must be modelled or listed in
   Each measurement needs `min` and/or `max`, a `unit` and the `requirement` it
   verifies. It is judged in every corner, or in the corners it lists.
 
+## Supplies that are off
+
+A source of 0 V is the wrong model of a supply that is switched off: it takes any current and
+holds the line at exactly 0 V. The real line floats, and a fault can lift it or pull it below
+ground, which the perfect source hides.
+
+- Model it soft: 0 V behind some kilohms, or only the real load and capacitors. Say in `purpose`
+  where the value comes from, and try a smaller and a larger one.
+- Put each outside fault on with **both signs**, and with the device on, off and half on (one
+  supply there, another missing). Measure the dead supplies too, not only the pin.
+- For each input, measure what it reads while the supplies come up and go away.
+- With a wrong voltage on one pin, measure the others too: two circuits that share a node pass it
+  on. Combine each fault with every normal state of the other pins.
+- Check every limit of a transistor, also base to emitter the wrong way round (often only 5 V).
+  The usual SPICE model has no breakdown there and shows a voltage the real part never survives.
+
 ## Safety of model-authored text
 
 Only element lines and the `.model`, `.subckt`/`.ends`, `.param` and `.func`
