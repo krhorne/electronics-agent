@@ -95,6 +95,10 @@ A released board that is older than these rules is not wrong because of them: wh
 **What no list shows:** look at pictures of each layer (`kicad-cli pcb export svg` or `render`). Ground cut into pieces by rows of vias, long thin necks, protection parts
 behind the thing they protect, a capacitor whose ground via is far away, print under parts, a connector with pin 1 turned round, no room for the plug or the screwdriver.
 
+**Crooked lines:** many short pieces and odd angles are no electrical fault, and KiCad does not report them. They show that the last step of the routing was left out
+(docs/engineering-standards.md, "Routing", step 8). Count pieces under 0.5 mm and pieces off 45 degrees, name the worst places, and put it under "better in the next revision", unless a kink
+narrows a gap, lengthens a fast or quiet line, or separates a pair: then judge it as that.
+
 **The maker's layout page:** is there a table that compares every chip with its own data sheet? Check it against the copper for the critical chips. If there is none, that is a finding; make it for the critical
 chips yourself.
 

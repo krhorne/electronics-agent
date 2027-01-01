@@ -585,6 +585,31 @@ Released boards keep their copper.
      allowed distance wastes the room between the pins;
    - a few hundredths of a millimetre too close: shift the
      via or the corner by hand.
+   Each of these shifts leaves a kink: step 8 follows.
+8. **Keep the lines straight, and tidy up at the end.** A
+   router that works in small steps and pushes finished
+   lines aside leaves a board full of short, crooked
+   pieces. It passes every distance check, but it is hard
+   to read, to review and to change by hand.
+   - Before: place the parts so that few lines cross.
+     Detours start there.
+   - While routing: a price on every bend, and lines that
+     run side by side are moved together, as a bundle.
+   - After the last line is in: pull each line tight, join
+     the pieces, use only 45 and 90 degrees. Critical
+     copper from step 1 stays locked. Vias stay.
+   - Keep a change only if KiCad's check, the board's own
+     checks and the limits for pairs and crosstalk still
+     pass. A kink that is needed between two pins stays.
+   - Count before and after: pieces shorter than 0.5 mm,
+     and pieces that are not on a multiple of 45 degrees.
+     Write both numbers in the board's README and look at
+     the worst places in a picture, before the user sees
+     the board.
+   Do this before the board is reviewed and approved. A
+   released board keeps its copper; tidying it is a new
+   revision with all its checks. Crooked lines alone are no
+   electrical fault: say so, and say what they cost.
 
 Our router needs four layers with the ground on layer 2,
 all surface parts on top and vias of 0.6 mm. It tries to
